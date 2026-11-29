@@ -166,6 +166,7 @@ describe('formatEntryAmount', () => {
   it('shows cents and marks incomes with a plus', () => {
     expect(formatEntryAmount('expense', 1234.5)).toBe('$1,234.50')
     expect(formatEntryAmount('income', 2500)).toBe('+$2,500.00')
+    expect(formatEntryAmount('income', -50)).toBe('-$50.00')
   })
 })
 
@@ -190,6 +191,10 @@ describe('entry values', () => {
     expect(missingFields(emptyValues('expense', today))).toEqual(['amount', 'category', 'vendor', 'payment method'])
     expect(missingFields(emptyValues('income', today))).toEqual(['amount', 'category', 'source'])
     expect(missingFields({ ...itemToValues(exp), amount: 0 })).toEqual(['amount'])
+    expect(missingFields({ ...itemToValues(exp), amount: -5 })).toEqual(['amount'])
+    const inc = { ...emptyValues('income', today), amount: -50, categoryId: 1, sourceId: 1 }
+    expect(missingFields(inc)).toEqual([])
+    expect(missingFields({ ...inc, amount: 0 })).toEqual(['amount'])
     expect(missingFields({ ...itemToValues(exp), date: undefined })).toEqual(['date'])
     expect(missingFields(itemToValues(exp))).toEqual([])
   })
