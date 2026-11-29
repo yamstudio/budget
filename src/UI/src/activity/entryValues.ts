@@ -45,7 +45,8 @@ export const duplicateValues = (item: ActivityItem, today: Date): EntryValues =>
 /** The names of required fields that are empty or invalid; empty means the values can be saved. */
 export const missingFields = (v: EntryValues): string[] => {
   const missing: string[] = []
-  if (!(typeof v.amount === 'number' && v.amount > 0)) missing.push('amount')
+  // Incomes may be negative: deductions (taxes, benefits) are recorded as negative income until they have a model of their own.
+  if (!(typeof v.amount === 'number' && (v.kind === 'income' ? v.amount !== 0 : v.amount > 0))) missing.push('amount')
   if (!v.date) missing.push('date')
   if (v.categoryId === undefined) missing.push('category')
   if (v.kind === 'expense') {

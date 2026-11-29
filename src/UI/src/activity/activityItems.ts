@@ -136,6 +136,6 @@ export const groupByDate = (items: ActivityItem[], today: Date): DayGroup[] => {
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 
-/** Expenses plain, incomes with a leading plus, so the sign carries the meaning and color is only a hint. */
+/** Expenses plain, incomes with a leading plus (negative incomes keep their minus), so the sign carries the meaning and color is only a hint. */
 export const formatEntryAmount = (kind: EntryKind, amount: number) =>
-  kind === 'income' ? `+${money.format(amount)}` : money.format(amount)
+  kind === 'income' && amount > 0 ? `+${money.format(amount)}` : money.format(amount)

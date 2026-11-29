@@ -159,8 +159,25 @@ const EntryForm = ({ state, onClose, onDuplicate }: Omit<EntryDrawerProps, 'stat
         </Form.Item>
       )}
 
-      <Form.Item name="amount" label="Amount" rules={[{ required: true, type: 'number', min: 0.01, message: 'Enter an amount' }]}>
-        <InputNumber autoFocus={!editing} min={0} precision={2} prefix="$" controls={false} inputMode="decimal" style={{ width: '100%' }} />
+      <Form.Item
+        name="amount"
+        label="Amount"
+        rules={[
+          { required: true, type: 'number', message: 'Enter an amount' },
+          // Negative incomes record deductions; zero and negative expenses make no sense.
+          { type: 'number', min: kind === 'income' ? undefined : 0.01, message: 'Enter an amount' },
+          { validator: (_, v) => (v === 0 ? Promise.reject(new Error('Enter an amount')) : Promise.resolve()) },
+        ]}
+      >
+        <InputNumber
+          autoFocus={!editing}
+          min={kind === 'income' ? undefined : 0}
+          precision={2}
+          prefix="$"
+          controls={false}
+          inputMode={kind === 'income' ? 'text' : 'decimal'}
+          style={{ width: '100%' }}
+        />
       </Form.Item>
 
       {kind === 'expense' ? (
