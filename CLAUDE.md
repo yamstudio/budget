@@ -24,8 +24,9 @@ The engineering foundation is done (local DB + prod guard, CI gates, API and UI 
 2. Better mobile experience: Activity, Insights and Lists are responsive; keep checking phone width on every UI change, and fix what is left (for example the floating add button covers the right edge of the row under it while scrolling).
 3. Better prefill: builds on `expenseSuggestions` and `incomeSuggestions` in `activity/entryValues.ts` and the Duplicate action.
 4. Small Lists gaps: merge two entries (duplicate vendors), show how many entries use each row.
-5. Reconciliation against external data: bank/credit-card activity, brokerage, payroll stubs, pre-tax benefit accounts. Import formats, auth and how to avoid storing credentials are undecided. Ask before designing; never commit real financial data or sample files containing it.
-6. Long term: investment portfolio tracking.
+5. Proper model for income deductions (taxes, pre-tax benefits, insurance), as most budgeting and portfolio tools have: gross pay with itemized deductions and net pay. Today deductions are entered as negative income (the entry form allows it), which muddies income totals in Insights. Ask before designing; restating the existing entries is part of the work.
+6. Reconciliation against external data: bank/credit-card activity, brokerage, payroll stubs, pre-tax benefit accounts. Import formats, auth and how to avoid storing credentials are undecided. Ask before designing; never commit real financial data or sample files containing it.
+7. Long term: investment portfolio tracking.
 
 ## Layout
 - `src/WebApi/`: ASP.NET Core (net10.0) Web API, EF Core + SQL Server, Swashbuckle for Swagger. One controller per entity in `Controllers/`, models in `Models/`, `Data/BudgetDbContext.cs`, EF migrations in `Migrations/`. In production it also serves the built UI from a `static/` folder next to the app.
