@@ -8,7 +8,7 @@ The engineering foundation is done (local DB + prod guard, CI gates, API and UI 
 - **How to work:** branch, make the change with tests, run the checks (Commands), open a PR, wait for `api`/`ui`, merge only when the owner says. Look at UI changes in a real browser (see "Looking at the UI"), at desktop and phone width.
 - **Next: a budgets UI, soft deadline 2026-12-31 (not urgent).** Budgets (`Budget`: expense category, amount, `FromDate`..`ToDate`) can only be created through the API or SQL today; Insights reads them. Wanted: create, edit and delete budgets in the app, ideally with "start the next period from the last one" (prefill-style). Ask the owner before designing: monthly vs. annual periods, whether to prorate, how budget vs. actual should appear next to the entry views. Follow the Lists page (`reference/`) and Activity page shapes.
 - **Owner item still open:** remove the production connection string from local user-secrets (the guard makes it inert).
-- **Background reading:** `docs/releasing.md`, `docs/migrations.md`, `docs/identities.md`, `infra/README.md`.
+- **Background reading:** `docs/releasing.md`, `docs/migrations.md`, `docs/identities.md`, `infra/README.md`. Vendor places (kind, address, city, coordinates), the privacy rules for them and the planned map and Insights slices: `docs/vendor-places.md`.
 
 ## What exists (map)
 - **Routes** (`src/UI/src/App.tsx`): `/activity` (home), `/insights`, `/lists`. `/expenses` and `/incomes` redirect to filtered Activity, `/dashboards/*` to Insights.
