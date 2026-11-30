@@ -27,6 +27,9 @@ public class BudgetDbContext : DbContext
         modelBuilder.Entity<IncomeSource>().ToTable("IncomeSource");
         modelBuilder.Entity<PaymentMethod>().ToTable("PaymentMethod");
         modelBuilder.Entity<Vendor>().ToTable("Vendor");
+        // Six decimals is about 10 cm: plenty for a shop's door, and exact (unlike float).
+        modelBuilder.Entity<Vendor>().Property(v => v.Latitude).HasPrecision(9, 6);
+        modelBuilder.Entity<Vendor>().Property(v => v.Longitude).HasPrecision(9, 6);
         modelBuilder.Entity<Models.Budget>().ToTable("Budget");
     }
 }

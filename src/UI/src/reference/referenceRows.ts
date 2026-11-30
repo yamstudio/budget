@@ -1,17 +1,31 @@
+import { VendorKind } from '../gensrc/Api'
 import type { ExpenseNecessity } from '../gensrc/Api'
 
 export const NAME_MAX = 64
 export const DESCRIPTION_MAX = 256
+export const ADDRESS_MAX = 256
+export const PLACE_MAX = 64
+
+/** Vendor-only fields. An update replaces the row, so every save of a vendor must send all of them. */
+export interface LocationFields {
+  kind?: VendorKind
+  address?: string | null
+  city?: string | null
+  region?: string | null
+  country?: string | null
+  latitude?: number | null
+  longitude?: number | null
+}
 
 /** What every lookup table has in common (vendor, payment method, categories, income source). */
-export interface ReferenceRow {
+export interface ReferenceRow extends LocationFields {
   displayName: string | null
   description: string | null
   /** Only expense categories have one. */
   necessity?: ExpenseNecessity
 }
 
-export interface ReferenceValues {
+export interface ReferenceValues extends LocationFields {
   displayName: string
   /** Undefined when the field was never touched (a new row). */
   description?: string
@@ -47,7 +61,43 @@ export const toRow = (values: ReferenceValues): ReferenceRow => {
     displayName,
     description: description === '' ? displayName : description,
     ...(values.necessity === undefined ? {} : { necessity: values.necessity }),
+    ...(values.kind === undefined ? {} : toLocation(values)),
   }
+}
+
+const blankToNull = (text: string | null | undefined) => {
+  const trimmed = (text ?? '').trim()
+  return trimmed === '' ? null : trimmed
+}
+
+/** Vendor fields for saving: text is trimmed and blank becomes null; coordinates come as a pair or not at all. */
+export const toLocation = (values: LocationFields): Required<LocationFields> => {
+  const hasCoordinates = values.latitude != null && values.longitude != null
+  return {
+    kind: values.kind ?? VendorKind.Unclassified,
+    address: blankToNull(values.address),
+    city: blankToNull(values.city),
+    region: blankToNull(values.region),
+    country: blankToNull(values.country),
+    latitude: hasCoordinates ? values.latitude! : null,
+    longitude: hasCoordinates ? values.longitude! : null,
+  }
+}
+
+/** An error message for the coordinate pair, or null when it is acceptable (both empty, or both a real point on the globe). */
+export const validateCoordinates = (latitude: number | null | undefined, longitude: number | null | undefined): string | null => {
+  if ((latitude == null) !== (longitude == null)) return 'Enter both latitude and longitude, or neither'
+  if (latitude == null || longitude == null) return null
+  if (latitude < -90 || latitude > 90) return 'Latitude must be between -90 and 90'
+  if (longitude < -180 || longitude > 180) return 'Longitude must be between -180 and 180'
+  return null
+}
+
+/** One line for the list: the kind (once classified) and where it is, e.g. "Physical · New York, NY". */
+export const locationSummary = (row: LocationFields): string => {
+  const place = [row.city, row.region].filter((part) => part && part.trim() !== '').join(', ')
+  const kind = row.kind === undefined || row.kind === VendorKind.Unclassified ? '' : row.kind
+  return [kind, place].filter(Boolean).join(' · ')
 }
 
 /** A description that merely repeats the name is noise in a list. */

@@ -9,6 +9,10 @@ namespace YamStudio.Budget.WebApi.Controllers;
 [ApiController]
 public class VendorApiController : ControllerBase
 {
+    private const string VendorFields =
+        $"{nameof(Vendor.DisplayName)},{nameof(Vendor.Description)},{nameof(Vendor.Kind)},{nameof(Vendor.Address)},{nameof(Vendor.City)},"
+        + $"{nameof(Vendor.Region)},{nameof(Vendor.Country)},{nameof(Vendor.Latitude)},{nameof(Vendor.Longitude)}";
+
     private readonly BudgetDbContext _context;
 
     public VendorApiController(BudgetDbContext context)
@@ -23,10 +27,14 @@ public class VendorApiController : ControllerBase
     }
 
     [HttpPost(Name = "Create Vendor")]
-    public async Task<Vendor> CreateVendor(
-        [Bind([nameof(Vendor.DisplayName), nameof(Vendor.Description)])] Vendor vendor
+    public async Task<ActionResult<Vendor>> CreateVendor(
+        [Bind(VendorFields)] Vendor vendor
     )
     {
+        if (vendor.Latitude.HasValue != vendor.Longitude.HasValue)
+        {
+            return BadRequest("Latitude and longitude must be set together.");
+        }
         _context.Add(vendor);
         await _context.SaveChangesAsync();
         return vendor;
@@ -35,9 +43,13 @@ public class VendorApiController : ControllerBase
     [HttpPut("{vendorId}", Name = "Update Vendor")]
     public async Task<ActionResult<Vendor>> UpdateVendor(
         int vendorId,
-        [Bind([nameof(Vendor.DisplayName), nameof(Vendor.Description)])] Vendor vendor
+        [Bind(VendorFields)] Vendor vendor
     )
     {
+        if (vendor.Latitude.HasValue != vendor.Longitude.HasValue)
+        {
+            return BadRequest("Latitude and longitude must be set together.");
+        }
         var vendorToUpdate = await _context.Vendors.FirstOrDefaultAsync(e => e.VendorID == vendorId);
         if (vendorToUpdate == null)
         {
@@ -45,6 +57,13 @@ public class VendorApiController : ControllerBase
         }
         vendorToUpdate.DisplayName = vendor.DisplayName;
         vendorToUpdate.Description = vendor.Description;
+        vendorToUpdate.Kind = vendor.Kind;
+        vendorToUpdate.Address = vendor.Address;
+        vendorToUpdate.City = vendor.City;
+        vendorToUpdate.Region = vendor.Region;
+        vendorToUpdate.Country = vendor.Country;
+        vendorToUpdate.Latitude = vendor.Latitude;
+        vendorToUpdate.Longitude = vendor.Longitude;
         await _context.SaveChangesAsync();
         return vendorToUpdate;
     }

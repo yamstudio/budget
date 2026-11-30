@@ -10,6 +10,13 @@
  * ---------------------------------------------------------------
  */
 
+export enum VendorKind {
+  Unclassified = 'Unclassified',
+  Physical = 'Physical',
+  Remote = 'Remote',
+  Individual = 'Individual',
+}
+
 export enum IncomeGrouping {
   Category = 'Category',
   Source = 'Source',
@@ -190,6 +197,39 @@ export interface Vendor {
    * @maxLength 256
    */
   description: string | null
+  kind?: VendorKind
+  /**
+   * @minLength 0
+   * @maxLength 256
+   */
+  address?: string | null
+  /**
+   * @minLength 0
+   * @maxLength 64
+   */
+  city?: string | null
+  /**
+   * @minLength 0
+   * @maxLength 64
+   */
+  region?: string | null
+  /**
+   * @minLength 0
+   * @maxLength 64
+   */
+  country?: string | null
+  /**
+   * @format double
+   * @min -90
+   * @max 90
+   */
+  latitude?: number | null
+  /**
+   * @format double
+   * @min -180
+   * @max 180
+   */
+  longitude?: number | null
 }
 
 export type QueryParamsType = Record<string | number, any>

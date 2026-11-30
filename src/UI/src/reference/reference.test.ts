@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
+import { VendorKind } from '../gensrc/Api'
 import { parseReferenceParams, toReferenceSearch } from './referenceParams'
-import { NAME_MAX, searchRows, sortedByName, toRow, validateName, visibleDescription } from './referenceRows'
+import {
+  NAME_MAX,
+  locationSummary,
+  searchRows,
+  sortedByName,
+  toRow,
+  validateCoordinates,
+  validateName,
+  visibleDescription,
+} from './referenceRows'
 import type { ReferenceRow } from './referenceRows'
 
 const row = (displayName: string | null, description: string | null = displayName): ReferenceRow => ({ displayName, description })
@@ -75,5 +85,57 @@ describe('reference params', () => {
     expect(toReferenceSearch(parse('')).toString()).toBe('')
     const state = { table: 'payment-methods' as const, q: 'vis' }
     expect(parseReferenceParams(toReferenceSearch(state))).toEqual(state)
+  })
+})
+
+describe('vendor location', () => {
+  it('sends blank text as null and keeps coordinates only as a pair', () => {
+    expect(
+      toRow({
+        displayName: ' Example Cafe ',
+        kind: VendorKind.Physical,
+        address: '  ',
+        city: ' Springfield ',
+        latitude: 40.7,
+        longitude: null,
+      })
+    ).toMatchObject({
+      displayName: 'Example Cafe',
+      kind: 'Physical',
+      address: null,
+      city: 'Springfield',
+      region: null,
+      latitude: null,
+      longitude: null,
+    })
+    expect(toRow({ displayName: 'x', kind: VendorKind.Physical, latitude: 40.7, longitude: -74 })).toMatchObject({
+      latitude: 40.7,
+      longitude: -74,
+    })
+  })
+
+  it('leaves location out for tables that have none, but sends every field for a vendor so a save never clears a place by accident', () => {
+    expect(Object.keys(toRow({ displayName: 'Visa' }))).not.toContain('kind')
+    expect(Object.keys(toRow({ displayName: 'Sample Shop', kind: VendorKind.Unclassified })).sort()).toEqual(
+      ['address', 'city', 'country', 'description', 'displayName', 'kind', 'latitude', 'longitude', 'region'].sort()
+    )
+  })
+
+  it('checks the coordinate pair', () => {
+    expect(validateCoordinates(null, undefined)).toBeNull()
+    expect(validateCoordinates(40.7, -74)).toBeNull()
+    expect(validateCoordinates(40.7, null)).toMatch(/both/)
+    expect(validateCoordinates(null, 5)).toMatch(/both/)
+    expect(validateCoordinates(91, 0)).toMatch(/Latitude/)
+    expect(validateCoordinates(0, -181)).toMatch(/Longitude/)
+    expect(validateCoordinates(0, 0)).toBeNull() // a real point, not "empty"
+  })
+
+  it('summarizes kind and place for the list', () => {
+    expect(locationSummary({})).toBe('')
+    expect(locationSummary({ kind: VendorKind.Unclassified })).toBe('')
+    expect(locationSummary({ kind: VendorKind.Remote })).toBe('Remote')
+    expect(locationSummary({ kind: VendorKind.Physical, city: 'Springfield', region: 'IL' })).toBe('Physical · Springfield, IL')
+    expect(locationSummary({ kind: VendorKind.Individual, city: 'Shelbyville', region: ' ' })).toBe('Individual · Shelbyville')
   })
 })

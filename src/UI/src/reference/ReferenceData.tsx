@@ -1,12 +1,24 @@
 import { useMemo, useState } from 'react'
 import { PlusOutlined, SearchOutlined } from '@ant-design/icons'
 import { useQueryClient } from '@tanstack/react-query'
-import { Alert, Button, Empty, Form, Grid, Input, Modal, Popconfirm, Select, Space, Spin, Tabs, Typography } from 'antd'
+import { Alert, Button, Empty, Form, Grid, Input, InputNumber, Modal, Popconfirm, Select, Space, Spin, Tabs, Typography } from 'antd'
 import { useSearchParams } from 'react-router'
-import { ExpenseNecessity } from '../gensrc/Api'
+import { ExpenseNecessity, VendorKind } from '../gensrc/Api'
 import { parseReferenceParams, toReferenceSearch } from './referenceParams'
 import type { ReferenceParams } from './referenceParams'
-import { DESCRIPTION_MAX, NAME_MAX, searchRows, sortedByName, toRow, validateName, visibleDescription } from './referenceRows'
+import {
+  ADDRESS_MAX,
+  DESCRIPTION_MAX,
+  NAME_MAX,
+  PLACE_MAX,
+  locationSummary,
+  searchRows,
+  sortedByName,
+  toRow,
+  validateCoordinates,
+  validateName,
+  visibleDescription,
+} from './referenceRows'
 import type { ReferenceRow, ReferenceValues } from './referenceRows'
 import {
   REFERENCE_TABLES,
@@ -120,7 +132,7 @@ const TableEditor = ({ table, q, onSearch }: { table: ReferenceTable; q: string;
                       >
                         {row.displayName}
                       </span>
-                      {(visibleDescription(row) || (table.necessity && row.necessity)) && (
+                      {(visibleDescription(row) || (table.necessity && row.necessity) || (table.location && locationSummary(row))) && (
                         <span
                           style={{
                             display: 'block',
@@ -133,6 +145,7 @@ const TableEditor = ({ table, q, onSearch }: { table: ReferenceTable; q: string;
                         >
                           {[
                             table.necessity && row.necessity !== ExpenseNecessity.Unclassified ? row.necessity : '',
+                            table.location ? locationSummary(row) : '',
                             visibleDescription(row),
                           ]
                             .filter(Boolean)
@@ -154,6 +167,12 @@ const TableEditor = ({ table, q, onSearch }: { table: ReferenceTable; q: string;
 }
 
 const NECESSITY_OPTIONS = Object.values(ExpenseNecessity).map((value) => ({ value, label: value }))
+const KIND_OPTIONS = [
+  { value: VendorKind.Unclassified, label: 'Not set' },
+  { value: VendorKind.Physical, label: 'Physical (a shop or venue)' },
+  { value: VendorKind.Remote, label: 'Remote (online, bank, transit)' },
+  { value: VendorKind.Individual, label: 'Individual seller' },
+]
 
 const RowDialog = ({
   table,
@@ -198,6 +217,7 @@ const RowForm = ({
 
   const submit = (values: ReferenceValues) => {
     setError(null)
+    if (table.location && validateCoordinates(values.latitude, values.longitude)) return // the form already shows why
     save.mutate(
       { id: row ? table.idOf(row) : undefined, row: toRow(values) },
       { onSuccess: onClose, onError: (e) => setError(referenceErrorMessage(e, table, 'save')) }
@@ -213,6 +233,15 @@ const RowForm = ({
         displayName: row?.displayName ?? '',
         description: row && visibleDescription(row),
         necessity: table.necessity ? (row?.necessity ?? ExpenseNecessity.Unclassified) : undefined,
+        ...(table.location && {
+          kind: row?.kind ?? VendorKind.Unclassified,
+          address: row?.address ?? '',
+          city: row?.city ?? '',
+          region: row?.region ?? '',
+          country: row?.country ?? '',
+          latitude: row?.latitude ?? null,
+          longitude: row?.longitude ?? null,
+        }),
       }}
       onFinish={submit}
     >
@@ -238,6 +267,7 @@ const RowForm = ({
           <Select options={NECESSITY_OPTIONS} />
         </Form.Item>
       )}
+      {table.location && <LocationFields />}
       {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
       <Space wrap>
         <Button type="primary" htmlType="submit" loading={save.isPending}>
@@ -261,5 +291,50 @@ const RowForm = ({
     </Form>
   )
 }
+
+/** Vendor-only fields. Coordinates are optional but come as a pair; a place can be as vague as a city. */
+const LocationFields = () => (
+  <>
+    <Form.Item name="kind" label="Kind">
+      <Select options={KIND_OPTIONS} />
+    </Form.Item>
+    <Form.Item name="address" label="Address (optional)" rules={[{ max: ADDRESS_MAX }]}>
+      <Input />
+    </Form.Item>
+    <Space.Compact block style={{ marginBottom: 24 }}>
+      <Form.Item name="city" label="City" rules={[{ max: PLACE_MAX }]} style={{ flex: 2, marginBottom: 0 }}>
+        <Input />
+      </Form.Item>
+      <Form.Item name="region" label="State" rules={[{ max: PLACE_MAX }]} style={{ flex: 1, marginBottom: 0 }}>
+        <Input />
+      </Form.Item>
+      <Form.Item name="country" label="Country" rules={[{ max: PLACE_MAX }]} style={{ flex: 1, marginBottom: 0 }}>
+        <Input />
+      </Form.Item>
+    </Space.Compact>
+    <Form.Item noStyle dependencies={['latitude', 'longitude']}>
+      {({ getFieldValue }) => {
+        const message = validateCoordinates(getFieldValue('latitude'), getFieldValue('longitude'))
+        return (
+          <Form.Item
+            label="Coordinates (optional)"
+            validateStatus={message ? 'error' : undefined}
+            help={message ?? undefined}
+            style={{ marginBottom: 24 }}
+          >
+            <Space.Compact block>
+              <Form.Item name="latitude" noStyle>
+                <InputNumber placeholder="Latitude" step={0.0001} style={{ width: '50%' }} />
+              </Form.Item>
+              <Form.Item name="longitude" noStyle>
+                <InputNumber placeholder="Longitude" step={0.0001} style={{ width: '50%' }} />
+              </Form.Item>
+            </Space.Compact>
+          </Form.Item>
+        )
+      }}
+    </Form.Item>
+  </>
+)
 
 export default ReferenceData
