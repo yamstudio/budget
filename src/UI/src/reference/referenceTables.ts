@@ -14,6 +14,8 @@ export interface ReferenceTable {
   usedBy: string
   queryKey: string[]
   necessity?: boolean
+  /** Vendors carry a kind and a place. */
+  location?: boolean
   fetch: () => Promise<ReferenceRow[]>
   idOf: (row: ReferenceRow) => number
   create: (row: ReferenceRow) => Promise<unknown>
@@ -38,6 +40,7 @@ export const REFERENCE_TABLES: ReferenceTable[] = [
     singular: 'vendor',
     usedBy: 'expenses',
     queryKey: ['vendors'],
+    location: true,
     fetch: () => api.getVendors().then(({ data }) => data),
     idOf: (row) => (row as { vendorID?: number }).vendorID,
     create: (row) => api.createVendor(row),
