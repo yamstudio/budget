@@ -51,6 +51,7 @@ ability "to save a manual step": a compromised pipeline could then grant itself 
    GitHub mints a signed token for this run:
      issuer   token.actions.githubusercontent.com
      subject  repo:<owner>/budget:environment:production-migrations     <- set by GitHub, not by the workflow
+              (or repo:<owner>@<id>/budget@<id>:... in the immutable form, see "Immutable subject")
      audience api://AzureADTokenExchange
 2. azure/login sends it to Entra: "I am app <belfast-migrate client id>". (the client id is a plain GitHub *variable*; tenant and
    subscription ids come from the masked `TF_VARS`)
@@ -64,6 +65,29 @@ A workflow on a feature branch gets subject `...:ref:refs/heads/x` or `...:pull_
 environment's rules (required reviewer, `v*` tags only) must pass first. A job needs
 `permissions: { id-token: write, contents: read }` to request the token. The token behind `azure/login` lives only a few
 minutes, so the migrate job logs in again right before the database work.
+
+## Immutable subject
+
+GitHub can put the numeric owner and repository ids in the subject (`repo:<owner>@<owner id>/<repo>@<repo id>:...`), so a
+renamed, transferred or re-created repository name cannot inherit the trust. It is the repository setting
+`use_immutable_subject` (`gh api repos/<owner>/<repo>/actions/oidc/customization/sub`). New repositories get it on and it
+cannot be turned off there; an older repository such as this one can be switched.
+
+Entra compares the subject exactly, so each form needs its own federated credential. `infra/identity/main.tf` creates
+the name-form credentials (`github_repo`, kept while `keep_name_subject` is true) and, when `github_repo_immutable` is
+set, an additional immutable-form credential per identity. Both can exist at once, so the order below has no outage:
+
+1. Owner sets `github_repo_immutable = "<owner>@<owner id>/<repo>@<repo id>"` in the gitignored
+   `infra/identity/terraform.tfvars` (never commit the ids) and applies the identity layer. Workflows still send the name
+   form and keep working.
+2. Owner turns the repository setting on. Workflows now send the immutable form.
+3. Run one workflow that logs in (below). If it fails, turn the setting off again: the name-form credentials are still there.
+4. Once it passes, set `keep_name_subject = false` in `terraform.tfvars` and apply to remove the name-form credentials.
+   A validation refuses this while `github_repo_immutable` is unset.
+
+Verify with **Verify production DB access** (`verify-prod-db.yml`, run by hand): it logs in as `belfast-migrate` through the
+approval-gated `production-migrations` environment and changes nothing. A pull request touching `infra/` also exercises
+`belfast-plan`; the release exercises `infra`, `migrate` and `deploy`, so open the first release afterwards and watch its logins.
 
 ## Who can do what (source of truth: the `grants` table in `infra/identity/main.tf`)
 

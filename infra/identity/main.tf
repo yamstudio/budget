@@ -6,23 +6,23 @@
 # thing that changes infrastructure could also change who is allowed to.
 
 locals {
-  # name => the GitHub context allowed to become this identity.
+  # name => the GitHub context (the part of the OIDC subject after the repository) allowed to become this identity.
   identities = {
     plan = {
       purpose = "terraform plan on pull requests (read-only)"
-      subject = "repo:${var.github_repo}:pull_request"
+      context = "pull_request"
     }
     infra = {
       purpose = "terraform apply on release (approval-gated environment)"
-      subject = "repo:${var.github_repo}:environment:production-infra"
+      context = "environment:production-infra"
     }
     deploy = {
       purpose = "publish the app to the web app"
-      subject = "repo:${var.github_repo}:environment:production"
+      context = "environment:production"
     }
     migrate = {
       purpose = "apply EF schema migrations to the budget database (approval-gated environment)"
-      subject = "repo:${var.github_repo}:environment:production-migrations"
+      context = "environment:production-migrations"
     }
   }
 }
@@ -81,14 +81,32 @@ resource "azuread_service_principal" "ci" {
 
 # The trust: Entra will hand out a token for belfast-<name> ONLY to a GitHub job whose token says it is
 # exactly this subject. A workflow on any other branch or environment gets refused.
+#
+# GitHub sends the subject in one of two forms, chosen by the repository's OIDC setting (use_immutable_subject):
+#   name form       repo:<owner>/<repo>:<context>
+#   immutable form  repo:<owner>@<owner id>/<repo>@<repo id>:<context>   (survives renames and transfers)
+# Entra compares the subject exactly, so each form needs its own credential. Both can exist at once, which is
+# what makes switching without an outage possible. See docs/identities.md, "Immutable subject".
 resource "azuread_application_federated_identity_credential" "ci" {
-  for_each = local.identities
+  # Keep the name-form credentials until the switch is verified (var.keep_name_subject).
+  for_each = var.keep_name_subject ? local.identities : {}
 
   application_id = azuread_application.ci[each.key].id
   display_name   = "github-${each.key}"
-  description    = each.value.subject
+  description    = "repo:${var.github_repo}:${each.value.context}"
   issuer         = "https://token.actions.githubusercontent.com"
-  subject        = each.value.subject
+  subject        = "repo:${var.github_repo}:${each.value.context}"
+  audiences      = ["api://AzureADTokenExchange"]
+}
+
+resource "azuread_application_federated_identity_credential" "ci_immutable" {
+  for_each = var.github_repo_immutable == null ? {} : local.identities
+
+  application_id = azuread_application.ci[each.key].id
+  display_name   = "github-${each.key}-immutable"
+  description    = "immutable-id form of ${each.value.context}"
+  issuer         = "https://token.actions.githubusercontent.com"
+  subject        = "repo:${var.github_repo_immutable}:${each.value.context}"
   audiences      = ["api://AzureADTokenExchange"]
 }
 
