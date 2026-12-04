@@ -22,6 +22,7 @@ import type { ActivityItem, NameMaps, TypeFilter } from './activityItems'
 import { activeFilterCount, parseActivityParams, toActivitySearch } from './activityParams'
 import type { ActivityParams } from './activityParams'
 import { emptyValues } from './entryValues'
+import { vendorPlaceMap } from '../places'
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 
@@ -46,6 +47,7 @@ const Activity = () => {
     () => ({
       expenseCategory: nameMap(expenseCategories, (c) => c.expenseCategoryID),
       vendor: nameMap(vendors, (v) => v.vendorID),
+      vendorPlace: vendorPlaceMap(vendors),
       paymentMethod: nameMap(paymentMethods, (m) => m.paymentMethodID),
       incomeCategory: nameMap(incomeCategories, (c) => c.incomeCategoryID),
       incomeSource: nameMap(incomeSources, (s) => s.incomeSourceID),

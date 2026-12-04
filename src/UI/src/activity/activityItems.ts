@@ -8,6 +8,8 @@ export type TypeFilter = 'all' | EntryKind
 export interface NameMaps {
   expenseCategory: ReadonlyMap<number, string>
   vendor: ReadonlyMap<number, string>
+  /** Optional: vendor id -> place line (see `placeLine`). */
+  vendorPlace?: ReadonlyMap<number, string>
   paymentMethod: ReadonlyMap<number, string>
   incomeCategory: ReadonlyMap<number, string>
   incomeSource: ReadonlyMap<number, string>
@@ -28,6 +30,8 @@ interface Common {
   category: string
   /** The payment method; incomes have none. */
   method: string | null
+  /** Where the vendor is (expenses only); empty when unknown. */
+  place: string
   note: string
 }
 export type ActivityItem = (Common & { kind: 'expense'; entry: Expense }) | (Common & { kind: 'income'; entry: Income })
@@ -40,6 +44,7 @@ const toExpenseItem = (entry: Expense, names: NameMaps): ActivityItem => ({
   title: nameOf(names.vendor, entry.vendorID),
   category: nameOf(names.expenseCategory, entry.expenseCategoryID),
   method: nameOf(names.paymentMethod, entry.paymentMethodID),
+  place: (entry.vendorID !== undefined && names.vendorPlace?.get(entry.vendorID)) || '',
   note: entry.note ?? '',
   entry,
 })
@@ -52,6 +57,7 @@ const toIncomeItem = (entry: Income, names: NameMaps): ActivityItem => ({
   title: nameOf(names.incomeSource, entry.incomeSourceID),
   category: nameOf(names.incomeCategory, entry.incomeCategoryID),
   method: null,
+  place: '',
   note: entry.note ?? '',
   entry,
 })
