@@ -83,7 +83,7 @@ Each slice is independently shippable and follows the project's UI conventions (
 
 ### Slice 3: Insights "Where"
 - API: extend `ExpenseGrouping` in `InsightsApiController` with `City` (and `Kind`), joining the vendor; keep the existing filter semantics. Add API tests with invented vendors and places. Chart building stays in `insights/insightsCharts.ts` (validated palette, top N plus "Other").
-- Views, in order of value for budgeting: spend by city and by in-person vs. online (`Kind`); a **travel view** that groups expenses into trips (a run of days in cities other than home, gaps under N days); a map with bubbles sized by spend (needs Slice 2's map and tile decision).
+- Views, in order of value for budgeting: spend by city and by in-person vs. online (`Kind`); a **travel view** that groups expenses into trips (a run of days in cities other than home, gaps under N days); a map with bubbles sized by spend (reuses the Leaflet map and OpenStreetMap tiles from the vendor dialog).
 - **Decision (owner): "home".** Trips need a home city. Keep it as Insights URL state (`parse*/to*Search`, `insightsParams.ts`) before adding any settings storage; only add a schema if the owner wants it remembered.
 - Acceptance: vendors without a city fall into "Unknown" or "Online" (by kind), never silently drop; totals match the existing breakdown for the same filters.
 
