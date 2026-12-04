@@ -97,7 +97,7 @@ resource "azurerm_windows_web_app" "belfastweb" {
 
     application_stack {
       current_stack  = "dotnet"
-      dotnet_version = "v10.0"
+      dotnet_version = "v11.0"
       node_version   = "~16" # surfaces as WEBSITE_NODE_DEFAULT_VERSION; unused by a .NET app
     }
 
