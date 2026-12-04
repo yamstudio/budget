@@ -18,7 +18,7 @@ interface PlaceMapProps {
 
 const PIN = L.divIcon({
   className: '',
-  html: '<div style="width:20px;height:20px;border-radius:50%;background:#1677ff;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)"></div>',
+  html: '<div style="width:20px;height:20px;border-radius:50%;background:#2b6cc4;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)"></div>',
   iconSize: [20, 20],
   iconAnchor: [10, 10],
 })

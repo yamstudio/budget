@@ -32,7 +32,7 @@ import {
 } from './referenceTables'
 import type { ReferenceTable } from './referenceTables'
 
-const MUTED = '#8c8c8c'
+const MUTED = '#5b6b86'
 type Editing = { mode: 'add' } | { mode: 'edit'; row: ReferenceRow }
 
 const ReferenceData = () => {

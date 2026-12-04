@@ -3,8 +3,8 @@ import type { EChartsOption } from 'echarts'
 import type { BreakdownRow, BudgetComparisonRow } from '../lib/api/generated'
 
 /** Validated categorical palette (light surface), fixed order. */
-export const PALETTE = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647']
-export const OTHER_COLOR = '#9c9c9c'
+export const PALETTE = ['#3b72c2', '#f47230', '#12b58a', '#f2a600', '#ee7fac', '#0e93a8', '#6a4ce2', '#ec4647']
+export const OTHER_COLOR = '#9aa5ba'
 export const OTHER_LABEL = 'Other'
 export const MAX_GROUPS = PALETTE.length
 
@@ -40,8 +40,8 @@ const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: '
 export const formatMoney = (amount: number) => currency.format(amount)
 
 const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
-const TEXT = '#666666'
-const GRID = '#e5e5e5'
+const TEXT = '#5b6b86'
+const GRID = '#dfe6f2'
 
 /** Horizontal bars, largest on top, with the amount at the end of each bar. */
 export const breakdownOption = (slices: Slice[], colors: Map<string, string>): EChartsOption => {
@@ -140,7 +140,7 @@ export const buildFlow = (incomes: Slice[], spending: Slice[], colors: Map<strin
 
   const nodes: Flow['nodes'] = [
     ...sources.map((s) => ({ name: SOURCE_PREFIX + s.label, itemStyle: { color: OTHER_COLOR } })),
-    { name: INCOME_HUB, itemStyle: { color: '#444444' } },
+    { name: INCOME_HUB, itemStyle: { color: '#22263f' } },
     ...targets.map((t) => ({ name: TARGET_PREFIX + t.label, itemStyle: { color: colors.get(t.label) ?? OTHER_COLOR } })),
   ]
   const links: Flow['links'] = [
@@ -184,7 +184,7 @@ export const flowOption = (flow: Flow, narrow: boolean): EChartsOption => ({
 /** Height that keeps the tallest side of the flow readable. */
 export const flowHeight = (flow: Flow) => Math.max(260, Math.max(flow.nodes.length, 1) * 30)
 
-export const BUDGET_COLOR = '#c9c9c9'
+export const BUDGET_COLOR = '#c5cee0'
 
 /** "$1,432 of $1,200 (119%)", or just the amount when there is no budget for the category. */
 export const budgetLabel = (row: Pick<BudgetComparisonRow, 'budget' | 'actual'>) =>
