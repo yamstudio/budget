@@ -1,6 +1,6 @@
 import { eachMonthOfInterval, format } from 'date-fns'
 import type { EChartsOption } from 'echarts'
-import type { BreakdownRow, BudgetComparisonRow } from '../gensrc/Api'
+import type { BreakdownRow, BudgetComparisonRow } from '../lib/api/generated'
 
 /** Validated categorical palette (light surface), fixed order. */
 export const PALETTE = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647']
@@ -13,7 +13,7 @@ export interface Slice {
   amount: number
 }
 
-const labelOf = (row: BreakdownRow) => row.label ?? `#${row.key}`
+const labelOf = (row: BreakdownRow) => row.label
 
 /** Sums rows per group label, largest first. Negative or zero totals are dropped (nothing to show in a spending chart). */
 export const totalsByLabel = (rows: BreakdownRow[]): Slice[] => {

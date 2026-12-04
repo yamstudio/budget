@@ -1,5 +1,5 @@
-import { VendorKind } from '../gensrc/Api'
-import type { ExpenseNecessity } from '../gensrc/Api'
+import { VendorKind } from '../lib/api/enums'
+import type { ExpenseNecessity } from '../lib/api/enums'
 
 export const NAME_MAX = 64
 export const DESCRIPTION_MAX = 256

@@ -65,6 +65,8 @@ jobs:
           cache: npm
           cache-dependency-path: src/UI/package-lock.json
       - run: npm ci
+      - name: Generate the API client from the committed spec
+        run: npm run gen
       - name: Audit production dependencies (high severity and up)
         run: npm audit --omit=dev --audit-level=high
       - name: Typecheck

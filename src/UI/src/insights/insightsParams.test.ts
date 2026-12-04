@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ExpenseGrouping, ExpenseNecessity } from '../gensrc/Api'
+import { ExpenseGrouping, ExpenseNecessity } from '../lib/api/enums'
 import { DEFAULT_PARAMS, activeFilterCount, parseInsightsParams, toSearchParams } from './insightsParams'
 
 const parse = (query: string) => parseInsightsParams(new URLSearchParams(query))

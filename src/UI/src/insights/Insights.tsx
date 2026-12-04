@@ -3,7 +3,8 @@ import { Alert, Button, Empty, Grid, Modal, Select, Spin, Table, Tabs, Typograph
 import { useSearchParams } from 'react-router'
 import DateRangeControl from '../DateRangeControl'
 import { formatDate, resolveRange } from '../dateRange'
-import { ExpenseCategory, ExpenseGrouping, ExpenseNecessity, IncomeGrouping, PaymentMethod, Vendor } from '../gensrc/Api'
+import type { ExpenseCategory, PaymentMethod, Vendor } from '../lib/api/generated'
+import { ExpenseGrouping, ExpenseNecessity, IncomeGrouping } from '../lib/api/enums'
 import {
   useBudgetComparison,
   useExpenseBreakdown,

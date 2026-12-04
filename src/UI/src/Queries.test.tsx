@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Expense, Vendor } from './gensrc/Api'
+import type { Expense, Vendor } from './lib/api/generated'
 
 const api = vi.hoisted(() => ({
   createExpense: vi.fn(),
@@ -11,11 +11,7 @@ const api = vi.hoisted(() => ({
   createVendor: vi.fn(),
   createIncome: vi.fn(),
 }))
-vi.mock('./gensrc/Api', () => ({
-  Api: class {
-    api = api
-  },
-}))
+vi.mock('./lib/api/generated', () => api)
 
 const { useCreateExpense, useCreateIncome, useCreateVendor, useDeleteExpense, useUpdateExpense } = await import('./Queries')
 
@@ -55,7 +51,7 @@ const incomeInsightsInvalidated = () => INCOME_INSIGHTS.map(isInvalidated)
 describe('expense mutations keep cached date ranges in sync', () => {
   it('create appends to the cached range containing the date and invalidates expense insights, not income insights', async () => {
     const created = expense(4, '2025-01-15')
-    api.createExpense.mockResolvedValue({ data: created })
+    api.createExpense.mockResolvedValue(created)
     const { result } = renderHook(() => useCreateExpense(queryClient), { wrapper })
 
     await act(() => result.current.mutateAsync({ ...created }))
@@ -68,7 +64,7 @@ describe('expense mutations keep cached date ranges in sync', () => {
 
   it('create on a range boundary date is included in the range (inclusive)', async () => {
     const created = expense(5, '2025-01-31')
-    api.createExpense.mockResolvedValue({ data: created })
+    api.createExpense.mockResolvedValue(created)
     const { result } = renderHook(() => useCreateExpense(queryClient), { wrapper })
 
     await act(() => result.current.mutateAsync({ ...created }))
@@ -78,7 +74,7 @@ describe('expense mutations keep cached date ranges in sync', () => {
 
   it('update replaces only the matching row', async () => {
     const updated = expense(2, '2025-01-20', 99)
-    api.updateExpense.mockResolvedValue({ data: updated })
+    api.updateExpense.mockResolvedValue(updated)
     const { result } = renderHook(() => useUpdateExpense(queryClient), { wrapper })
 
     await act(() => result.current.mutateAsync(updated))
@@ -90,7 +86,7 @@ describe('expense mutations keep cached date ranges in sync', () => {
   })
 
   it('delete removes the row from the cache', async () => {
-    api.deleteExpense.mockResolvedValue({ data: expense(1, '2025-01-05') })
+    api.deleteExpense.mockResolvedValue(expense(1, '2025-01-05'))
     const { result } = renderHook(() => useDeleteExpense(queryClient), { wrapper })
 
     await act(() => result.current.mutateAsync(1))
@@ -116,7 +112,7 @@ describe('expense mutations keep cached date ranges in sync', () => {
 describe('income mutations', () => {
   it('create invalidates income insights, not expense insights', async () => {
     const created = { incomeID: 1, incomeCategoryID: 1, incomeSourceID: 1, amount: 5, date: '2025-01-15' }
-    api.createIncome.mockResolvedValue({ data: created })
+    api.createIncome.mockResolvedValue(created)
     const { result } = renderHook(() => useCreateIncome(queryClient), { wrapper })
 
     await act(() => result.current.mutateAsync({ ...created }))
@@ -131,7 +127,7 @@ describe('vendor creation', () => {
 
   it('appends to the cached vendor list', async () => {
     queryClient.setQueryData(['vendors'], [{ vendorID: 1, displayName: 'Old', description: '' }])
-    api.createVendor.mockResolvedValue({ data: vendor })
+    api.createVendor.mockResolvedValue(vendor)
     const { result } = renderHook(() => useCreateVendor(queryClient), { wrapper })
 
     await act(() => result.current.mutateAsync({ displayName: 'New', description: '' }))
@@ -140,7 +136,7 @@ describe('vendor creation', () => {
   })
 
   it('does not create a cache entry when vendors were never loaded', async () => {
-    api.createVendor.mockResolvedValue({ data: vendor })
+    api.createVendor.mockResolvedValue(vendor)
     const { result } = renderHook(() => useCreateVendor(queryClient), { wrapper })
 
     await act(() => result.current.mutateAsync({ displayName: 'New', description: '' }))

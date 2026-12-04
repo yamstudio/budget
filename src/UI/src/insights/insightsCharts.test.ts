@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { BreakdownRow, BudgetComparisonRow } from '../gensrc/Api'
+import type { BreakdownRow, BudgetComparisonRow } from '../lib/api/generated'
 import {
   FROM_SAVINGS,
   INCOME_HUB,
@@ -17,7 +17,7 @@ import {
   trendsOption,
 } from './insightsCharts'
 
-const row = (label: string | null, amount: number, month?: string): BreakdownRow => ({ key: 1, label, amount, month })
+const row = (label: string, amount: number, month?: string): BreakdownRow => ({ key: 1, label, amount, month })
 
 describe('totalsByLabel', () => {
   it('sums per label, largest first, ties alphabetical', () => {
@@ -30,7 +30,7 @@ describe('totalsByLabel', () => {
   })
 
   it('drops groups whose total is not positive and names unlabeled rows', () => {
-    expect(totalsByLabel([row('refunds', -3), row('zero', 0), row(null, 4)])).toEqual([{ label: '#1', amount: 4 }])
+    expect(totalsByLabel([row('refunds', -3), row('zero', 0), row('direct', 4)])).toEqual([{ label: 'direct', amount: 4 }])
   })
 })
 

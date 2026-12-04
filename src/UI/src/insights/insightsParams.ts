@@ -1,5 +1,5 @@
 import { DateRangeParams, parseDateRange, writeDateRange } from '../dateRange'
-import { ExpenseGrouping, ExpenseNecessity } from '../gensrc/Api'
+import { ExpenseGrouping, ExpenseNecessity } from '../lib/api/enums'
 import { parseIds, writeIds } from '../urlParams'
 
 export const VIEWS = ['breakdown', 'flow', 'trends', 'budget'] as const

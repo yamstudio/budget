@@ -1,9 +1,7 @@
 import { QueryClient, useMutation, useQuery } from '@tanstack/react-query'
-import { Api } from '../gensrc/Api'
+import * as api from '../lib/api/generated'
 import type { TableKey } from './referenceParams'
 import type { ReferenceRow } from './referenceRows'
-
-const api = new Api<never>().api
 
 /** One editable lookup table. `queryKey` is the same key the pickers use, so edits show up everywhere without a reload. */
 export interface ReferenceTable {
@@ -41,7 +39,7 @@ export const REFERENCE_TABLES: ReferenceTable[] = [
     usedBy: 'expenses',
     queryKey: ['vendors'],
     location: true,
-    fetch: () => api.getVendors().then(({ data }) => data),
+    fetch: () => api.getVendors(),
     idOf: (row) => (row as { vendorID?: number }).vendorID,
     create: (row) => api.createVendor(row),
     update: (id, row) => api.updateVendor(id, row),
@@ -53,7 +51,7 @@ export const REFERENCE_TABLES: ReferenceTable[] = [
     singular: 'payment method',
     usedBy: 'expenses',
     queryKey: ['paymentMethods'],
-    fetch: () => api.getPaymentMethods().then(({ data }) => data),
+    fetch: () => api.getPaymentMethods(),
     idOf: (row) => (row as { paymentMethodID?: number }).paymentMethodID,
     create: (row) => api.createPaymentMethod(row),
     update: (id, row) => api.updatePaymentMethod(id, row),
@@ -66,7 +64,7 @@ export const REFERENCE_TABLES: ReferenceTable[] = [
     usedBy: 'expenses or budgets',
     queryKey: ['expenseCategories'],
     necessity: true,
-    fetch: () => api.getExpenseCategories().then(({ data }) => data),
+    fetch: () => api.getExpenseCategories(),
     idOf: (row) => (row as { expenseCategoryID?: number }).expenseCategoryID,
     create: (row) => api.createExpenseCategory(row),
     update: (id, row) => api.updateExpenseCategory(id, row),
@@ -78,7 +76,7 @@ export const REFERENCE_TABLES: ReferenceTable[] = [
     singular: 'income category',
     usedBy: 'incomes',
     queryKey: ['incomeCategories'],
-    fetch: () => api.getIncomeCategories().then(({ data }) => data),
+    fetch: () => api.getIncomeCategories(),
     idOf: (row) => (row as { incomeCategoryID?: number }).incomeCategoryID,
     create: (row) => api.createIncomeCategory(row),
     update: (id, row) => api.updateIncomeCategory(id, row),
@@ -90,7 +88,7 @@ export const REFERENCE_TABLES: ReferenceTable[] = [
     singular: 'income source',
     usedBy: 'incomes',
     queryKey: ['incomeSources'],
-    fetch: () => api.getIncomeSources().then(({ data }) => data),
+    fetch: () => api.getIncomeSources(),
     idOf: (row) => (row as { incomeSourceID?: number }).incomeSourceID,
     create: (row) => api.createIncomeSource(row),
     update: (id, row) => api.updateIncomeSource(id, row),

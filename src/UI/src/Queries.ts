@@ -1,21 +1,15 @@
 import { QueryClient, useMutation, useQuery } from '@tanstack/react-query'
 import { addMonths, format, startOfMonth } from 'date-fns'
-import { Api, Expense, ExpenseCategory, Income, Vendor } from './gensrc/Api'
-
-const api = new Api<never>().api
+import * as api from './lib/api/generated'
+import type { Expense, ExpenseCategory, Income, Vendor } from './lib/api/generated'
+import type { ExpenseGrouping, IncomeGrouping } from './lib/api/enums'
 
 export const useExpenses = (fromDate: Date, toDate: Date) =>
   useQuery({
     initialData: undefined,
     queryKey: ['expenses', format(fromDate, 'yyyy-MM-dd'), format(toDate, 'yyyy-MM-dd')],
     staleTime: 300_000,
-    queryFn: () =>
-      api
-        .getExpenses({
-          fromDate: format(fromDate, 'yyyy-MM-dd'),
-          toDate: format(toDate, 'yyyy-MM-dd'),
-        })
-        .then(({ data }) => data),
+    queryFn: () => api.getExpenses(format(fromDate, 'yyyy-MM-dd'), format(toDate, 'yyyy-MM-dd')),
   })
 const queryExpenses = (queryClient: QueryClient, date: string) =>
   queryClient
@@ -32,7 +26,7 @@ const queryExpenses = (queryClient: QueryClient, date: string) =>
 export const useCreateExpense = (queryClient: QueryClient) =>
   useMutation({
     mutationKey: ['createExpense'],
-    mutationFn: (createExpenseRequest: Omit<Expense, 'ExpenseID'>) => api.createExpense(createExpenseRequest).then(({ data }) => data),
+    mutationFn: (createExpenseRequest: Omit<Expense, 'ExpenseID'>) => api.createExpense(createExpenseRequest),
     onSuccess: (data) => {
       queryExpenses(queryClient, data.date!).forEach(({ queryKey, expenses }) => {
         queryClient.setQueryData(queryKey, [...expenses, data])
@@ -43,8 +37,7 @@ export const useCreateExpense = (queryClient: QueryClient) =>
 export const useUpdateExpense = (queryClient: QueryClient) =>
   useMutation({
     mutationKey: ['updateExpense'],
-    mutationFn: (updateExpenseRequest: Expense) =>
-      api.updateExpense(updateExpenseRequest.expenseID!, updateExpenseRequest).then(({ data }) => data),
+    mutationFn: (updateExpenseRequest: Expense) => api.updateExpense(updateExpenseRequest.expenseID!, updateExpenseRequest),
     onSuccess: (data) => {
       const { date, expenseID } = data
       queryExpenses(queryClient, date!).forEach(({ queryKey, expenses }) => {
@@ -59,7 +52,7 @@ export const useUpdateExpense = (queryClient: QueryClient) =>
 export const useDeleteExpense = (queryClient: QueryClient) =>
   useMutation({
     mutationKey: ['deleteExpense'],
-    mutationFn: (expenseID: number) => api.deleteExpense(expenseID).then(({ data }) => data),
+    mutationFn: (expenseID: number) => api.deleteExpense(expenseID),
     onSuccess: (data) => {
       const { date, expenseID } = data
       queryExpenses(queryClient, date!).forEach(({ queryKey, expenses }) => {
@@ -77,13 +70,7 @@ export const useIncomes = (fromDate: Date, toDate: Date) =>
     initialData: undefined,
     queryKey: ['incomes', format(fromDate, 'yyyy-MM-dd'), format(toDate, 'yyyy-MM-dd')],
     staleTime: 300_000,
-    queryFn: () =>
-      api
-        .getIncomes({
-          fromDate: format(fromDate, 'yyyy-MM-dd'),
-          toDate: format(toDate, 'yyyy-MM-dd'),
-        })
-        .then(({ data }) => data),
+    queryFn: () => api.getIncomes(format(fromDate, 'yyyy-MM-dd'), format(toDate, 'yyyy-MM-dd')),
   })
 const queryIncomes = (queryClient: QueryClient, date: string) =>
   queryClient
@@ -100,7 +87,7 @@ const queryIncomes = (queryClient: QueryClient, date: string) =>
 export const useCreateIncome = (queryClient: QueryClient) =>
   useMutation({
     mutationKey: ['createIncome'],
-    mutationFn: (createIncomeRequest: Omit<Income, 'IncomeID'>) => api.createIncome(createIncomeRequest).then(({ data }) => data),
+    mutationFn: (createIncomeRequest: Omit<Income, 'IncomeID'>) => api.createIncome(createIncomeRequest),
     onSuccess: (data) => {
       queryIncomes(queryClient, data.date!).forEach(({ queryKey, incomes }) => {
         queryClient.setQueryData(queryKey, [...incomes, data])
@@ -111,8 +98,7 @@ export const useCreateIncome = (queryClient: QueryClient) =>
 export const useUpdateIncome = (queryClient: QueryClient) =>
   useMutation({
     mutationKey: ['updateIncome'],
-    mutationFn: (updateIncomeRequest: Income) =>
-      api.updateIncome(updateIncomeRequest.incomeID!, updateIncomeRequest).then(({ data }) => data),
+    mutationFn: (updateIncomeRequest: Income) => api.updateIncome(updateIncomeRequest.incomeID!, updateIncomeRequest),
     onSuccess: (data) => {
       const { date, incomeID } = data
       queryIncomes(queryClient, date!).forEach(({ queryKey, incomes }) => {
@@ -127,7 +113,7 @@ export const useUpdateIncome = (queryClient: QueryClient) =>
 export const useDeleteIncome = (queryClient: QueryClient) =>
   useMutation({
     mutationKey: ['deleteIncome'],
-    mutationFn: (incomeID: number) => api.deleteIncome(incomeID).then(({ data }) => data),
+    mutationFn: (incomeID: number) => api.deleteIncome(incomeID),
     onSuccess: (data) => {
       const { date, incomeID } = data
       queryIncomes(queryClient, date!).forEach(({ queryKey, incomes }) => {
@@ -144,7 +130,7 @@ export const useExpenseCategories = () =>
   useQuery({
     initialData: undefined,
     queryKey: ['expenseCategories'],
-    queryFn: () => api.getExpenseCategories().then(({ data }) => data),
+    queryFn: () => api.getExpenseCategories(),
     staleTime: Infinity,
   })
 
@@ -158,18 +144,12 @@ export const useExpenseTemplates = () =>
     initialData: undefined,
     queryKey: ['expenseTemplates'],
     queryFn: () =>
-      api
-        .getExpenseTemplates({
-          fromDate: format(startOfMonth(addMonths(today, -6)), 'yyyy-MM-dd'),
-          toDate: format(today, 'yyyy-MM-dd'),
-          groupThreshold: 3,
-          maxResults: 10,
-          aggregateByAmount: true,
-          aggregateByExpenseCategory: true,
-          aggregateByPaymentMethod: true,
-          aggregateByVendor: true,
-        })
-        .then(({ data }) => data),
+      api.getExpenseTemplates(format(startOfMonth(addMonths(today, -6)), 'yyyy-MM-dd'), format(today, 'yyyy-MM-dd'), 3, 10, {
+        aggregateByAmount: true,
+        aggregateByExpenseCategory: true,
+        aggregateByPaymentMethod: true,
+        aggregateByVendor: true,
+      }),
     staleTime: Infinity,
   })
 
@@ -177,7 +157,7 @@ export const useIncomeCategories = () =>
   useQuery({
     initialData: undefined,
     queryKey: ['incomeCategories'],
-    queryFn: () => api.getIncomeCategories().then(({ data }) => data),
+    queryFn: () => api.getIncomeCategories(),
     staleTime: Infinity,
   })
 
@@ -185,7 +165,7 @@ export const useIncomeSources = () =>
   useQuery({
     initialData: undefined,
     queryKey: ['incomeSources'],
-    queryFn: () => api.getIncomeSources().then(({ data }) => data),
+    queryFn: () => api.getIncomeSources(),
     staleTime: Infinity,
   })
 
@@ -193,16 +173,16 @@ export const usePaymentMethods = () =>
   useQuery({
     initialData: undefined,
     queryKey: ['paymentMethods'],
-    queryFn: () => api.getPaymentMethods().then(({ data }) => data),
+    queryFn: () => api.getPaymentMethods(),
     staleTime: Infinity,
   })
 
 export const useVendors = () =>
-  useQuery({ initialData: undefined, queryKey: ['vendors'], queryFn: () => api.getVendors().then(({ data }) => data), staleTime: Infinity })
+  useQuery({ initialData: undefined, queryKey: ['vendors'], queryFn: () => api.getVendors(), staleTime: Infinity })
 export const useCreateVendor = (queryClient: QueryClient) =>
   useMutation({
     mutationKey: ['createVendor'],
-    mutationFn: (createVendorRequest: Omit<Vendor, 'vendorID'>) => api.createVendor(createVendorRequest).then(({ data }) => data),
+    mutationFn: (createVendorRequest: Omit<Vendor, 'vendorID'>) => api.createVendor(createVendorRequest),
     onSuccess: (data) => {
       const vendors = queryClient.getQueryData(['vendors']) as Vendor[] | undefined
       if (vendors) {
@@ -216,23 +196,30 @@ export const today = new Date()
 export const useUpdateExpenseCategory = (queryClient: QueryClient) =>
   useMutation({
     mutationKey: ['updateExpenseCategory'],
-    mutationFn: (category: ExpenseCategory) => api.updateExpenseCategory(category.expenseCategoryID!, category).then(({ data }) => data),
+    mutationFn: (category: ExpenseCategory) => api.updateExpenseCategory(category.expenseCategoryID!, category),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['expenseCategories'] })
       invalidateBreakdowns(queryClient, 'expenseBreakdown')
     },
   })
 
-export type ExpenseBreakdownQuery = Parameters<typeof api.getExpenseBreakdown>[0]
-export type BudgetComparisonQuery = Parameters<typeof api.getBudgetComparison>[0]
-export type IncomeBreakdownQuery = Parameters<typeof api.getIncomeBreakdown>[0]
+export type ExpenseBreakdownQuery = { fromDate: string; toDate: string; groupBy: ExpenseGrouping } & NonNullable<
+  Parameters<typeof api.getExpenseBreakdown>[3]
+>
+export type BudgetComparisonQuery = { fromDate: string; toDate: string } & NonNullable<Parameters<typeof api.getBudgetComparison>[2]>
+export type IncomeBreakdownQuery = { fromDate: string; toDate: string; groupBy: IncomeGrouping } & NonNullable<
+  Parameters<typeof api.getIncomeBreakdown>[3]
+>
 
 export const useExpenseBreakdown = (query: ExpenseBreakdownQuery, enabled = true) =>
   useQuery({
     enabled,
     queryKey: ['expenseBreakdown', query],
     staleTime: 300_000,
-    queryFn: () => api.getExpenseBreakdown(query).then(({ data }) => data),
+    queryFn: () => {
+      const { fromDate, toDate, groupBy, ...filters } = query
+      return api.getExpenseBreakdown(fromDate, toDate, groupBy, filters)
+    },
   })
 
 export const useIncomeBreakdown = (query: IncomeBreakdownQuery, enabled = true) =>
@@ -240,7 +227,10 @@ export const useIncomeBreakdown = (query: IncomeBreakdownQuery, enabled = true) 
     enabled,
     queryKey: ['incomeBreakdown', query],
     staleTime: 300_000,
-    queryFn: () => api.getIncomeBreakdown(query).then(({ data }) => data),
+    queryFn: () => {
+      const { fromDate, toDate, groupBy, ...options } = query
+      return api.getIncomeBreakdown(fromDate, toDate, groupBy, options)
+    },
   })
 
 export const useBudgetComparison = (query: BudgetComparisonQuery, enabled = true) =>
@@ -248,5 +238,8 @@ export const useBudgetComparison = (query: BudgetComparisonQuery, enabled = true
     enabled,
     queryKey: ['budgetComparison', query],
     staleTime: 300_000,
-    queryFn: () => api.getBudgetComparison(query).then(({ data }) => data),
+    queryFn: () => {
+      const { fromDate, toDate, ...filters } = query
+      return api.getBudgetComparison(fromDate, toDate, filters)
+    },
   })

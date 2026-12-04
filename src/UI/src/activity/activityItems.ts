@@ -1,5 +1,5 @@
 import { format, isSameYear, isToday, isYesterday, parseISO } from 'date-fns'
-import type { Expense, Income } from '../gensrc/Api'
+import type { Expense, Income } from '../lib/api/generated'
 
 export type EntryKind = 'expense' | 'income'
 export type TypeFilter = 'all' | EntryKind
