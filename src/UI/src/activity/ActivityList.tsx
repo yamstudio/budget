@@ -9,7 +9,7 @@ const MUTED = '#8c8c8c'
 const dotColor = (item: ActivityItem) =>
   item.kind === 'income' ? INCOME_COLOR : PALETTE[(item.entry.expenseCategoryID ?? 0) % PALETTE.length]
 
-const subtitle = (item: ActivityItem) => [item.category, item.method, item.note].filter(Boolean).join(' · ')
+const subtitle = (item: ActivityItem) => [item.category, item.method, item.place, item.note].filter(Boolean).join(' · ')
 
 const Row = ({ item, onOpen }: { item: ActivityItem; onOpen: (item: ActivityItem) => void }) => (
   <li style={{ listStyle: 'none', borderBottom: '1px solid rgba(128,128,128,0.18)' }}>

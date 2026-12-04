@@ -37,6 +37,7 @@ Rules the API enforces (`VendorApiController`, tests in `tests/WebApi.Tests/Vend
 - API: `Models/Vendor.cs`, `Models/VendorKind.cs`, `Controllers/VendorApiController.cs` (`VendorFields` is the bind list), `Data/BudgetDbContext.cs` (decimal precision), one additive migration.
 - Generated client: `src/UI/src/gensrc/Api.ts` (`VendorKind`, vendor fields). Regenerate after any API change (see `CLAUDE.md`).
 - Lists UI: `src/UI/src/reference/`. Pure, tested helpers in `referenceRows.ts`: `toLocation` (trim, blank to null, coordinates as a pair), `validateCoordinates`, `locationSummary` (the one-line "Physical · Springfield, IL"). The form fields are `LocationFields` in `ReferenceData.tsx`. `referenceTables.ts` marks the vendors table with `location: true`.
+- Display: `src/UI/src/places.ts` (pure, tested): `placeLine` (`Springfield, IL · 1 Example St` for Physical, `Online` for Remote, nothing for Individual and Unclassified), `placePoint` (never returns a point for an Individual), `mapLink` (an OpenStreetMap link for a point; no key, and no request until the user follows it) and `vendorPlaceMap` (short city-level line per vendor id, built from the shared vendors query). The Activity row shows the short line (`NameMaps.vendorPlace`); `PlaceNote.tsx` shows the full line and a Map link under the vendor in `EntryDrawer` and at the top of the Lists vendor dialog.
 - Query keys: the Lists page shares `['vendors']` with the pickers, so a saved place shows up everywhere without a reload.
 
 ## Address conventions
@@ -77,11 +78,6 @@ General lessons for geocoding:
 ## Planned slices
 
 Each slice is independently shippable and follows the project's UI conventions (pure tested module + small components, state in the URL, phone-width check). Ask the owner before the decisions marked **Decision**.
-
-### Slice 1: show the place where the vendor is already shown (no map library)
-- New pure module `src/UI/src/places.ts` (+ tests): `placeLine(vendor)` returns e.g. `Springfield, IL · 1 Example St` for Physical, `Online` for Remote, nothing for Individual/Unclassified; `mapLink(lat, lng)` returns an external map URL for a point (no API key; opened only when the user clicks).
-- Show the place line in the Activity row and in `EntryDrawer` under the vendor, and as a read-only summary at the top of the vendor dialog in Lists. Vendors come from the shared `['vendors']` query; do not add a new fetch per row.
-- Acceptance: no layout shift on phone width, no new request per row, vendors without a place render exactly as before.
 
 ### Slice 2: a map with a draggable pin (the real editor)
 - In the vendor dialog (and optionally the entry panel): a small map centered on the vendor's point; dragging the pin sets latitude and longitude (rounded to 6 decimals). Optional, user-initiated "find the address for this pin" button that fills `Address` (and offers city/region); never automatic.

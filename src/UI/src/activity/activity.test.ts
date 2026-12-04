@@ -77,6 +77,21 @@ describe('buildActivity', () => {
     expect(items[1]).toMatchObject({ kind: 'income', title: 'Employer Inc', category: 'Salary', method: null })
   })
 
+  it('adds the vendor place to expenses only, and nothing when unknown', () => {
+    const withPlace = { ...names, vendorPlace: new Map([[1, 'Springfield, IL']]) }
+    const items = buildActivity(
+      [expense(1, '2026-11-01'), expense(2, '2026-11-02', 10, { vendorID: 2 })],
+      [income(5, '2026-11-03')],
+      withPlace
+    )
+    expect(items.map((i) => [i.key, i.place])).toEqual([
+      ['income-5', ''],
+      ['expense-2', ''],
+      ['expense-1', 'Springfield, IL'],
+    ])
+    expect(buildActivity([expense(1, '2026-11-01')], [], names)[0].place).toBe('')
+  })
+
   it('breaks ties on the same date by id (higher first), then incomes before expenses', () => {
     const items = buildActivity([expense(3, '2026-11-02'), expense(4, '2026-11-02')], [income(4, '2026-11-02')], names)
     expect(items.map((i) => i.key)).toEqual(['income-4', 'expense-4', 'expense-3'])

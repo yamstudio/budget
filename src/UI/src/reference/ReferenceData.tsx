@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Alert, Button, Empty, Form, Grid, Input, InputNumber, Modal, Popconfirm, Select, Space, Spin, Tabs, Typography } from 'antd'
 import { useSearchParams } from 'react-router'
 import { ExpenseNecessity, VendorKind } from '../gensrc/Api'
+import PlaceNote from '../PlaceNote'
 import { parseReferenceParams, toReferenceSearch } from './referenceParams'
 import type { ReferenceParams } from './referenceParams'
 import {
@@ -245,6 +246,7 @@ const RowForm = ({
       }}
       onFinish={submit}
     >
+      {table.location && row && <PlaceNote vendor={row} />}
       <Form.Item
         name="displayName"
         label="Name"

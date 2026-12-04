@@ -20,6 +20,7 @@ import {
 } from '../Queries'
 import { resolveRange } from '../dateRange'
 import LookupSelect from './LookupSelect'
+import PlaceNote from '../PlaceNote'
 import type { ActivityItem, EntryKind, NameMaps } from './activityItems'
 import { entryId, nameMap } from './activityItems'
 import { duplicateValues, expenseSuggestions, incomeSuggestions, itemToValues, missingFields, toExpense, toIncome } from './entryValues'
@@ -67,6 +68,7 @@ const EntryForm = ({ state, onClose, onDuplicate }: Omit<EntryDrawerProps, 'stat
   const editing = state.mode === 'edit' ? state.item : null
   const initial: EntryValues = state.mode === 'edit' ? itemToValues(state.item) : state.values
   const kind: EntryKind = Form.useWatch('kind', form) ?? initial.kind
+  const vendorId: number | undefined = Form.useWatch('vendorId', form)
 
   const expenseCategories = useExpenseCategories().data
   const vendors = useVendors().data
@@ -189,6 +191,7 @@ const EntryForm = ({ state, onClose, onDuplicate }: Omit<EntryDrawerProps, 'stat
               onCreate={(displayName) => createVendor({ displayName, description: displayName }).then(({ vendorID }) => vendorID)}
             />
           </Form.Item>
+          <PlaceNote vendor={vendors?.find((v) => v.vendorID === vendorId)} />
           <Form.Item name="categoryId" label="Category" rules={[{ required: true, message: 'Choose a category' }]}>
             <LookupSelect placeholder="Category" options={options(expenseCategories, (c) => c.expenseCategoryID)} />
           </Form.Item>
