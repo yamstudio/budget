@@ -23,14 +23,14 @@ The engineering foundation is done (local DB + prod guard, CI gates, API and UI 
 1. Budgets UI (above), soft deadline 2026-12-31.
 2. Better mobile experience: Activity, Insights and Lists are responsive; keep checking phone width on every UI change, and fix what is left (for example the floating add button covers the right edge of the row under it while scrolling).
 3. Better prefill: builds on `expenseSuggestions` and `incomeSuggestions` in `activity/entryValues.ts` and the Duplicate action.
-4. Small Lists gaps: merge two entries (duplicate vendors), show how many entries use each row. Also: show a vendor's place on a map and let the owner edit it by moving the pin (the Lists form edits the fields as text today), and Insights by city or kind. Ask before designing: which tile source (a map makes the browser request tiles, so the tile host sees which areas are viewed; no API keys in the repo).
+4. Small Lists gaps: merge two entries (duplicate vendors), show how many entries use each row. Also: a vendor's place is shown in Activity, the entry panel and Lists, and edited by moving a pin on an OpenStreetMap map in the vendor dialog (`docs/vendor-places.md`). Still open: find the address for a pin and place search (geocoding, ask before choosing a service), and Insights by city or kind.
 5. Proper model for income deductions (taxes, pre-tax benefits, insurance), as most budgeting and portfolio tools have: gross pay with itemized deductions and net pay. Today deductions are entered as negative income (the entry form allows it), which muddies income totals in Insights. Ask before designing; restating the existing entries is part of the work.
 6. Reconciliation against external data: bank/credit-card activity, brokerage, payroll stubs, pre-tax benefit accounts. Import formats, auth and how to avoid storing credentials are undecided. Ask before designing; never commit real financial data or sample files containing it.
 7. Long term: investment portfolio tracking.
 
 ## Layout
 - `src/WebApi/`: ASP.NET Core (net10.0) Web API, EF Core + SQL Server, Swashbuckle for Swagger. One controller per entity in `Controllers/`, models in `Models/`, `Data/BudgetDbContext.cs`, EF migrations in `Migrations/`. In production it also serves the built UI from a `static/` folder next to the app.
-- `src/UI/`: React 19 + TypeScript + Vite, Ant Design, Apache ECharts, TanStack Query, React Router, dayjs. Data access lives in `src/Queries.ts`.
+- `src/UI/`: React 19 + TypeScript + Vite, Ant Design, Apache ECharts, Leaflet (vendor map), TanStack Query, React Router, dayjs. Data access lives in `src/Queries.ts`.
 - `src/UI/src/gensrc/Api.ts`: **generated** TypeScript client (swagger-typescript-api) from the API's Swagger JSON. Don't hand-edit; regenerate after API changes (see Commands).
 - `tests/WebApi.Tests/`: API integration tests.
 - `.github/workflows/`: `ci.yml` (PR and master checks, reused by the release), `deploy.yml` (release: infra, migrations, deploy), `infra-plan.yml` (read-only Terraform plan on PRs touching `infra/`), `verify-prod-db.yml`, `dependency-audit.yml`; composite actions in `.github/actions/` (`prod-sql`, `tf-config`).

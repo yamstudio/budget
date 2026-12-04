@@ -38,6 +38,7 @@ Rules the API enforces (`VendorApiController`, tests in `tests/WebApi.Tests/Vend
 - Generated client: `src/UI/src/gensrc/Api.ts` (`VendorKind`, vendor fields). Regenerate after any API change (see `CLAUDE.md`).
 - Lists UI: `src/UI/src/reference/`. Pure, tested helpers in `referenceRows.ts`: `toLocation` (trim, blank to null, coordinates as a pair), `validateCoordinates`, `locationSummary` (the one-line "Physical · Springfield, IL"). The form fields are `LocationFields` in `ReferenceData.tsx`. `referenceTables.ts` marks the vendors table with `location: true`.
 - Display: `src/UI/src/places.ts` (pure, tested): `placeLine` (`Springfield, IL · 1 Example St` for Physical, `Online` for Remote, nothing for Individual and Unclassified), `placePoint` (never returns a point for an Individual), `mapLink` (an OpenStreetMap link for a point; no key, and no request until the user follows it) and `vendorPlaceMap` (short city-level line per vendor id, built from the shared vendors query). The Activity row shows the short line (`NameMaps.vendorPlace`); `PlaceNote.tsx` shows the full line and a Map link under the vendor in `EntryDrawer` and at the top of the Lists vendor dialog.
+- Map: `PlaceMap.tsx` (Leaflet, lazy-loaded with the vendor dialog) shows a draggable pin; clicking the map moves it. It writes latitude and longitude into the vendor form; the coordinate inputs stay the accessible path. Pure, tested helpers in `mapPin.ts` (rounding to six decimals, longitude wrap, `hasMapPlace`, `startView`). The map is hidden for Remote and Individual vendors, and an empty map starts around the other vendors' points (or the world). **Tile source: the public OpenStreetMap tiles** (owner decision), set in one place, `mapConfig.ts` (URL, attribution, max zoom). The tile host sees the viewed areas and the IP; keep the attribution, never prefetch tiles, no API key.
 - Query keys: the Lists page shares `['vendors']` with the pickers, so a saved place shows up everywhere without a reload.
 
 ## Address conventions
@@ -79,12 +80,11 @@ General lessons for geocoding:
 
 Each slice is independently shippable and follows the project's UI conventions (pure tested module + small components, state in the URL, phone-width check). Ask the owner before the decisions marked **Decision**.
 
-### Slice 2: a map with a draggable pin (the real editor)
-- In the vendor dialog (and optionally the entry panel): a small map centered on the vendor's point; dragging the pin sets latitude and longitude (rounded to 6 decimals). Optional, user-initiated "find the address for this pin" button that fills `Address` (and offers city/region); never automatic.
-- A vendor with no point shows a search box instead of an empty map. Individuals never show a map.
-- Library: Leaflet (small, simple draggable marker, raster tiles) is the default choice; MapLibre GL only if vector tiles are chosen.
-- **Decision (owner): tile source.** A map makes the browser request tiles, so the tile host sees the viewed areas and the IP. Options: the public OpenStreetMap tiles (free, light personal use, attribution required, no prefetching); self-hosted tiles for only the cities in use (private, more work, adds size to the app); no basemap (private, little value). Make the tile URL and attribution one configurable constant so the choice can change without touching components.
-- Tests: the pure parts (rounding, bounds, point to form values) in a module; the map itself is checked by hand in a browser at desktop and phone width.
+### Slice 2 (remaining): find the address for a pin, and search for a place
+The map and draggable pin exist (see "Where it lives in code"). Still open, both user-initiated and never automatic:
+- A "find the address for this pin" button that fills `Address` (and offers city and region).
+- A search box for a vendor with no point, instead of starting on the world view.
+Both are geocoding, a separate disclosure from tiles: follow "Privacy and data rules" (street line, city and region only; never an individual; generic client identity; cache; respect rate limits).
 
 ### Slice 3: Insights "Where"
 - API: extend `ExpenseGrouping` in `InsightsApiController` with `City` (and `Kind`), joining the vendor; keep the existing filter semantics. Add API tests with invented vendors and places. Chart building stays in `insights/insightsCharts.ts` (validated palette, top N plus "Other").
