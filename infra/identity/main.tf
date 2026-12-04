@@ -95,13 +95,6 @@ resource "azuread_application_federated_identity_credential" "ci" {
   audiences      = ["api://AzureADTokenExchange"]
 }
 
-# These credentials were once tracked as "ci_immutable". Keeps the rename a state-only change; safe to delete after
-# the owner has applied it.
-moved {
-  from = azuread_application_federated_identity_credential.ci_immutable
-  to   = azuread_application_federated_identity_credential.ci
-}
-
 # --- Rights ----------------------------------------------------------------------------------------
 
 # belfast-migrate opens and closes its own temporary SQL firewall rule for the runner (see
