@@ -8,8 +8,10 @@ import type { MapView, Point } from './mapPin'
 interface PlaceMapProps {
   /** The vendor's pin, or null for none. */
   value: Point | null
-  /** Called when the user clicks the map or drags the pin. */
-  onChange: (point: Point) => void
+  /** Called when the user clicks the map or drags the pin. Not needed when readOnly. */
+  onChange?: (point: Point) => void
+  /** Show the pin without letting the user move it (the map still zooms, and pans where that does not fight page scrolling). */
+  readOnly?: boolean
   /** Where to look while there is no pin. */
   start: MapView
 }
@@ -22,12 +24,14 @@ const PIN = L.divIcon({
 })
 
 /** A small map with one draggable pin. Clicking the map moves the pin there. Loaded lazily (Leaflet is not small). */
-const PlaceMap = ({ value, onChange, start }: PlaceMapProps) => {
+const PlaceMap = ({ value, onChange, readOnly = false, start }: PlaceMapProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const markerRef = useRef<L.Marker | null>(null)
   const onChangeRef = useRef(onChange)
-  const initialRef = useRef({ value, start })
+  const latitude = value?.latitude
+  const longitude = value?.longitude
+  const initialRef = useRef({ value, start, readOnly })
 
   useEffect(() => {
     onChangeRef.current = onChange
@@ -37,12 +41,12 @@ const PlaceMap = ({ value, onChange, start }: PlaceMapProps) => {
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
-    const { value: v, start: s } = initialRef.current
-    const m = L.map(el, { attributionControl: true })
+    const { value: v, start: s, readOnly: ro } = initialRef.current
+    const m = L.map(el, ro ? { scrollWheelZoom: false, dragging: !L.Browser.mobile } : {})
     L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: TILE_MAX_ZOOM }).addTo(m)
     if (v) m.setView([v.latitude, v.longitude], 16)
     else m.setView(s.center, s.zoom)
-    m.on('click', (e: L.LeafletMouseEvent) => onChangeRef.current(toPoint(e.latlng.lat, e.latlng.lng)))
+    if (!ro) m.on('click', (e: L.LeafletMouseEvent) => onChangeRef.current?.(toPoint(e.latlng.lat, e.latlng.lng)))
     const resize = new ResizeObserver(() => m.invalidateSize()) // the dialog animates open
     resize.observe(el)
     mapRef.current = m
@@ -58,26 +62,27 @@ const PlaceMap = ({ value, onChange, start }: PlaceMapProps) => {
   useEffect(() => {
     const m = mapRef.current
     if (!m) return
-    if (!value) {
+    if (latitude === undefined || longitude === undefined) {
       markerRef.current?.remove()
       markerRef.current = null
       return
     }
-    const latlng = L.latLng(value.latitude, value.longitude)
+    const latlng = L.latLng(latitude, longitude)
     if (!markerRef.current) {
-      markerRef.current = L.marker(latlng, { icon: PIN, draggable: true, keyboard: false })
+      markerRef.current = L.marker(latlng, { icon: PIN, draggable: !readOnly, keyboard: false })
         .on('dragend', (e) => {
           const p = (e.target as L.Marker).getLatLng()
-          onChangeRef.current(toPoint(p.lat, p.lng))
+          onChangeRef.current?.(toPoint(p.lat, p.lng))
         })
         .addTo(m)
     } else {
       markerRef.current.setLatLng(latlng)
     }
-    if (!m.getBounds().contains(latlng)) m.setView(latlng, Math.max(m.getZoom(), 14))
-  }, [value])
+    if (readOnly) m.setView(latlng, 15)
+    else if (!m.getBounds().contains(latlng)) m.setView(latlng, Math.max(m.getZoom(), 14))
+  }, [latitude, longitude, readOnly])
 
-  return <div ref={containerRef} role="application" aria-label="Map" style={{ height: 240, borderRadius: 6, zIndex: 0 }} />
+  return <div ref={containerRef} role="application" aria-label="Map" style={{ height: readOnly ? 180 : 240, borderRadius: 6, zIndex: 0 }} />
 }
 
 export default PlaceMap

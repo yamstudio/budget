@@ -1,7 +1,11 @@
-import { mapLink, placeLine, placePoint } from './places'
+import { Suspense, lazy } from 'react'
+import { startView } from './mapPin'
+import { placeLine, placePoint } from './places'
 import type { VendorPlace } from './places'
 
-/** A muted one-line summary of where a vendor is, with a map link when it has a point. Renders nothing for no place. */
+const PlaceMap = lazy(() => import('./PlaceMap'))
+
+/** Under a vendor in the entry panel: a muted line of where it is, and a read-only map when it has a point. Nothing for no place. */
 const PlaceNote = ({ vendor }: { vendor: VendorPlace | undefined }) => {
   const line = placeLine(vendor)
   const point = placePoint(vendor)
@@ -10,12 +14,11 @@ const PlaceNote = ({ vendor }: { vendor: VendorPlace | undefined }) => {
     <div style={{ fontSize: 13, color: '#8c8c8c', marginTop: -8, marginBottom: 16 }}>
       {line}
       {point && (
-        <>
-          {line && ' · '}
-          <a href={mapLink(point.latitude, point.longitude)} target="_blank" rel="noopener noreferrer">
-            Map
-          </a>
-        </>
+        <div style={{ marginTop: line ? 8 : 0 }}>
+          <Suspense fallback={<div style={{ height: 180 }} />}>
+            <PlaceMap readOnly value={point} start={startView([point])} />
+          </Suspense>
+        </div>
       )}
     </div>
   )

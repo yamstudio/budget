@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { VendorKind } from './gensrc/Api'
-import { mapLink, placeLine, placePoint, vendorPlaceMap } from './places'
+import { placeLine, placePoint, vendorPlaceMap } from './places'
 
 describe('placeLine', () => {
   it('joins city, region and address for a physical vendor', () => {
@@ -28,12 +28,6 @@ describe('placePoint', () => {
     expect(placePoint({ kind: VendorKind.Physical, latitude: 10, longitude: null })).toBeNull()
     expect(placePoint({ kind: VendorKind.Individual, latitude: 10, longitude: 20 })).toBeNull()
     expect(placePoint(undefined)).toBeNull()
-  })
-})
-
-describe('mapLink', () => {
-  it('builds an OpenStreetMap link for the point', () => {
-    expect(mapLink(40.5, -75.25)).toBe('https://www.openstreetmap.org/?mlat=40.5&mlon=-75.25#map=17/40.5/-75.25')
   })
 })
 
