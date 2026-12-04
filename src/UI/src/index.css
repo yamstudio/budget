@@ -1,3 +1,19 @@
 body {
   margin: 0;
 }
+
+/* No double-tap zoom on controls and content (pinch zoom still works). */
+html {
+  touch-action: manipulation;
+}
+
+/* iOS Safari zooms the page when a focused field has a font size under 16px. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  .ant-select-selection-search-input,
+  .ant-input-number-input {
+    font-size: 1rem !important;
+  }
+}

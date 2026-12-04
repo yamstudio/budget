@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { useKeyboardInset } from '../useKeyboardInset'
 import { Alert, Button, DatePicker, Drawer, Form, Grid, Input, InputNumber, Popconfirm, Segmented, Space, Tag } from 'antd'
 import dayjs from 'dayjs'
 import {
@@ -43,6 +44,7 @@ export const addState = (values: EntryValues): DrawerState => ({ mode: 'add', va
 
 const EntryDrawer = ({ state, onClose, onDuplicate }: EntryDrawerProps) => {
   const wide = !!Grid.useBreakpoint().md
+  const keyboard = useKeyboardInset()
   return (
     <Drawer
       open={state !== null}
@@ -51,6 +53,7 @@ const EntryDrawer = ({ state, onClose, onDuplicate }: EntryDrawerProps) => {
       title={state?.mode === 'edit' ? 'Edit entry' : 'Add entry'}
       placement={wide ? 'right' : 'bottom'}
       size={wide ? 440 : '88%'}
+      styles={{ body: { paddingBottom: wide ? undefined : keyboard + 24 } }}
     >
       {state && (
         <EntryForm key={state.mode === 'edit' ? state.item.key : state.id} state={state} onClose={onClose} onDuplicate={onDuplicate} />
