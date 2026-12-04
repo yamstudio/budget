@@ -1,4 +1,4 @@
-namespace YamStudio.Budget.WebApi.Models;
+namespace YamStudio.Belfast.WebApi.Models;
 
 public class ExpenseTemplate
 {

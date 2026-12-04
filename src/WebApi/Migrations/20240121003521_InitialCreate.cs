@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace YamStudio.Budget.WebApi.Migrations
+namespace YamStudio.Belfast.WebApi.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration

@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using YamStudio.Budget.WebApi.Data;
+using YamStudio.Belfast.WebApi.Data;
 
 #nullable disable
 
-namespace YamStudio.Budget.WebApi.Migrations
+namespace YamStudio.Belfast.WebApi.Migrations
 {
     [DbContext(typeof(BudgetDbContext))]
     [Migration("20261130004926_AddVendorLocation")]
@@ -25,7 +25,7 @@ namespace YamStudio.Budget.WebApi.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("YamStudio.Budget.WebApi.Models.Budget", b =>
+            modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.Budget", b =>
                 {
                     b.Property<int>("BudgetID")
                         .ValueGeneratedOnAdd()
@@ -57,7 +57,7 @@ namespace YamStudio.Budget.WebApi.Migrations
                     b.ToTable("Budget", (string)null);
                 });
 
-            modelBuilder.Entity("YamStudio.Budget.WebApi.Models.Expense", b =>
+            modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.Expense", b =>
                 {
                     b.Property<int>("ExpenseID")
                         .ValueGeneratedOnAdd()
@@ -98,7 +98,7 @@ namespace YamStudio.Budget.WebApi.Migrations
                     b.ToTable("Expense", (string)null);
                 });
 
-            modelBuilder.Entity("YamStudio.Budget.WebApi.Models.ExpenseCategory", b =>
+            modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.ExpenseCategory", b =>
                 {
                     b.Property<int>("ExpenseCategoryID")
                         .ValueGeneratedOnAdd()
@@ -124,7 +124,7 @@ namespace YamStudio.Budget.WebApi.Migrations
                     b.ToTable("ExpenseCategory", (string)null);
                 });
 
-            modelBuilder.Entity("YamStudio.Budget.WebApi.Models.Income", b =>
+            modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.Income", b =>
                 {
                     b.Property<int>("IncomeID")
                         .ValueGeneratedOnAdd()
@@ -160,7 +160,7 @@ namespace YamStudio.Budget.WebApi.Migrations
                     b.ToTable("Income", (string)null);
                 });
 
-            modelBuilder.Entity("YamStudio.Budget.WebApi.Models.IncomeCategory", b =>
+            modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.IncomeCategory", b =>
                 {
                     b.Property<int>("IncomeCategoryID")
                         .ValueGeneratedOnAdd()
@@ -183,7 +183,7 @@ namespace YamStudio.Budget.WebApi.Migrations
                     b.ToTable("IncomeCategory", (string)null);
                 });
 
-            modelBuilder.Entity("YamStudio.Budget.WebApi.Models.IncomeSource", b =>
+            modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.IncomeSource", b =>
                 {
                     b.Property<int>("IncomeSourceID")
                         .ValueGeneratedOnAdd()
@@ -206,7 +206,7 @@ namespace YamStudio.Budget.WebApi.Migrations
                     b.ToTable("IncomeSource", (string)null);
                 });
 
-            modelBuilder.Entity("YamStudio.Budget.WebApi.Models.PaymentMethod", b =>
+            modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.PaymentMethod", b =>
                 {
                     b.Property<int>("PaymentMethodID")
                         .ValueGeneratedOnAdd()
@@ -229,7 +229,7 @@ namespace YamStudio.Budget.WebApi.Migrations
                     b.ToTable("PaymentMethod", (string)null);
                 });
 
-            modelBuilder.Entity("YamStudio.Budget.WebApi.Models.Vendor", b =>
+            modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.Vendor", b =>
                 {
                     b.Property<int>("VendorID")
                         .ValueGeneratedOnAdd()
@@ -279,9 +279,9 @@ namespace YamStudio.Budget.WebApi.Migrations
                     b.ToTable("Vendor", (string)null);
                 });
 
-            modelBuilder.Entity("YamStudio.Budget.WebApi.Models.Budget", b =>
+            modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.Budget", b =>
                 {
-                    b.HasOne("YamStudio.Budget.WebApi.Models.ExpenseCategory", "ExpenseCategory")
+                    b.HasOne("YamStudio.Belfast.WebApi.Models.ExpenseCategory", "ExpenseCategory")
                         .WithMany()
                         .HasForeignKey("ExpenseCategoryID")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -290,21 +290,21 @@ namespace YamStudio.Budget.WebApi.Migrations
                     b.Navigation("ExpenseCategory");
                 });
 
-            modelBuilder.Entity("YamStudio.Budget.WebApi.Models.Expense", b =>
+            modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.Expense", b =>
                 {
-                    b.HasOne("YamStudio.Budget.WebApi.Models.ExpenseCategory", "ExpenseCategory")
+                    b.HasOne("YamStudio.Belfast.WebApi.Models.ExpenseCategory", "ExpenseCategory")
                         .WithMany()
                         .HasForeignKey("ExpenseCategoryID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("YamStudio.Budget.WebApi.Models.PaymentMethod", "PaymentMethod")
+                    b.HasOne("YamStudio.Belfast.WebApi.Models.PaymentMethod", "PaymentMethod")
                         .WithMany()
                         .HasForeignKey("PaymentMethodID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("YamStudio.Budget.WebApi.Models.Vendor", "Vendor")
+                    b.HasOne("YamStudio.Belfast.WebApi.Models.Vendor", "Vendor")
                         .WithMany()
                         .HasForeignKey("VendorID")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -317,15 +317,15 @@ namespace YamStudio.Budget.WebApi.Migrations
                     b.Navigation("Vendor");
                 });
 
-            modelBuilder.Entity("YamStudio.Budget.WebApi.Models.Income", b =>
+            modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.Income", b =>
                 {
-                    b.HasOne("YamStudio.Budget.WebApi.Models.IncomeCategory", "IncomeCategory")
+                    b.HasOne("YamStudio.Belfast.WebApi.Models.IncomeCategory", "IncomeCategory")
                         .WithMany()
                         .HasForeignKey("IncomeCategoryID")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("YamStudio.Budget.WebApi.Models.IncomeSource", "IncomeSource")
+                    b.HasOne("YamStudio.Belfast.WebApi.Models.IncomeSource", "IncomeSource")
                         .WithMany()
                         .HasForeignKey("IncomeSourceID")
                         .OnDelete(DeleteBehavior.Cascade)

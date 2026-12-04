@@ -1,4 +1,4 @@
-namespace YamStudio.Budget.WebApi.Models;
+namespace YamStudio.Belfast.WebApi.Models;
 
 /// <summary>Budgeted vs. actual spending for one expense category over a date range.</summary>
 public class BudgetComparisonRow

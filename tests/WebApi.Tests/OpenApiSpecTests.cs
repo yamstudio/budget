@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
-namespace YamStudio.Budget.WebApi.Tests;
+namespace YamStudio.Belfast.WebApi.Tests;
 
 /// <summary>
 /// The OpenAPI document the API serves must equal the committed src/WebApi/openapi.json, which the UI client is

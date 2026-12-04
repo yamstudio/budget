@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
-using YamStudio.Budget.WebApi.Models;
+using YamStudio.Belfast.WebApi.Models;
 
-namespace YamStudio.Budget.WebApi.Tests;
+namespace YamStudio.Belfast.WebApi.Tests;
 
 public class ExpenseApiTests(ApiFixture api) : ApiTestBase(api)
 {

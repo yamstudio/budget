@@ -4,7 +4,7 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <RootNamespace>YamStudio.Budget.WebApi</RootNamespace>
+    <RootNamespace>YamStudio.Belfast.WebApi</RootNamespace>
     <UserSecretsId>94445128-cc9b-482c-b174-715a8767203d</UserSecretsId>
   </PropertyGroup>
 

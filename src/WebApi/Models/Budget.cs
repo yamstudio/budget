@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 
-namespace YamStudio.Budget.WebApi.Models;
+namespace YamStudio.Belfast.WebApi.Models;
 
 [Index(nameof(FromDate))]
 [Index(nameof(ToDate))]

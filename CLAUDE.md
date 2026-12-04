@@ -73,7 +73,7 @@ Claude cannot see a browser by default. Use `scripts/ui-screenshot.zsh <url> <Wx
 ## Conventions
 - Use zsh for any shell scripts.
 - Prettier config in `src/UI/package.json` (no semicolons, single quotes, width 140); keep UI code formatted and lint-clean.
-- C#: nullable enabled, implicit usings, root namespace `YamStudio.Budget.WebApi`.
+- C#: nullable enabled, implicit usings, root namespace `YamStudio.Belfast.WebApi`.
 - UI: small function components, typed props, TanStack Query for server state, derived values over `useState`+`useEffect`, the generated client types instead of redefining shapes. Keep each page's logic in pure, tested modules and its state in the URL (a `parse*`/`to*Search` pair). Do not call `new Date()` during render (lint enforces this).
 - Improve code where you touch it (dedupe, types, naming, error handling), scoped to the feature at hand and in separate commits from behavior changes where practical. Avoid sweeping unrelated refactors.
 

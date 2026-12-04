@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
-using YamStudio.Budget.WebApi.Models;
+using YamStudio.Belfast.WebApi.Models;
 
-namespace YamStudio.Budget.WebApi.Tests;
+namespace YamStudio.Belfast.WebApi.Tests;
 
 /// <summary>The lookup tables (vendors, payment methods, categories, sources) back the management page.</summary>
 public class ReferenceDataTests(ApiFixture api) : ApiTestBase(api)

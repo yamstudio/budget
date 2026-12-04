@@ -1,6 +1,6 @@
 using Microsoft.Data.SqlClient;
 
-namespace YamStudio.Budget.WebApi.Tests;
+namespace YamStudio.Belfast.WebApi.Tests;
 
 /// <summary>
 /// Production connects with "Authentication=Active Directory Default" (managed identity). Since SqlClient 7 the Azure
