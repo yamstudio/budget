@@ -24,10 +24,6 @@ export const placePoint = (vendor: VendorPlace | undefined): { latitude: number;
   return typeof latitude === 'number' && typeof longitude === 'number' ? { latitude, longitude } : null
 }
 
-/** An external map page for a point. No API key and no request until the user follows the link. */
-export const mapLink = (latitude: number, longitude: number): string =>
-  `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=17/${latitude}/${longitude}`
-
 /** vendor id -> short place line (no street, to fit a list row), for the vendors that have one. */
 export const vendorPlaceMap = (vendors: Vendor[] | undefined): Map<number, string> =>
   new Map(
