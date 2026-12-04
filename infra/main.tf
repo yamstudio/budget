@@ -61,6 +61,10 @@ resource "azurerm_windows_web_app" "belfastweb" {
     require_https          = true
     runtime_version        = "~1"
 
+    # Public icon files (no data in them) skip the sign-in redirect. iOS fetches the home-screen icon and the manifest
+    # without the session cookie and otherwise gets the login page back, which makes it show a plain letter instead.
+    excluded_paths = ["/apple-touch-icon.png", "/favicon.ico", "/favicon.svg", "/logo192.png", "/logo512.png", "/manifest.json"]
+
     active_directory_v2 {
       client_id                  = var.aad_client_id
       client_secret_setting_name = "OVERRIDE_USE_MI_FIC_ASSERTION_CLIENTID"
