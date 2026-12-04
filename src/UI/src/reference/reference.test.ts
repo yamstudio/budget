@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { VendorKind } from '../gensrc/Api'
+import { VendorKind } from '../lib/api/enums'
 import { parseReferenceParams, toReferenceSearch } from './referenceParams'
 import {
   NAME_MAX,

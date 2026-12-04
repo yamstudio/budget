@@ -1,5 +1,5 @@
 import { format } from 'date-fns'
-import type { Expense, ExpenseTemplate, Income } from '../gensrc/Api'
+import type { Expense, ExpenseTemplate, Income } from '../lib/api/generated'
 import type { ActivityItem, EntryKind, NameMaps } from './activityItems'
 import { formatEntryAmount } from './activityItems'
 

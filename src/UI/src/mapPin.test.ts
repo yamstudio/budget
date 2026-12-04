@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { VendorKind } from './gensrc/Api'
+import { VendorKind } from './lib/api/enums'
 import { hasMapPlace, roundCoordinate, startView, toPoint, vendorPoints } from './mapPin'
 
 describe('roundCoordinate and toPoint', () => {

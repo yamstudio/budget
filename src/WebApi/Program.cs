@@ -1,23 +1,24 @@
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
-using Microsoft.OpenApi;
 using YamStudio.Budget.WebApi.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(options =>
-    {
-        options.MapType<DateOnly>(() => new OpenApiSchema { Type = JsonSchemaType.String, Format = "date" });
-    }
-);
+// Numbers are always JSON numbers (the default also accepts strings, which would widen every number type in the spec).
+builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
+// No servers entry: the host differs per environment and the generated client uses relative URLs.
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
+{
+    document.Servers = [];
+    return Task.CompletedTask;
+}));
 var connectionString = builder.Configuration.GetConnectionString("BudgetDbConnection");
 var isLocalDatabase = LocalDatabaseGuard.EnsureSafe(connectionString);
 builder.Services.AddDbContext<BudgetDbContext>(options => options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(options => options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict);
 
 var app = builder.Build();
 
@@ -28,8 +29,7 @@ if (app.Environment.IsDevelopment() && isLocalDatabase)
 }
 
 // Configure the HTTP request pipeline.
-app.UseSwagger();
-app.UseSwaggerUI();
+app.MapOpenApi();
 
 app.UseHttpsRedirection();
 

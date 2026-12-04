@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Expense, ExpenseTemplate, Income } from '../gensrc/Api'
+import type { Expense, ExpenseTemplate, Income } from '../lib/api/generated'
 import {
   buildActivity,
   dateLabel,

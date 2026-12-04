@@ -1,5 +1,5 @@
-import { VendorKind } from './gensrc/Api'
-import type { Vendor } from './gensrc/Api'
+import { VendorKind } from './lib/api/enums'
+import type { Vendor } from './lib/api/generated'
 
 export type VendorPlace = Pick<Vendor, 'kind' | 'address' | 'city' | 'region' | 'latitude' | 'longitude'>
 

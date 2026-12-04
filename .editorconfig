@@ -18,7 +18,7 @@ charset = utf-8-bom
 generated_code = true
 dotnet_analyzer_diagnostic.severity = none
 
-[src/UI/src/gensrc/**]
+[src/UI/src/lib/api/generated.ts]
 generated_code = true
 
 [tests/**.cs]

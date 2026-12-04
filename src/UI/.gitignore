@@ -6,8 +6,8 @@ node_modules/
 # production
 dist/
 
-# codegen
-swagger/
+# generated from ../WebApi/openapi.json (npm run gen)
+src/lib/api/generated.ts
 
 # misc
 .DS_Store
