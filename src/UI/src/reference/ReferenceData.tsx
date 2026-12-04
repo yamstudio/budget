@@ -5,6 +5,7 @@ import { Alert, Button, Empty, Form, Grid, Input, InputNumber, Modal, Popconfirm
 import { useSearchParams } from 'react-router'
 import { ExpenseNecessity, VendorKind } from '../gensrc/Api'
 import { hasMapPlace, startView, vendorPoints } from '../mapPin'
+import PlaceLookup from '../PlaceLookup'
 import { parseReferenceParams, toReferenceSearch } from './referenceParams'
 import type { ReferenceParams } from './referenceParams'
 import {
@@ -301,6 +302,10 @@ const LocationFields = ({ rows }: { rows: ReferenceRow[] }) => {
   const kind = Form.useWatch('kind', form)
   const latitude = Form.useWatch('latitude', form)
   const longitude = Form.useWatch('longitude', form)
+  const address = Form.useWatch('address', form)
+  const city = Form.useWatch('city', form)
+  const region = Form.useWatch('region', form)
+  const country = Form.useWatch('country', form)
   const start = useMemo(() => startView(vendorPoints(rows)), [rows])
   const point =
     typeof latitude === 'number' && typeof longitude === 'number' && !validateCoordinates(latitude, longitude)
@@ -361,6 +366,12 @@ const LocationFields = ({ rows }: { rows: ReferenceRow[] }) => {
               Clear pin
             </Button>
           )}
+          <PlaceLookup
+            values={{ address, city, region, country }}
+            point={point}
+            onUsePoint={(p) => form.setFieldsValue(p)}
+            onUseAddress={(fields) => form.setFieldsValue(fields)}
+          />
         </Form.Item>
       )}
     </>

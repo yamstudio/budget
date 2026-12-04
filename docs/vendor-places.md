@@ -39,13 +39,14 @@ Rules the API enforces (`VendorApiController`, tests in `tests/WebApi.Tests/Vend
 - Lists UI: `src/UI/src/reference/`. Pure, tested helpers in `referenceRows.ts`: `toLocation` (trim, blank to null, coordinates as a pair), `validateCoordinates`, `locationSummary` (the one-line "Physical · Springfield, IL"). The form fields are `LocationFields` in `ReferenceData.tsx`. `referenceTables.ts` marks the vendors table with `location: true`.
 - Display: `src/UI/src/places.ts` (pure, tested): `placeLine` (`Springfield, IL · 1 Example St` for Physical, `Online` for Remote, nothing for Individual and Unclassified), `placePoint` (never returns a point for an Individual) and `vendorPlaceMap` (short city-level line per vendor id, built from the shared vendors query). The Activity row shows the short line (`NameMaps.vendorPlace`). In `EntryDrawer`, `PlaceNote.tsx` shows the full line under the vendor and a read-only map of its point (no editing there: a pin moved from one expense would move the vendor for all of them). The Lists vendor dialog shows the editable map instead of a text summary.
 - Map: `PlaceMap.tsx` (Leaflet, lazy-loaded with the vendor dialog) shows a draggable pin; clicking the map moves it. It writes latitude and longitude into the vendor form; the coordinate inputs stay the accessible path. Pure, tested helpers in `mapPin.ts` (rounding to six decimals, longitude wrap, `hasMapPlace`, `startView`). The map is hidden for Remote and Individual vendors, and an empty map starts around the other vendors' points (or the world). **Tile source: the public OpenStreetMap tiles** (owner decision), set in one place, `mapConfig.ts` (URL, attribution, max zoom). The tile host sees the viewed areas and the IP; keep the attribution, never prefetch tiles, no API key.
+- Lookups (geocoding): `PlaceLookup.tsx` under the map in the vendor dialog, two buttons, never automatic. "Find on map" searches the street line, city, state and country (a city is required) and lists candidates, drops other regions and warns when they are more than 5 km apart; "Find address for pin" reverse-looks-up the pin and offers the address, city, state and country to fill in. Nothing changes until the user picks a candidate, and a reverse lookup never moves the pin. Pure, tested logic in `geocode.ts` (query building, parsing, region filter, ambiguity) and `address.ts` (`normalizeAddress`, applied only to lookup results, never to what the owner typed); the fetch client in `geocodeClient.ts` (one request at a time, 1.1 s apart, cached per URL). **Service: the public Nominatim** (owner decision), set in `mapConfig.ts`. It receives only the street line, city, state and country (or the pin's position) and the IP, never a vendor name, and the buttons exist only where the map does (not for Remote or Individual vendors).
 - Query keys: the Lists page shares `['vendors']` with the pickers, so a saved place shows up everywhere without a reload.
 
 ## Address conventions
 
 Stored addresses use **USPS style**: no periods, standard suffixes (`St`, `Ave`, `Blvd`, `Pl`, `Rd`, `Hwy`), single-letter directionals (`W`, `E`, `N`, `S`), numeric ordinals (`5th Ave`, not `Fifth Avenue`), and **no unit or floor** in the street line (`1 Example St`, not `1 Example St, Suite 4`). The street line has no city, state or ZIP; those are separate fields.
 
-This is a convention, not enforced by the API or the form yet. A pure `normalizeAddress` function in the UI (with tests on invented addresses) applied when the vendor form saves is a small, safe follow-up; do not add it to the API (the API stores what it is given).
+This is a convention, not enforced by the API or the form yet. `normalizeAddress` (`address.ts`) is applied to addresses that come from a lookup only; applying it to typed input when the vendor form saves is a possible follow-up. Do not add it to the API (the API stores what it is given).
 
 ### Why addresses are harder than they look
 Design for these, do not assume them away:
@@ -80,15 +81,9 @@ General lessons for geocoding:
 
 Each slice is independently shippable and follows the project's UI conventions (pure tested module + small components, state in the URL, phone-width check). Ask the owner before the decisions marked **Decision**.
 
-### Slice 2 (remaining): find the address for a pin, and search for a place
-The map and draggable pin exist (see "Where it lives in code"). Still open, both user-initiated and never automatic:
-- A "find the address for this pin" button that fills `Address` (and offers city and region).
-- A search box for a vendor with no point, instead of starting on the world view.
-Both are geocoding, a separate disclosure from tiles: follow "Privacy and data rules" (street line, city and region only; never an individual; generic client identity; cache; respect rate limits).
-
 ### Slice 3: Insights "Where"
 - API: extend `ExpenseGrouping` in `InsightsApiController` with `City` (and `Kind`), joining the vendor; keep the existing filter semantics. Add API tests with invented vendors and places. Chart building stays in `insights/insightsCharts.ts` (validated palette, top N plus "Other").
-- Views, in order of value for budgeting: spend by city and by in-person vs. online (`Kind`); a **travel view** that groups expenses into trips (a run of days in cities other than home, gaps under N days); a map with bubbles sized by spend (needs Slice 2's map and tile decision).
+- Views, in order of value for budgeting: spend by city and by in-person vs. online (`Kind`); a **travel view** that groups expenses into trips (a run of days in cities other than home, gaps under N days); a map with bubbles sized by spend (reuses the Leaflet map and OpenStreetMap tiles from the vendor dialog).
 - **Decision (owner): "home".** Trips need a home city. Keep it as Insights URL state (`parse*/to*Search`, `insightsParams.ts`) before adding any settings storage; only add a schema if the owner wants it remembered.
 - Acceptance: vendors without a city fall into "Unknown" or "Online" (by kind), never silently drop; totals match the existing breakdown for the same filters.
 
