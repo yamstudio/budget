@@ -11,7 +11,7 @@ const PlaceNote = ({ vendor }: { vendor: VendorPlace | undefined }) => {
   const point = placePoint(vendor)
   if (!line && !point) return null
   return (
-    <div style={{ fontSize: 13, color: '#8c8c8c', marginTop: -8, marginBottom: 16 }}>
+    <div style={{ fontSize: 13, color: '#5b6b86', marginTop: -8, marginBottom: 16 }}>
       {line}
       {point && (
         <div style={{ marginTop: line ? 8 : 0 }}>
