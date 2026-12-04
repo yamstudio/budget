@@ -26,7 +26,7 @@ jobs:
   guard:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
@@ -51,7 +51,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Set up .NET Core
         uses: actions/setup-dotnet@v6
@@ -99,7 +99,7 @@ jobs:
       has_migrations: ${{ steps.diff.outputs.has_migrations }}
       has_infra: ${{ steps.diff.outputs.has_infra }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           fetch-tags: true
@@ -161,9 +161,9 @@ jobs:
       ARM_USE_OIDC: 'true'
       ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: '~> 1.15'
           terraform_wrapper: false
@@ -199,7 +199,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -274,7 +274,7 @@ jobs:
 
     steps:
       # Checkout first: it wipes the workspace, so anything downloaded before it would be deleted.
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       # Exports the masked tenant and subscription ids (GitHub variables would print them in the public log).
       - uses: ./.github/actions/tf-config
