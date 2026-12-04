@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
+using Microsoft.OpenApi;
 using YamStudio.Budget.WebApi.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,11 +10,16 @@ var builder = WebApplication.CreateBuilder(args);
 // Numbers are always JSON numbers (the default also accepts strings, which would widen every number type in the spec).
 builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
 // No servers entry: the host differs per environment and the generated client uses relative URLs.
-builder.Services.AddOpenApi(options => options.AddDocumentTransformer((document, _, _) =>
+// Pinned to 3.1: .NET 11 defaults to 3.2, which the client generator (oazapfts) cannot parse yet.
+builder.Services.AddOpenApi(options =>
 {
-    document.Servers = [];
-    return Task.CompletedTask;
-}));
+    options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_1;
+    options.AddDocumentTransformer((document, _, _) =>
+    {
+        document.Servers = [];
+        return Task.CompletedTask;
+    });
+});
 var connectionString = builder.Configuration.GetConnectionString("BudgetDbConnection");
 var isLocalDatabase = LocalDatabaseGuard.EnsureSafe(connectionString);
 builder.Services.AddDbContext<BudgetDbContext>(options => options.UseSqlServer(connectionString));

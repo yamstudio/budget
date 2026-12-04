@@ -30,7 +30,7 @@ The engineering foundation is done (local DB + prod guard, CI gates, API and UI 
 7. Long term: investment portfolio tracking.
 
 ## Layout
-- `src/WebApi/`: ASP.NET Core (net10.0) Web API, EF Core + SQL Server, the built-in OpenAPI document (`Microsoft.AspNetCore.OpenApi`, served at `/openapi/v1.json`). One controller per entity in `Controllers/`, models in `Models/`, `Data/BudgetDbContext.cs`, EF migrations in `Migrations/`. In production it also serves the built UI from a `static/` folder next to the app.
+- `src/WebApi/`: ASP.NET Core (net11.0) Web API, EF Core + SQL Server, the built-in OpenAPI document (`Microsoft.AspNetCore.OpenApi`, served at `/openapi/v1.json`). One controller per entity in `Controllers/`, models in `Models/`, `Data/BudgetDbContext.cs`, EF migrations in `Migrations/`. In production it also serves the built UI from a `static/` folder next to the app.
 - `src/UI/`: React 19 + TypeScript + Vite, Ant Design, Apache ECharts, Leaflet (vendor map), TanStack Query, React Router, dayjs. Data access lives in `src/Queries.ts`.
 - `src/WebApi/openapi.json`: the **committed** OpenAPI spec, the contract between API and UI. `OpenApiSpecTests` compares it with what the API serves and fails on any difference, so an API change always ships its spec change.
 - `src/UI/src/lib/api/generated.ts`: TypeScript client generated from that spec by oazapfts (`--optimistic`: a call returns the data directly and a non-2xx response throws an `HttpError` with `.status`). **Gitignored**; `npm run gen` creates it and `start`, `build`, `test`, `lint` and `check` run that first. `lib/api/enums.ts` gives the generated string-union enums (`VendorKind`, `ExpenseNecessity`, `ExpenseGrouping`, `IncomeGrouping`) runtime values with the same names.
@@ -40,7 +40,7 @@ The engineering foundation is done (local DB + prod guard, CI gates, API and UI 
 - `Budget.sln` at root.
 
 ## Environments
-- Dev: WSL2 on Arch Linux, zsh. dotnet 10 SDK and node 26 are installed there. (Machine facts verified; CI pins node 26.x and dotnet 10.0.x.)
+- Dev: WSL2 on Arch Linux, zsh. dotnet 11 SDK and node 26 are installed there. (Machine facts verified; CI pins node 26.x and dotnet 11.0.x.)
 - Production: an Azure App Service (Windows, Free tier) with an Azure SQL database (Basic tier, on its own SQL server in the same resource group), deployed from GitHub Actions only when the owner publishes a GitHub Release (tag `v*`); merging to `master` does not deploy (`docs/releasing.md`). Access is restricted by the App Service's Azure AD sign-in (per the owner) to the owner's personal account only; the API itself has no auth or user model, so never expose it outside that layer. Only the public icon files and `manifest.json` skip the sign-in (`excluded_paths` in `infra/main.tf`, so iOS can fetch the home-screen icon); add any new public static file there too.
 - Local DB: a throwaway SQL Server container run by Podman (rootless), managed by `scripts/dev-db.zsh`; its generated password lives outside the repo in `~/.config/budget-dev/db.env`. Use `scripts/dev-api.zsh` to run the API against it. The owner's user-secrets may still hold the **production** connection string; the env var from the script overrides it, and the guard below blocks it.
 - Prod database facts: small Basic-tier SQL database, 7-day point-in-time restore, no long-term backup, Azure AD-only auth, public network access enabled.
@@ -85,7 +85,7 @@ Claude cannot see a browser by default. Use `scripts/ui-screenshot.zsh <url> <Wx
 - The repo and its Actions logs and job summaries are **public**. Never print server names, runner IPs, or raw driver/EF error text in a workflow. Use `.github/actions/prod-sql` for anything that touches the production database: it masks the server name, opens and closes a per-run firewall rule, and prints only classified generic failure reasons.
 - Never write `cmd || echo "...ok"` to "tolerate" a failure: it can hide a failed firewall-rule delete (`az sql server firewall-rule delete` has no `--yes`) and leave a rule behind. Check state first, act, then verify the end state. Wrap `az` calls so their raw errors (subscription and resource ids) are never printed.
 - A green workflow run is not proof the step did its job; assert on real output, and test the step script in a fresh clone (`git clone` to a scratch dir) including a deliberate failure.
-- The .NET SDK is pinned to the 10.0 band in `global.json` (the runner's default SDK is newer than the project's); change it together with the target framework.
+- The .NET SDK is pinned to the 11.0 band in `global.json` (the runner's default SDK is newer than the project's); change it together with the target framework.
 
 ## Git workflow
 Branch off `master`, open a PR, squash-merge (commit titles end with `(#N)`). Master requires up-to-date branches, so after another PR merges, rebase or update before merging yours. Merging does not deploy; CI runs on the PR and again on `master`. Production deploys only on a published release tag, semver `vMAJOR.MINOR.PATCH` (`docs/releasing.md`). Claude merges only when the owner says so, and creates a tag/release only when the owner asks for one in that session; it never approves environments. Commit messages: short imperative summary.
@@ -93,7 +93,7 @@ Branch off `master`, open a PR, squash-merge (commit titles end with `(#N)`). Ma
 ## Known deficiencies / risks
 - API integration tests (`tests/WebApi.Tests`, xunit v3 on Microsoft.Testing.Platform, opted in via `global.json`) run the real API against real SQL Server with the real migrations, one fresh database per run. They cover migrations, expense CRUD and templates, PUT responses, the insights endpoints, and the lookup tables (rename, delete and the in-use refusal). Budget and income CRUD and bad-input handling elsewhere are untested.
 - CI (`.github/workflows/ci.yml`, required before deploy and on PRs) runs build with `-warnaserror` (includes the NuGet vulnerability audit), `dotnet format --verify-no-changes`, `tsc`, eslint, prettier check, the UI build, and `terraform fmt`/`validate` for both layers. Branch protection making it required for merging is a GitHub setting owned by the owner (verify it is on).
-- Dependencies are bleeding edge on purpose (owner prefers newest that works: net10, TypeScript 6, ESLint 10, Vite 8, node 26) and bumped frequently. EF Core 11 exists but needs .NET 11; stay on the latest 10.x patch until moving the TFM.
+- Dependencies are bleeding edge on purpose (owner prefers newest that works: net11, TypeScript 6, ESLint 10, Vite 8, node 26) and bumped frequently. EF Core and ASP.NET packages track the TFM (11.0.x).
 - `src/UI/README.md` is stale Create React App boilerplate (mentions yarn); root README is two lines. Both should be replaced.
 - The OpenAPI document is served in all environments, and `AllowedHosts` is `*`.
 - Controllers are repetitive per-entity CRUD (not audited in depth; validation and error handling not yet reviewed).

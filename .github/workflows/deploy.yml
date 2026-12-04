@@ -4,7 +4,7 @@ env:
   AZURE_WEBAPP_NAME: belfastweb
   # The built app, downloaded into its own directory: never deploy '.', which also holds the checkout.
   AZURE_WEBAPP_PACKAGE_PATH: 'artifact'
-  DOTNET_VERSION: '10.0.x'
+  DOTNET_VERSION: '11.0.x'
   NODE_VERSION: '26.x'
 
 # Merging to master does NOT deploy. Production deploys when a GitHub Release is published (tag v*), or
