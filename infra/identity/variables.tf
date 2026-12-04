@@ -29,31 +29,13 @@ variable "tfstate_container" {
   default     = "tfstate"
 }
 
-variable "github_repo" {
-  type        = string
-  description = "GitHub repository (owner/name) whose workflows may use the CI identities, in the name form of the OIDC subject."
-  default     = "yamstudio/budget"
-}
-
 variable "github_repo_immutable" {
   type        = string
-  description = "The same repository in the immutable-id form of the OIDC subject: <owner>@<owner id>/<repo>@<repo id>. Null until the switch (docs/identities.md, \"Immutable subject\"). The ids go only in the gitignored terraform.tfvars."
-  default     = null
+  description = "The repository whose workflows may use the CI identities, in the immutable-id form of the OIDC subject: <owner>@<owner id>/<repo>@<repo id>. The ids go only in the gitignored terraform.tfvars."
 
   validation {
-    condition     = var.github_repo_immutable == null || can(regex("^[^/@]+@[0-9]+/[^/@]+@[0-9]+$", var.github_repo_immutable))
+    condition     = can(regex("^[^/@]+@[0-9]+/[^/@]+@[0-9]+$", var.github_repo_immutable))
     error_message = "Expected <owner>@<owner id>/<repo>@<repo id>, for example acme@123/widgets@456."
-  }
-}
-
-variable "keep_name_subject" {
-  type        = bool
-  description = "Keep the credentials for the name form of the subject. Set false only after a workflow run has proved the immutable form works."
-  default     = true
-
-  validation {
-    condition     = var.keep_name_subject || var.github_repo_immutable != null
-    error_message = "Refusing to remove the name-form credentials while github_repo_immutable is unset: no credential would remain and every workflow would lose its login."
   }
 }
 

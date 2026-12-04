@@ -82,25 +82,10 @@ resource "azuread_service_principal" "ci" {
 # The trust: Entra will hand out a token for belfast-<name> ONLY to a GitHub job whose token says it is
 # exactly this subject. A workflow on any other branch or environment gets refused.
 #
-# GitHub sends the subject in one of two forms, chosen by the repository's OIDC setting (use_immutable_subject):
-#   name form       repo:<owner>/<repo>:<context>
-#   immutable form  repo:<owner>@<owner id>/<repo>@<repo id>:<context>   (survives renames and transfers)
-# Entra compares the subject exactly, so each form needs its own credential. Both can exist at once, which is
-# what makes switching without an outage possible. See docs/identities.md, "Immutable subject".
+# The repository sends the immutable form of the subject, repo:<owner>@<owner id>/<repo>@<repo id>:<context>, which
+# survives renames and transfers. Entra compares it exactly. See docs/identities.md, "Immutable subject".
 resource "azuread_application_federated_identity_credential" "ci" {
-  # Keep the name-form credentials until the switch is verified (var.keep_name_subject).
-  for_each = var.keep_name_subject ? local.identities : {}
-
-  application_id = azuread_application.ci[each.key].id
-  display_name   = "github-${each.key}"
-  description    = "repo:${var.github_repo}:${each.value.context}"
-  issuer         = "https://token.actions.githubusercontent.com"
-  subject        = "repo:${var.github_repo}:${each.value.context}"
-  audiences      = ["api://AzureADTokenExchange"]
-}
-
-resource "azuread_application_federated_identity_credential" "ci_immutable" {
-  for_each = var.github_repo_immutable == null ? {} : local.identities
+  for_each = local.identities
 
   application_id = azuread_application.ci[each.key].id
   display_name   = "github-${each.key}-immutable"
@@ -108,6 +93,13 @@ resource "azuread_application_federated_identity_credential" "ci_immutable" {
   issuer         = "https://token.actions.githubusercontent.com"
   subject        = "repo:${var.github_repo_immutable}:${each.value.context}"
   audiences      = ["api://AzureADTokenExchange"]
+}
+
+# These credentials were once tracked as "ci_immutable". Keeps the rename a state-only change; safe to delete after
+# the owner has applied it.
+moved {
+  from = azuread_application_federated_identity_credential.ci_immutable
+  to   = azuread_application_federated_identity_credential.ci
 }
 
 # --- Rights ----------------------------------------------------------------------------------------
