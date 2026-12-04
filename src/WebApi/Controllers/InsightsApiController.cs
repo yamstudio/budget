@@ -2,10 +2,10 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
-using YamStudio.Budget.WebApi.Data;
-using YamStudio.Budget.WebApi.Models;
+using YamStudio.Belfast.WebApi.Data;
+using YamStudio.Belfast.WebApi.Models;
 
-namespace YamStudio.Budget.WebApi.Controllers;
+namespace YamStudio.Belfast.WebApi.Controllers;
 
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum ExpenseGrouping

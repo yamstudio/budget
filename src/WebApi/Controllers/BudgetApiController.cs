@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using YamStudio.Budget.WebApi.Data;
+using YamStudio.Belfast.WebApi.Data;
 
-namespace YamStudio.Budget.WebApi.Controllers;
+namespace YamStudio.Belfast.WebApi.Controllers;
 
 [Route("api/budgets", Name = "Budget API")]
 [ApiController]

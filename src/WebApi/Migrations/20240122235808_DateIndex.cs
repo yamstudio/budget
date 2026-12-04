@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace YamStudio.Budget.WebApi.Migrations
+namespace YamStudio.Belfast.WebApi.Migrations
 {
     /// <inheritdoc />
     public partial class DateIndex : Migration

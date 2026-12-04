@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.OpenApi;
-using YamStudio.Budget.WebApi.Data;
+using YamStudio.Belfast.WebApi.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 

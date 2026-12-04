@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
-    <RootNamespace>YamStudio.Budget.WebApi.Tests</RootNamespace>
+    <RootNamespace>YamStudio.Belfast.WebApi.Tests</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>

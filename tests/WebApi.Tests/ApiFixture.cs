@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using YamStudio.Budget.WebApi.Data;
+using YamStudio.Belfast.WebApi.Data;
 
-namespace YamStudio.Budget.WebApi.Tests;
+namespace YamStudio.Belfast.WebApi.Tests;
 
 /// <summary>
 /// Boots the real API against a real SQL Server, in a fresh uniquely named database created

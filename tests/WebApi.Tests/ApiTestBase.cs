@@ -1,7 +1,7 @@
 using System.Net.Http.Json;
-using YamStudio.Budget.WebApi.Models;
+using YamStudio.Belfast.WebApi.Models;
 
-namespace YamStudio.Budget.WebApi.Tests;
+namespace YamStudio.Belfast.WebApi.Tests;
 
 /// <summary>Shared helpers. Tests own their data: each uses its own date range and fresh lookup rows.</summary>
 [Collection(ApiCollection.Name)]

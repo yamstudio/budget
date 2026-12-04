@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace YamStudio.Budget.WebApi.Models;
+namespace YamStudio.Belfast.WebApi.Models;
 
 /// <summary>What kind of seller a vendor is. Stored as an int: append new values, never renumber.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter))]

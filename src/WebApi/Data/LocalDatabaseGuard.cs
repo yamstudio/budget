@@ -1,6 +1,6 @@
 using Microsoft.Data.SqlClient;
 
-namespace YamStudio.Budget.WebApi.Data;
+namespace YamStudio.Belfast.WebApi.Data;
 
 /// <summary>
 /// Refuses to start against a non-local database unless running on Azure App Service

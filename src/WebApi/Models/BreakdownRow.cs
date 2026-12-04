@@ -1,4 +1,4 @@
-namespace YamStudio.Budget.WebApi.Models;
+namespace YamStudio.Belfast.WebApi.Models;
 
 /// <summary>One aggregated amount: a group (id and name) and, when requested by month, the first day of that month.</summary>
 public class BreakdownRow

@@ -1,7 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 
-namespace YamStudio.Budget.WebApi.Tests;
+namespace YamStudio.Belfast.WebApi.Tests;
 
 /// <summary>
 /// PUT must return the stored row (with its real id). The UI patches its caches by that id, so a

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using YamStudio.Budget.WebApi.Models;
+using YamStudio.Belfast.WebApi.Models;
 
-namespace YamStudio.Budget.WebApi.Data;
+namespace YamStudio.Belfast.WebApi.Data;
 
 /// <summary>Applies migrations and inserts synthetic data into an empty LOCAL dev database.</summary>
 public static class DevSeeder

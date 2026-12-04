@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace YamStudio.Budget.WebApi.Models;
+namespace YamStudio.Belfast.WebApi.Models;
 
 /// <summary>How optional a category's spending is. Stored as an int: append new values, never renumber.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter))]

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using YamStudio.Budget.WebApi.Data;
+using YamStudio.Belfast.WebApi.Data;
 
-namespace YamStudio.Budget.WebApi.Tests;
+namespace YamStudio.Belfast.WebApi.Tests;
 
 [Collection(ApiCollection.Name)]
 public class MigrationTests(ApiFixture api)
