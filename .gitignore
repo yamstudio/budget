@@ -11,3 +11,9 @@ infra/**/*.tfstate*
 infra/**/*.tfvars
 infra/**/crash.log
 infra/**/backend.hcl
+
+# test output
+TestResults/
+
+# per-user Claude Code settings
+.claude/settings.local.json

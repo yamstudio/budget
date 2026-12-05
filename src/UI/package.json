@@ -6,6 +6,9 @@
   "license": "MIT",
   "author": "Yujun Qin <yamstudio@users.noreply.github.com>",
   "private": true,
+  "engines": {
+    "node": ">=26"
+  },
   "dependencies": {
     "@tanstack/react-query": "^5.90.20",
     "antd": "^6.2.3",
