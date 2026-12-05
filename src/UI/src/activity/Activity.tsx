@@ -118,12 +118,12 @@ const Activity = () => {
         </div>
 
         {expenses.isError || incomes.isError ? (
-          <Alert type="error" showIcon message="Could not load the entries." style={{ marginTop: 16 }} />
+          <Alert type="error" showIcon title="Could not load the entries." style={{ marginTop: 16 }} />
         ) : !ready ? (
           <Spin size="large" style={{ display: 'block', margin: '48px auto' }} />
         ) : (
           <>
-            <Typography.Text type="secondary" style={{ display: 'block', margin: '12px 4px 0' }}>
+            <Typography.Text type="secondary" aria-live="polite" style={{ display: 'block', margin: '12px 4px 0' }}>
               {count} {count === 1 ? 'entry' : 'entries'}, {formatDate(fromDate)} to {formatDate(toDate)}
               {spent > 0 && ` · ${money.format(spent)} spent`}
               {earned > 0 && ` · ${money.format(earned)} earned`}

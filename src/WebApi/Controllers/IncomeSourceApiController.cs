@@ -7,59 +7,28 @@ namespace YamStudio.Belfast.WebApi.Controllers;
 
 [Route("api/income-sources", Name = "Income Source API")]
 [ApiController]
-public class IncomeSourceApiController : ControllerBase
+public class IncomeSourceApiController(BudgetDbContext context) : LookupControllerBase<IncomeSource, NamedInput>(context)
 {
-    private readonly BudgetDbContext _context;
+    protected override DbSet<IncomeSource> Rows => Context.IncomeSources;
 
-    public IncomeSourceApiController(BudgetDbContext context)
-    {
-        _context = context;
-    }
+    protected override string InUseMessage => "Cannot delete an income source that is still used by incomes.";
+
+    protected override IncomeSource Blank() => new() { DisplayName = "", Description = "" };
+
+    protected override void Apply(NamedInput input, IncomeSource row) => input.ApplyTo(row);
+
+    protected override Task<bool> IsInUseAsync(int id) =>
+        Context.Incomes.AnyAsync(i => i.IncomeSourceID == id);
 
     [HttpGet(Name = "Get Income Sources")]
-    public async Task<ICollection<IncomeSource>> GetIncomeSources()
-    {
-        return await _context.IncomeSources.ToListAsync();
-    }
+    public Task<ICollection<IncomeSource>> GetIncomeSources() => ListAsync();
 
     [HttpPost(Name = "Create Income Source")]
-    public async Task<IncomeSource> CreateIncomeSource(NamedInput input)
-    {
-        var incomeSource = new IncomeSource() { DisplayName = input.DisplayName, Description = input.Description };
-        input.ApplyTo(incomeSource);
-        _context.Add(incomeSource);
-        await _context.SaveChangesAsync();
-        return incomeSource;
-    }
+    public Task<IncomeSource> CreateIncomeSource(NamedInput input) => CreateAsync(input);
 
     [HttpPut("{incomeSourceId}", Name = "Update Income Source")]
-    public async Task<ActionResult<IncomeSource>> UpdateIncomeSource(int incomeSourceId, NamedInput input)
-    {
-        var incomeSourceToUpdate = await _context.IncomeSources.FirstOrDefaultAsync(e => e.IncomeSourceID == incomeSourceId);
-        if (incomeSourceToUpdate == null)
-        {
-            return NotFound();
-        }
-        input.ApplyTo(incomeSourceToUpdate);
-        await _context.SaveChangesAsync();
-        return incomeSourceToUpdate;
-    }
+    public Task<ActionResult<IncomeSource>> UpdateIncomeSource(int incomeSourceId, NamedInput input) => UpdateAsync(incomeSourceId, input);
 
     [HttpDelete("{incomeSourceId}", Name = "Delete Income Source")]
-    public async Task<ActionResult<IncomeSource>> DeleteIncomeSource(int incomeSourceId)
-    {
-        var incomeSourceToDelete = await _context.IncomeSources.FirstOrDefaultAsync(e => e.IncomeSourceID == incomeSourceId);
-        if (incomeSourceToDelete == null)
-        {
-            return NotFound();
-        }
-        // The database refuses to delete a row that is still referenced (and would raise a constraint error); answer with a clear 409 first.
-        if (await _context.Incomes.AnyAsync(i => i.IncomeSourceID == incomeSourceId))
-        {
-            return Conflict("Cannot delete an income source that is still used by incomes.");
-        }
-        _context.Remove(incomeSourceToDelete);
-        await _context.SaveChangesAsync();
-        return incomeSourceToDelete;
-    }
+    public Task<ActionResult<IncomeSource>> DeleteIncomeSource(int incomeSourceId) => DeleteAsync(incomeSourceId);
 }
