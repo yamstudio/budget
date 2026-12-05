@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.OpenApi;
 using YamStudio.Belfast.WebApi.Data;
+using YamStudio.Belfast.WebApi.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +25,8 @@ var connectionString = builder.Configuration.GetConnectionString("BudgetDbConnec
 var isLocalDatabase = LocalDatabaseGuard.EnsureSafe(connectionString);
 builder.Services.AddDbContext<BudgetDbContext>(options => options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+// One shape for every error: RFC 9457 problem details, with no exception text outside Development.
+builder.Services.AddProblemDetails();
 builder.Services.AddControllers().AddJsonOptions(options => options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict);
 
 var app = builder.Build();
@@ -35,7 +38,19 @@ if (app.Environment.IsDevelopment() && isLocalDatabase)
 }
 
 // Configure the HTTP request pipeline.
-app.MapOpenApi();
+// The first two come before everything else so that errors from any later step are caught and still carry the headers.
+app.UseSecurityHeaders();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+if (app.Environment.IsProduction())
+{
+    app.UseHsts();
+}
+else
+{
+    // The spec is for the generated client and tests; the production site has no reason to publish it.
+    app.MapOpenApi();
+}
 
 app.UseHttpsRedirection();
 
