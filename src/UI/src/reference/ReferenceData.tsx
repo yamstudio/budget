@@ -5,6 +5,7 @@ import { Alert, Button, Empty, Form, Grid, Input, InputNumber, Modal, Popconfirm
 import { useSearchParams } from 'react-router'
 import { ExpenseNecessity, VendorKind } from '../lib/api/enums'
 import { hasMapPlace, startView, vendorPoints } from '../mapPin'
+import { COLORS } from '../theme'
 import PlaceLookup from '../PlaceLookup'
 import { parseReferenceParams, toReferenceSearch } from './referenceParams'
 import type { ReferenceParams } from './referenceParams'
@@ -32,7 +33,7 @@ import {
 } from './referenceTables'
 import type { ReferenceTable } from './referenceTables'
 
-const MUTED = '#5b6b86'
+const MUTED = COLORS.muted
 type Editing = { mode: 'add' } | { mode: 'edit'; row: ReferenceRow }
 
 const ReferenceData = () => {

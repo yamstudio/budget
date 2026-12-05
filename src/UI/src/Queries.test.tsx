@@ -77,12 +77,23 @@ describe('expense mutations keep cached date ranges in sync', () => {
     expect(queryClient.getQueryData<Expense[]>(JAN)?.map((e) => e.expenseID)).toContain(5)
   })
 
+  it('update that moves an entry to another month takes it out of the old range and into the new one', async () => {
+    const moved = expense(2, '2025-02-12')
+    api.updateExpense.mockResolvedValue(moved)
+    const { result } = renderHook(() => useUpdateExpense(queryClient), { wrapper })
+
+    await act(() => result.current.mutateAsync({ id: 2, input: expenseInput('2025-02-12') }))
+
+    expect(queryClient.getQueryData<Expense[]>(JAN)?.map((e) => e.expenseID)).toEqual([1])
+    expect(queryClient.getQueryData<Expense[]>(FEB)?.map((e) => e.expenseID)).toEqual([3, 2])
+  })
+
   it('update replaces only the matching row', async () => {
     const updated = expense(2, '2025-01-20', 99)
     api.updateExpense.mockResolvedValue(updated)
     const { result } = renderHook(() => useUpdateExpense(queryClient), { wrapper })
 
-    await act(() => result.current.mutateAsync({ expenseID: 2, input: expenseInput('2025-01-20', 99) }))
+    await act(() => result.current.mutateAsync({ id: 2, input: expenseInput('2025-01-20', 99) }))
 
     const jan = queryClient.getQueryData<Expense[]>(JAN)!
     expect(jan.find((e) => e.expenseID === 2)?.amount).toBe(99)

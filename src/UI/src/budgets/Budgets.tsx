@@ -4,6 +4,7 @@ import { Alert, Button, Grid as AntGrid, InputNumber, Popover, Select, Space, Sp
 import { useSearchParams } from 'react-router'
 import { useExpenseCategories } from '../Queries'
 import { saveErrorMessage, statusOf } from '../apiErrors'
+import { COLORS } from '../theme'
 import { useToday } from '../useToday'
 import type { ExpenseCategory } from '../lib/api/generated'
 import {
@@ -25,7 +26,7 @@ import { RUNNING_OUT_DAYS, hintRange, runningOutCategoryIds } from './budgetHint
 import { MAX_YEAR, MIN_YEAR, parseBudgetParams, toBudgetSearch } from './budgetParams'
 import { useBudgets, useSaveBudgets } from './budgetQueries'
 
-const MUTED = '#5b6b86'
+const MUTED = COLORS.muted
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const MONEY = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 })
 
