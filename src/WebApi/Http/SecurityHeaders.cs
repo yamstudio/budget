@@ -30,9 +30,10 @@ public static class SecurityHeaders
                     var headers = context.Response.Headers;
                     headers.TryAdd("Content-Security-Policy", ContentSecurityPolicy);
                     headers.TryAdd("X-Content-Type-Options", "nosniff");
-                    // Not "no-referrer": App Service sign-in (Easy Auth) refuses a POST without a Referer header, so that value
-                    // makes every write fail with an empty 403. "same-origin" sends nothing to other sites.
-                    headers.TryAdd("Referrer-Policy", "same-origin");
+                    // Two hosts need a Referer. App Service sign-in (Easy Auth) refuses a POST without one on same-origin requests (so
+                    // not "no-referrer"). OpenStreetMap's tile and geocoding servers block requests without one (so not "same-origin"
+                    // either). This is the browsers' default: full URL to the same site, only the origin to other sites.
+                    headers.TryAdd("Referrer-Policy", "strict-origin-when-cross-origin");
                     return Task.CompletedTask;
                 });
                 return next(context);
