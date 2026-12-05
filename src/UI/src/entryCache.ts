@@ -19,9 +19,10 @@ const RANGE_KEY_LENGTH = 3 // [kind, from, to]
 /** Every loaded range of one kind. Dates are yyyy-MM-dd strings, which compare correctly as text. */
 const cachedRanges = <T>(queryClient: QueryClient, key: EntryKey): CachedRange<T>[] =>
   queryClient
-    .getQueriesData<
-      T[]
-    >({ queryKey: [key], predicate: ({ queryKey, state }) => queryKey.length === RANGE_KEY_LENGTH && Array.isArray(state.data) })
+    .getQueriesData<T[]>({
+      queryKey: [key],
+      predicate: ({ queryKey, state }) => queryKey.length === RANGE_KEY_LENGTH && Array.isArray(state.data),
+    })
     .flatMap(([queryKey, rows]) => (rows ? [{ queryKey, from: queryKey[1] as string, to: queryKey[2] as string, rows }] : []))
 
 /**
