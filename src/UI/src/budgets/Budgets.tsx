@@ -1,36 +1,17 @@
 import { useMemo, useState } from 'react'
-import { ArrowRightOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons'
-import { Alert, Button, Grid as AntGrid, InputNumber, Popover, Select, Space, Spin, Typography } from 'antd'
+import { LeftOutlined, RightOutlined } from '@ant-design/icons'
+import { Alert, Button, Grid as AntGrid, Space, Spin, Typography } from 'antd'
 import { useSearchParams } from 'react-router'
 import { useExpenseCategories } from '../Queries'
 import { saveErrorMessage, statusOf } from '../apiErrors'
-import { COLORS } from '../theme'
 import { useToday } from '../useToday'
-import type { ExpenseCategory } from '../lib/api/generated'
-import {
-  MONTHS,
-  amountsOf,
-  changedCells,
-  fillEmptyFrom,
-  fillForward,
-  gridFromRows,
-  hasAnyBudget,
-  monthStart,
-  monthTotals,
-  setCell,
-  toAmount,
-  yearTotal,
-} from './budgetGrid'
-import type { Grid, MonthAmounts } from './budgetGrid'
+import { CardList, GridTable } from './BudgetGrid'
+import type { NamedCategory } from './BudgetCells'
+import { changedCells, fillEmptyFrom, gridFromRows, hasAnyBudget, monthStart, monthTotals } from './budgetGrid'
+import type { Grid } from './budgetGrid'
 import { RUNNING_OUT_DAYS, hintRange, runningOutCategoryIds } from './budgetHints'
 import { MAX_YEAR, MIN_YEAR, parseBudgetParams, toBudgetSearch } from './budgetParams'
 import { useBudgets, useSaveBudgets } from './budgetQueries'
-
-const MUTED = COLORS.muted
-const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const MONEY = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 })
-
-type NamedCategory = ExpenseCategory & { expenseCategoryID: number }
 
 const Budgets = () => {
   const [search, setSearch] = useSearchParams()
@@ -85,7 +66,7 @@ const YearEditor = ({ year, today, narrow, onYear }: { year: number; today: Date
   const edit = (next: Grid) => setDraft(next)
   const canPrefill = !dirty && !hasAnyBudget(saved) && hasAnyBudget(previous)
 
-  if (categoriesQuery.isError || yearQuery.isError) return <Alert type="error" showIcon message="Could not load the budgets." />
+  if (categoriesQuery.isError || yearQuery.isError) return <Alert type="error" showIcon title="Could not load the budgets." />
   if (categoriesQuery.isPending || yearQuery.isPending) return <Spin size="large" style={{ display: 'block', margin: '48px auto' }} />
 
   return (
@@ -118,7 +99,7 @@ const YearEditor = ({ year, today, narrow, onYear }: { year: number; today: Date
           type="error"
           showIcon
           style={{ marginBottom: 12 }}
-          message={
+          title={
             statusOf(save.error) === 409
               ? 'Another change got there first. Reload and try again.'
               : saveErrorMessage(save.error, 'save the budgets')
@@ -130,7 +111,7 @@ const YearEditor = ({ year, today, narrow, onYear }: { year: number; today: Date
           type="warning"
           showIcon
           style={{ marginBottom: 12 }}
-          message={`Less than ${RUNNING_OUT_DAYS} days of budget left, and the next months are not set: ${runningOut.map((c) => c.displayName).join(', ')}.`}
+          title={`Less than ${RUNNING_OUT_DAYS} days of budget left, and the next months are not set: ${runningOut.map((c) => c.displayName).join(', ')}.`}
           action={
             year === today.getFullYear() ? (
               <Button size="small" onClick={() => onYear(year + 1)} disabled={dirty}>
@@ -145,7 +126,7 @@ const YearEditor = ({ year, today, narrow, onYear }: { year: number; today: Date
           type="info"
           showIcon
           style={{ marginBottom: 12 }}
-          message={`No budgets are set for ${year}.`}
+          title={`No budgets are set for ${year}.`}
           action={
             <Button size="small" onClick={() => edit(fillEmptyFrom(grid, previous))}>
               Fill from {year - 1}
@@ -164,155 +145,5 @@ const YearEditor = ({ year, today, narrow, onYear }: { year: number; today: Date
     </div>
   )
 }
-
-interface EditorProps {
-  categories: NamedCategory[]
-  grid: Grid
-  onEdit: (grid: Grid) => void
-}
-
-const AmountInput = ({ label, value, onChange }: { label: string; value: number | null; onChange: (value: number | null) => void }) => (
-  <InputNumber
-    aria-label={label}
-    value={value}
-    min={0}
-    precision={2}
-    controls={false}
-    placeholder="–"
-    inputMode="decimal"
-    onChange={(next) => onChange(toAmount(next))}
-    style={{ width: '100%' }}
-  />
-)
-
-/** "Copy the amount of this month into the months after it" for one category. */
-const FillForward = ({ name, amounts, onFill }: { name: string; amounts: MonthAmounts; onFill: (monthIndex: number) => void }) => {
-  const lastSet = amounts.reduce<number>((last, amount, i) => (amount === null ? last : i), 0)
-  const [monthIndex, setMonthIndex] = useState(lastSet)
-  const [open, setOpen] = useState(false)
-  return (
-    <Popover
-      open={open}
-      onOpenChange={setOpen}
-      trigger="click"
-      title={name}
-      content={
-        <Space direction="vertical">
-          <Typography.Text>Copy the amount of</Typography.Text>
-          <Select
-            aria-label="Month to copy"
-            value={monthIndex}
-            onChange={setMonthIndex}
-            options={MONTH_LABELS.map((label, i) => ({ value: i, label }))}
-            style={{ width: 120 }}
-          />
-          <Button
-            type="primary"
-            disabled={monthIndex === MONTHS - 1}
-            onClick={() => {
-              onFill(monthIndex)
-              setOpen(false)
-            }}
-          >
-            Fill to December
-          </Button>
-        </Space>
-      }
-    >
-      <Button aria-label={`Fill ${name} forward`} size="small" type="text" icon={<ArrowRightOutlined />} />
-    </Popover>
-  )
-}
-
-const GridTable = ({ categories, grid, totals, onEdit }: EditorProps & { totals: number[] }) => {
-  const cell = { padding: '6px 4px', borderBottom: '1px solid rgba(128,128,128,0.18)' }
-  return (
-    <div style={{ overflowX: 'auto', background: '#fff', borderRadius: 12, padding: '4px 12px' }}>
-      <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: 1100, tableLayout: 'fixed' }}>
-        <thead>
-          <tr style={{ color: MUTED, fontSize: 13, textAlign: 'left' }}>
-            <th style={{ ...cell, width: 170 }}>Category</th>
-            {MONTH_LABELS.map((label) => (
-              <th key={label} style={{ ...cell, width: 74, textAlign: 'right', paddingRight: 8 }}>
-                {label}
-              </th>
-            ))}
-            <th style={{ ...cell, width: 90, textAlign: 'right' }}>Year</th>
-            <th style={{ ...cell, width: 40 }} />
-          </tr>
-        </thead>
-        <tbody>
-          {categories.map((c) => {
-            const amounts = amountsOf(grid, c.expenseCategoryID)
-            return (
-              <tr key={c.expenseCategoryID}>
-                <td style={{ ...cell, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {c.displayName}
-                </td>
-                {amounts.map((amount, i) => (
-                  <td key={MONTH_LABELS[i]} style={cell}>
-                    <AmountInput
-                      label={`${c.displayName}, ${MONTH_LABELS[i]}`}
-                      value={amount}
-                      onChange={(next) => onEdit(setCell(grid, c.expenseCategoryID, i, next))}
-                    />
-                  </td>
-                ))}
-                <td style={{ ...cell, textAlign: 'right', color: MUTED }}>{MONEY.format(yearTotal(amounts))}</td>
-                <td style={cell}>
-                  <FillForward name={c.displayName} amounts={amounts} onFill={(i) => onEdit(fillForward(grid, c.expenseCategoryID, i))} />
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-        <tfoot>
-          <tr style={{ fontWeight: 500 }}>
-            <td style={cell}>Total</td>
-            {totals.map((total, i) => (
-              <td key={MONTH_LABELS[i]} style={{ ...cell, textAlign: 'right', paddingRight: 8 }}>
-                {MONEY.format(total)}
-              </td>
-            ))}
-            <td style={{ ...cell, textAlign: 'right' }}>{MONEY.format(totals.reduce((sum, t) => sum + t, 0))}</td>
-            <td style={cell} />
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-  )
-}
-
-/** On a phone a category is a card with its twelve months in three columns. */
-const CardList = ({ categories, grid, onEdit }: EditorProps) => (
-  <div style={{ display: 'grid', gap: 12 }}>
-    {categories.map((c) => {
-      const amounts = amountsOf(grid, c.expenseCategoryID)
-      return (
-        <section key={c.expenseCategoryID} style={{ background: '#fff', borderRadius: 12, padding: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-            <span style={{ flex: 1, minWidth: 0, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {c.displayName}
-            </span>
-            <span style={{ color: MUTED, fontSize: 13 }}>{MONEY.format(yearTotal(amounts))} a year</span>
-            <FillForward name={c.displayName} amounts={amounts} onFill={(i) => onEdit(fillForward(grid, c.expenseCategoryID, i))} />
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-            {amounts.map((amount, i) => (
-              <label key={MONTH_LABELS[i]} style={{ display: 'grid', gap: 2, fontSize: 12, color: MUTED }}>
-                {MONTH_LABELS[i]}
-                <AmountInput
-                  label={`${c.displayName}, ${MONTH_LABELS[i]}`}
-                  value={amount}
-                  onChange={(next) => onEdit(setCell(grid, c.expenseCategoryID, i, next))}
-                />
-              </label>
-            ))}
-          </div>
-        </section>
-      )
-    })}
-  </div>
-)
 
 export default Budgets

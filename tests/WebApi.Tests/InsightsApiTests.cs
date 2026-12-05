@@ -127,12 +127,15 @@ public class InsightsApiTests(ApiFixture api) : ApiTestBase(api)
         Assert.Equal(1530m, Assert.Single(byCategory).Amount);
     }
 
-    [Fact]
-    public async Task Bad_requests_are_rejected()
+    [Theory]
+    [InlineData("/api/insights/expenses?fromDate=2010-01-01&toDate=2010-01-31")] // no grouping chosen
+    [InlineData("/api/insights/expenses?fromDate=2010-02-01&toDate=2010-01-31&groupBy=Category")] // range backwards
+    [InlineData("/api/insights/incomes?fromDate=2010-01-01&toDate=2010-01-31&groupBy=Nope")] // unknown grouping
+    [InlineData("/api/insights/budget?fromDate=2010-02-01&toDate=2010-01-31")] // range backwards
+    [InlineData("/api/insights/budget?fromDate=2010-02-01")] // no end
+    public async Task Bad_requests_are_rejected(string url)
     {
-        Assert.Equal(HttpStatusCode.BadRequest, (await Client.GetAsync("/api/insights/expenses?fromDate=2010-01-01&toDate=2010-01-31")).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await Client.GetAsync("/api/insights/expenses?fromDate=2010-02-01&toDate=2010-01-31&groupBy=Category")).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await Client.GetAsync("/api/insights/incomes?fromDate=2010-01-01&toDate=2010-01-31&groupBy=Nope")).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await Client.GetAsync(url)).StatusCode);
     }
 
     private async Task SetBudgetAsync(int categoryId, string month, decimal amount)
@@ -213,12 +216,5 @@ public class InsightsApiTests(ApiFixture api) : ApiTestBase(api)
 
         var byVendor = await GetRowsAsync<BudgetComparisonRow>($"/api/insights/budget?fromDate=2018-05-01&toDate=2018-05-31&expenseCategoryIds={essential}&vendorIds={vendor}");
         Assert.Equal((100m, 10m), (byVendor[0].Budget, byVendor[0].Actual)); // vendor narrows spending only
-    }
-
-    [Fact]
-    public async Task Budget_comparison_rejects_bad_ranges()
-    {
-        Assert.Equal(HttpStatusCode.BadRequest, (await Client.GetAsync("/api/insights/budget?fromDate=2010-02-01&toDate=2010-01-31")).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await Client.GetAsync("/api/insights/budget?fromDate=2010-02-01")).StatusCode);
     }
 }
