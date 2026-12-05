@@ -217,7 +217,7 @@ jobs:
           tf-backend: ${{ secrets.TF_BACKEND }}
 
       - name: Log into Azure
-        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6  # v2
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906  # v3.1.0
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ env.AZURE_TENANT_ID }}
@@ -232,7 +232,7 @@ jobs:
 
       # The OIDC token behind the login lives only a few minutes, so log in again right before the database work.
       - name: Log into Azure (fresh token)
-        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6  # v2
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906  # v3.1.0
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ env.AZURE_TENANT_ID }}
@@ -309,7 +309,7 @@ jobs:
           echo "Package looks like the built app."
 
       - name: Log into Azure (only now that the package has been checked)
-        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6  # v2
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906  # v3.1.0
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ env.AZURE_TENANT_ID }}
