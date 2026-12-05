@@ -91,7 +91,7 @@ const PlaceLookup = ({ values, point, onUsePoint, onUseAddress }: PlaceLookupPro
               style={{ marginBottom: 8 }}
             />
           )}
-          <Space direction="vertical" size={4} style={{ width: '100%' }}>
+          <Space orientation="vertical" size={4} style={{ width: '100%' }}>
             {result.candidates.map((c) => (
               <Button
                 key={`${c.point.latitude},${c.point.longitude}`}
