@@ -102,8 +102,8 @@ public class InsightsApiController(BudgetDbContext context) : ControllerBase
     }
 
     /// <summary>
-    /// Budget vs. actual per category. Budgets are monthly: a month lying entirely inside the range counts in full, a month the
-    /// range cuts counts by the share of its days inside the range. Category and necessity filters apply to both sides; vendor
+    /// Budget vs. actual per category. Budgets are monthly: every month the range touches counts in full (a range that
+    /// starts or ends mid-month still counts that whole month), while spending is the range as chosen. Category and necessity filters apply to both sides; vendor
     /// and payment-method filters can only narrow the actual spending.
     /// </summary>
     [HttpGet("budget", Name = "Get Budget Comparison")]
@@ -120,8 +120,8 @@ public class InsightsApiController(BudgetDbContext context) : ControllerBase
         {
             return BadRequest("fromDate must not be after toDate.");
         }
-        var firstMonth = BudgetProration.MonthStart(fromDate);
-        var lastMonth = BudgetProration.MonthStart(toDate);
+        var firstMonth = BudgetMonths.MonthStart(fromDate);
+        var lastMonth = BudgetMonths.MonthStart(toDate);
         var budgets = context.Budgets.Where(b => b.Month >= firstMonth && b.Month <= lastMonth);
         if (expenseCategoryIds is { Length: > 0 })
         {
@@ -131,12 +131,10 @@ public class InsightsApiController(BudgetDbContext context) : ControllerBase
         {
             budgets = budgets.Where(b => necessities.Contains(b.ExpenseCategory!.Necessity));
         }
-        var budgeted = (await budgets.Select(b => new { b.ExpenseCategoryID, b.Month, b.Amount }).ToListAsync())
+        var budgeted = await budgets
             .GroupBy(b => b.ExpenseCategoryID)
-            .ToDictionary(
-                g => g.Key,
-                g => Math.Round(g.Sum(b => BudgetProration.Portion(b.Month, b.Amount, fromDate, toDate)), 2, MidpointRounding.AwayFromZero)
-            );
+            .Select(g => new { Key = g.Key, Amount = g.Sum(b => b.Amount) })
+            .ToDictionaryAsync(g => g.Key, g => g.Amount);
         var actual = await FilterExpenses(fromDate, toDate, expenseCategoryIds, vendorIds, paymentMethodIds, necessities)
             .GroupBy(e => e.ExpenseCategoryID)
             .Select(g => new { Key = g.Key, Amount = g.Sum(e => e.Amount) })

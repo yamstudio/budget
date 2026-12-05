@@ -52,7 +52,7 @@ Examples (invented), as a grid:
 
 ## Insights semantics
 
-Replaces the current rule ("overlapping budgets count in full, not prorated"). For a chosen date range, a budget row counts in full when its month lies entirely inside the range, and by days when the range cuts the month (`overlapping days / days in that month`). Per category the result is the sum over its rows. Category and necessity filters apply as today; budget and spending are compared per category. The calculation is a pure function in the API, tested with invented rows.
+For a chosen date range, **every month the range touches counts in full**: a range that starts or ends mid-month still counts that whole month's budget, and the range's spending is the range as chosen. So "year to date" on 15 June compares January to June's budgets with spending up to 15 June ("what is left of this month's budget"). Budgets are never cut by days: spending is lumpy (a bill paid on the first of the month), so a share of the days would mislead. Per category the result is the sum over its rows. Category and necessity filters apply as today; budget and spending are compared per category. A range that is not whole months overstates the budget side; the UI should say which months are counted.
 
 ## Derived hints (nothing stored)
 

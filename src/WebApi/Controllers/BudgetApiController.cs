@@ -30,8 +30,8 @@ public class BudgetApiController(BudgetDbContext context) : ControllerBase
         {
             return BadRequest("from must not be after to.");
         }
-        var first = BudgetProration.MonthStart(from);
-        var last = BudgetProration.MonthStart(to);
+        var first = BudgetMonths.MonthStart(from);
+        var last = BudgetMonths.MonthStart(to);
         return await context.Budgets
             .Where(b => b.Month >= first && b.Month <= last)
             .OrderBy(b => b.ExpenseCategoryID)
