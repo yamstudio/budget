@@ -230,7 +230,7 @@ const EntryForm = ({ state, onClose, onDuplicate }: Omit<EntryDrawerProps, 'stat
         <Input maxLength={512} />
       </Form.Item>
 
-      {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
+      {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
 
       <Space wrap>
         <Button type="primary" htmlType="submit" loading={saving}>

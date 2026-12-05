@@ -90,7 +90,7 @@ const Insights = ({ queryClient }: InsightsProps) => {
       {isBudget ? (
         <BudgetView params={params} range={range} narrow={narrow} />
       ) : expenseQuery.isError || incomeQuery.isError ? (
-        <Alert type="error" showIcon message="Could not load the data." />
+        <Alert type="error" showIcon title="Could not load the data." />
       ) : expenseQuery.isPending || (isFlow && incomeQuery.isPending) ? (
         <Spin size="large" />
       ) : slices.length === 0 ? (

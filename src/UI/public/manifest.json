@@ -1,6 +1,7 @@
 {
   "short_name": "Budget",
   "name": "The Budget Tracker App",
+  "id": "/",
   "icons": [
     {
       "src": "favicon.svg",
@@ -18,8 +19,9 @@
       "sizes": "512x512"
     }
   ],
-  "start_url": ".",
+  "start_url": "/",
   "display": "standalone",
   "theme_color": "#22263f",
-  "background_color": "#f1f5fc"
+  "background_color": "#f1f5fc",
+  "scope": "/"
 }

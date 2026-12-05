@@ -25,7 +25,7 @@ export const BudgetView = ({
   const rows = query.data ?? []
   const budget = rows.reduce((sum, r) => sum + r.budget, 0)
   const actual = rows.reduce((sum, r) => sum + r.actual, 0)
-  if (query.isError) return <Alert type="error" showIcon message="Could not load the data." />
+  if (query.isError) return <Alert type="error" showIcon title="Could not load the data." />
   if (query.isPending) return <Spin size="large" />
   if (rows.length === 0) return <Empty description="No budgets or spending in this range with these filters." />
   return (
@@ -38,7 +38,7 @@ export const BudgetView = ({
           type="info"
           showIcon
           style={{ margin: '8px 0' }}
-          message="Budgets are per category, so vendor and payment-method filters narrow only the spending."
+          title="Budgets are per category, so vendor and payment-method filters narrow only the spending."
         />
       )}
       <EChart option={budgetOption(rows, narrow)} height={budgetHeight(rows.length)} label="Budget versus actual spending by category" />
@@ -68,7 +68,7 @@ export const FlowChart = ({
           type="info"
           showIcon
           style={{ margin: '8px 0' }}
-          message="Filters narrow the spending side only, so “Left over” is overstated."
+          title="Filters narrow the spending side only, so “Left over” is overstated."
         />
       )}
       <EChart option={flowOption(flow, narrow)} height={flowHeight(flow)} label="Income to spending flow" />

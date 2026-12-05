@@ -66,7 +66,7 @@ const YearEditor = ({ year, today, narrow, onYear }: { year: number; today: Date
   const edit = (next: Grid) => setDraft(next)
   const canPrefill = !dirty && !hasAnyBudget(saved) && hasAnyBudget(previous)
 
-  if (categoriesQuery.isError || yearQuery.isError) return <Alert type="error" showIcon message="Could not load the budgets." />
+  if (categoriesQuery.isError || yearQuery.isError) return <Alert type="error" showIcon title="Could not load the budgets." />
   if (categoriesQuery.isPending || yearQuery.isPending) return <Spin size="large" style={{ display: 'block', margin: '48px auto' }} />
 
   return (
@@ -99,7 +99,7 @@ const YearEditor = ({ year, today, narrow, onYear }: { year: number; today: Date
           type="error"
           showIcon
           style={{ marginBottom: 12 }}
-          message={
+          title={
             statusOf(save.error) === 409
               ? 'Another change got there first. Reload and try again.'
               : saveErrorMessage(save.error, 'save the budgets')
@@ -111,7 +111,7 @@ const YearEditor = ({ year, today, narrow, onYear }: { year: number; today: Date
           type="warning"
           showIcon
           style={{ marginBottom: 12 }}
-          message={`Less than ${RUNNING_OUT_DAYS} days of budget left, and the next months are not set: ${runningOut.map((c) => c.displayName).join(', ')}.`}
+          title={`Less than ${RUNNING_OUT_DAYS} days of budget left, and the next months are not set: ${runningOut.map((c) => c.displayName).join(', ')}.`}
           action={
             year === today.getFullYear() ? (
               <Button size="small" onClick={() => onYear(year + 1)} disabled={dirty}>
@@ -126,7 +126,7 @@ const YearEditor = ({ year, today, narrow, onYear }: { year: number; today: Date
           type="info"
           showIcon
           style={{ marginBottom: 12 }}
-          message={`No budgets are set for ${year}.`}
+          title={`No budgets are set for ${year}.`}
           action={
             <Button size="small" onClick={() => edit(fillEmptyFrom(grid, previous))}>
               Fill from {year - 1}

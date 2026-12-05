@@ -106,7 +106,7 @@ const RowForm = ({
         </Form.Item>
       )}
       {table.location && <LocationFields rows={rows} />}
-      {error && <Alert type="error" showIcon message={error} style={{ marginBottom: 16 }} />}
+      {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 16 }} />}
       <Space wrap>
         <Button type="primary" htmlType="submit" loading={save.isPending}>
           Save

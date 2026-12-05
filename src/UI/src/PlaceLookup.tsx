@@ -78,16 +78,14 @@ const PlaceLookup = ({ values, point, onUsePoint, onUseAddress }: PlaceLookupPro
         Lookups send the street, city and state (or the pin&apos;s position) to OpenStreetMap&apos;s Nominatim, only when you press a
         button.
       </Typography.Paragraph>
-      {result?.kind === 'message' && (
-        <Alert type={result.error ? 'error' : 'info'} showIcon message={result.text} style={{ marginTop: 8 }} />
-      )}
+      {result?.kind === 'message' && <Alert type={result.error ? 'error' : 'info'} showIcon title={result.text} style={{ marginTop: 8 }} />}
       {result?.kind === 'search' && (
         <div style={{ marginTop: 8 }}>
           {result.ambiguous && (
             <Alert
               type="warning"
               showIcon
-              message="These matches are far apart. Check the street and city before using one, or click the map instead."
+              title="These matches are far apart. Check the street and city before using one, or click the map instead."
               style={{ marginBottom: 8 }}
             />
           )}
@@ -112,7 +110,7 @@ const PlaceLookup = ({ values, point, onUsePoint, onUseAddress }: PlaceLookupPro
         <Alert
           type="info"
           style={{ marginTop: 8 }}
-          message={`Found: ${describe(result.candidate)}`}
+          title={`Found: ${describe(result.candidate)}`}
           description="Using it replaces the address, city, state and country fields. The pin does not move."
           action={
             <Button
