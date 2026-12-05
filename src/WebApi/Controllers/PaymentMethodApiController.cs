@@ -57,7 +57,7 @@ public class PaymentMethodApiController : ControllerBase
         {
             return NotFound();
         }
-        // The database cascades deletes, so removing a row that is still referenced would silently delete those rows too.
+        // The database refuses to delete a row that is still referenced (and would raise a constraint error); answer with a clear 409 first.
         if (await _context.Expenses.AnyAsync(e => e.PaymentMethodID == paymentMethodId))
         {
             return Conflict("Cannot delete a payment method that is still used by expenses.");

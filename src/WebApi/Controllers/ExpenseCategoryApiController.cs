@@ -58,7 +58,7 @@ public class ExpenseCategoryApiController : ControllerBase
         {
             return NotFound();
         }
-        // The database cascades deletes, so removing a row that is still referenced would silently delete those rows too.
+        // The database refuses to delete a row that is still referenced (and would raise a constraint error); answer with a clear 409 first.
         if (await _context.Expenses.AnyAsync(e => e.ExpenseCategoryID == expenseCategoryId) || await _context.Budgets.AnyAsync(b => b.ExpenseCategoryID == expenseCategoryId))
         {
             return Conflict("Cannot delete an expense category that is still used by expenses or budgets.");

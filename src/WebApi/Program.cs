@@ -27,6 +27,7 @@ builder.Services.AddDbContext<BudgetDbContext>(options => options.UseSqlServer(c
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 // One shape for every error: RFC 9457 problem details, with no exception text outside Development.
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ForeignKeyViolationHandler>();
 builder.Services.AddControllers().AddJsonOptions(options => options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict);
 
 var app = builder.Build();
