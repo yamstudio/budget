@@ -26,6 +26,11 @@ updates:
     groups:
       nuget:
         update-types: [minor, patch]
+    ignore:
+      # SqlClient 8 needs EF Core's SqlServer provider to move to it first (it pins SqlClient 7.x; NU1608 otherwise), and the
+      # Azure sign-in path cannot be tried locally. Remove this when EF Core 11 depends on SqlClient 8.
+      - dependency-name: Microsoft.Data.SqlClient.Extensions.Azure
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: npm
     directory: /src/UI
@@ -34,6 +39,10 @@ updates:
     groups:
       npm:
         update-types: [minor, patch]
+    ignore:
+      # typescript-eslint does not accept TypeScript 7 yet (npm ERESOLVE). Remove this when it does.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: terraform
     directories:
