@@ -123,7 +123,7 @@ locals {
     service_plan       = data.azurerm_service_plan.plan.id
     web_app            = data.azurerm_windows_web_app.web.id
     sql_server         = data.azurerm_mssql_server.sql.id
-    tfstate_container  = data.azurerm_storage_container.tfstate.resource_manager_id
+    tfstate_container  = data.azurerm_storage_container.tfstate.id
     signin_identity    = azurerm_user_assigned_identity.signin.id
   }
 
