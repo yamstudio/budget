@@ -36,7 +36,7 @@ const ClassifyCategories = ({ open, onClose, queryClient }: { open: boolean; onC
           },
         ]}
       />
-      {mutation.isError && <Alert type="error" showIcon message={saveErrorMessage(mutation.error)} />}
+      {mutation.isError && <Alert type="error" showIcon title={saveErrorMessage(mutation.error)} />}
     </Modal>
   )
 }

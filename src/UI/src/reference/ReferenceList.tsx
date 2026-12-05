@@ -35,12 +35,12 @@ const ReferenceList = ({ table, q, onSearch }: { table: ReferenceTable; q: strin
       </Space.Compact>
 
       {rowsQuery.isError ? (
-        <Alert type="error" showIcon message="Could not load the list." style={{ marginTop: 16 }} />
+        <Alert type="error" showIcon title="Could not load the list." style={{ marginTop: 16 }} />
       ) : rowsQuery.isPending ? (
         <Spin size="large" style={{ display: 'block', margin: '48px auto' }} />
       ) : (
         <>
-          <Typography.Text type="secondary" style={{ display: 'block', margin: '12px 4px 0' }}>
+          <Typography.Text type="secondary" aria-live="polite" style={{ display: 'block', margin: '12px 4px 0' }}>
             {shown.length === sorted.length
               ? `${sorted.length} ${sorted.length === 1 ? 'entry' : 'entries'}`
               : `${shown.length} of ${sorted.length}`}
