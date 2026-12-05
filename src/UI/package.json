@@ -19,7 +19,7 @@
     "rc-select": "^14.16.8",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
-    "react-router": "^7.13.0"
+    "react-router": "^8.5.3"
   },
   "devDependencies": {
     "@eslint-react/eslint-plugin": "^5.7.8",
