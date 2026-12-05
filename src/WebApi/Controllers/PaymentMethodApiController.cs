@@ -7,59 +7,28 @@ namespace YamStudio.Belfast.WebApi.Controllers;
 
 [Route("api/payment-methods", Name = "Payment Method API")]
 [ApiController]
-public class PaymentMethodApiController : ControllerBase
+public class PaymentMethodApiController(BudgetDbContext context) : LookupControllerBase<PaymentMethod, NamedInput>(context)
 {
-    private readonly BudgetDbContext _context;
+    protected override DbSet<PaymentMethod> Rows => Context.PaymentMethods;
 
-    public PaymentMethodApiController(BudgetDbContext context)
-    {
-        _context = context;
-    }
+    protected override string InUseMessage => "Cannot delete a payment method that is still used by expenses.";
+
+    protected override PaymentMethod Blank() => new() { DisplayName = "", Description = "" };
+
+    protected override void Apply(NamedInput input, PaymentMethod row) => input.ApplyTo(row);
+
+    protected override Task<bool> IsInUseAsync(int id) =>
+        Context.Expenses.AnyAsync(e => e.PaymentMethodID == id);
 
     [HttpGet(Name = "Get Payment Methods")]
-    public async Task<ICollection<PaymentMethod>> GetPaymentMethods()
-    {
-        return await _context.PaymentMethods.ToListAsync();
-    }
+    public Task<ICollection<PaymentMethod>> GetPaymentMethods() => ListAsync();
 
     [HttpPost(Name = "Create Payment Method")]
-    public async Task<PaymentMethod> CreatePaymentMethod(NamedInput input)
-    {
-        var paymentMethod = new PaymentMethod() { DisplayName = input.DisplayName, Description = input.Description };
-        input.ApplyTo(paymentMethod);
-        _context.Add(paymentMethod);
-        await _context.SaveChangesAsync();
-        return paymentMethod;
-    }
+    public Task<PaymentMethod> CreatePaymentMethod(NamedInput input) => CreateAsync(input);
 
     [HttpPut("{paymentMethodId}", Name = "Update Payment Method")]
-    public async Task<ActionResult<PaymentMethod>> UpdatePaymentMethod(int paymentMethodId, NamedInput input)
-    {
-        var paymentMethodToUpdate = await _context.PaymentMethods.FirstOrDefaultAsync(e => e.PaymentMethodID == paymentMethodId);
-        if (paymentMethodToUpdate == null)
-        {
-            return NotFound();
-        }
-        input.ApplyTo(paymentMethodToUpdate);
-        await _context.SaveChangesAsync();
-        return paymentMethodToUpdate;
-    }
+    public Task<ActionResult<PaymentMethod>> UpdatePaymentMethod(int paymentMethodId, NamedInput input) => UpdateAsync(paymentMethodId, input);
 
     [HttpDelete("{paymentMethodId}", Name = "Delete Payment Method")]
-    public async Task<ActionResult<PaymentMethod>> DeletePaymentMethod(int paymentMethodId)
-    {
-        var paymentMethodToDelete = await _context.PaymentMethods.FirstOrDefaultAsync(e => e.PaymentMethodID == paymentMethodId);
-        if (paymentMethodToDelete == null)
-        {
-            return NotFound();
-        }
-        // The database refuses to delete a row that is still referenced (and would raise a constraint error); answer with a clear 409 first.
-        if (await _context.Expenses.AnyAsync(e => e.PaymentMethodID == paymentMethodId))
-        {
-            return Conflict("Cannot delete a payment method that is still used by expenses.");
-        }
-        _context.Remove(paymentMethodToDelete);
-        await _context.SaveChangesAsync();
-        return paymentMethodToDelete;
-    }
+    public Task<ActionResult<PaymentMethod>> DeletePaymentMethod(int paymentMethodId) => DeleteAsync(paymentMethodId);
 }
