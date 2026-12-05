@@ -1,134 +1,102 @@
-import { QueryClient, useMutation, useQuery } from '@tanstack/react-query'
+import { QueryClient, mutationOptions, useMutation, useQuery } from '@tanstack/react-query'
 import { addMonths, format, startOfMonth } from 'date-fns'
 import * as api from './lib/api/generated'
 import type { Expense, ExpenseCategory, ExpenseInput, Income, IncomeInput, Vendor } from './lib/api/generated'
 import type { ExpenseGrouping, IncomeGrouping } from './lib/api/enums'
+import { removeFromRanges, saveInRanges } from './entryCache'
+import type { EntryKey } from './entryCache'
 import { useToday } from './useToday'
 
 /** How long a list of lookup rows (vendors, categories, ...) is trusted. Finite, so a change made on another device shows up on focus. */
 export const LOOKUP_STALE_MS = 300_000
 
-export const useExpenses = (fromDate: Date, toDate: Date) =>
+const day = (date: Date) => format(date, 'yyyy-MM-dd')
+
+/** The entries of one kind in a date range, cached per range. */
+const useEntryRange = <T>(key: EntryKey, fetch: (from: string, to: string) => Promise<T[]>, fromDate: Date, toDate: Date) =>
   useQuery({
     initialData: undefined,
-    queryKey: ['expenses', format(fromDate, 'yyyy-MM-dd'), format(toDate, 'yyyy-MM-dd')],
+    queryKey: [key, day(fromDate), day(toDate)],
     staleTime: 300_000,
-    queryFn: () => api.getExpenses(format(fromDate, 'yyyy-MM-dd'), format(toDate, 'yyyy-MM-dd')),
-  })
-const queryExpenses = (queryClient: QueryClient, date: string) =>
-  queryClient
-    .getQueriesData({
-      exact: false,
-      queryKey: ['expenses'],
-      predicate: ({ queryKey, state }) =>
-        queryKey.length === 3 &&
-        (queryKey[1] as string).localeCompare(date) <= 0 &&
-        (queryKey[2] as string).localeCompare(date) >= 0 &&
-        Array.isArray(state.data),
-    })
-    .map(([queryKey, expenses]) => ({ queryKey: queryKey as string[], expenses: expenses as Expense[] }))
-export const useCreateExpense = (queryClient: QueryClient) =>
-  useMutation({
-    mutationKey: ['createExpense'],
-    mutationFn: (input: ExpenseInput) => api.createExpense(input),
-    onSuccess: (data) => {
-      queryExpenses(queryClient, data.date!).forEach(({ queryKey, expenses }) => {
-        queryClient.setQueryData(queryKey, [...expenses, data])
-      })
-      invalidateBreakdowns(queryClient, 'expenseBreakdown')
-    },
-  })
-export const useUpdateExpense = (queryClient: QueryClient) =>
-  useMutation({
-    mutationKey: ['updateExpense'],
-    mutationFn: ({ expenseID, input }: { expenseID: number; input: ExpenseInput }) => api.updateExpense(expenseID, input),
-    onSuccess: (data) => {
-      const { date, expenseID } = data
-      queryExpenses(queryClient, date!).forEach(({ queryKey, expenses }) => {
-        queryClient.setQueryData(
-          queryKey,
-          expenses.map((expense) => (expense.expenseID === expenseID ? data : expense))
-        )
-      })
-      invalidateBreakdowns(queryClient, 'expenseBreakdown')
-    },
-  })
-export const useDeleteExpense = (queryClient: QueryClient) =>
-  useMutation({
-    mutationKey: ['deleteExpense'],
-    mutationFn: (expenseID: number) => api.deleteExpense(expenseID),
-    onSuccess: (data) => {
-      const { date, expenseID } = data
-      queryExpenses(queryClient, date!).forEach(({ queryKey, expenses }) => {
-        queryClient.setQueryData(
-          queryKey,
-          expenses.filter((expense) => expense.expenseID !== expenseID)
-        )
-      })
-      invalidateBreakdowns(queryClient, 'expenseBreakdown')
-    },
+    queryFn: () => fetch(day(fromDate), day(toDate)),
   })
 
+export const useExpenses = (fromDate: Date, toDate: Date) =>
+  useEntryRange('expenses', (from, to) => api.getExpenses(from, to), fromDate, toDate)
 export const useIncomes = (fromDate: Date, toDate: Date) =>
-  useQuery({
-    initialData: undefined,
-    queryKey: ['incomes', format(fromDate, 'yyyy-MM-dd'), format(toDate, 'yyyy-MM-dd')],
-    staleTime: 300_000,
-    queryFn: () => api.getIncomes(format(fromDate, 'yyyy-MM-dd'), format(toDate, 'yyyy-MM-dd')),
-  })
-const queryIncomes = (queryClient: QueryClient, date: string) =>
-  queryClient
-    .getQueriesData({
-      exact: false,
-      queryKey: ['incomes'],
-      predicate: ({ queryKey, state }) =>
-        queryKey.length === 3 &&
-        (queryKey[1] as string).localeCompare(date) <= 0 &&
-        (queryKey[2] as string).localeCompare(date) >= 0 &&
-        Array.isArray(state.data),
-    })
-    .map(([queryKey, incomes]) => ({ queryKey: queryKey as string[], incomes: incomes as Income[] }))
-export const useCreateIncome = (queryClient: QueryClient) =>
-  useMutation({
-    mutationKey: ['createIncome'],
-    mutationFn: (input: IncomeInput) => api.createIncome(input),
-    onSuccess: (data) => {
-      queryIncomes(queryClient, data.date!).forEach(({ queryKey, incomes }) => {
-        queryClient.setQueryData(queryKey, [...incomes, data])
-      })
-      invalidateBreakdowns(queryClient, 'incomeBreakdown')
-    },
-  })
-export const useUpdateIncome = (queryClient: QueryClient) =>
-  useMutation({
-    mutationKey: ['updateIncome'],
-    mutationFn: ({ incomeID, input }: { incomeID: number; input: IncomeInput }) => api.updateIncome(incomeID, input),
-    onSuccess: (data) => {
-      const { date, incomeID } = data
-      queryIncomes(queryClient, date!).forEach(({ queryKey, incomes }) => {
-        queryClient.setQueryData(
-          queryKey,
-          incomes.map((income) => (income.incomeID === incomeID ? data : income))
-        )
-      })
-      invalidateBreakdowns(queryClient, 'incomeBreakdown')
-    },
-  })
-export const useDeleteIncome = (queryClient: QueryClient) =>
-  useMutation({
-    mutationKey: ['deleteIncome'],
-    mutationFn: (incomeID: number) => api.deleteIncome(incomeID),
-    onSuccess: (data) => {
-      const { date, incomeID } = data
-      queryIncomes(queryClient, date!).forEach(({ queryKey, incomes }) => {
-        queryClient.setQueryData(
-          queryKey,
-          incomes.filter((income) => income.incomeID !== incomeID)
-        )
-      })
-      invalidateBreakdowns(queryClient, 'incomeBreakdown')
-    },
-  })
+  useEntryRange('incomes', (from, to) => api.getIncomes(from, to), fromDate, toDate)
+
+interface EntryMutations<T, TInput> {
+  key: EntryKey
+  /** The mutation keys, e.g. 'Expense' gives 'createExpense'. */
+  label: string
+  /** Which Insights figures a change of this kind makes stale. */
+  insights: 'expenseBreakdown' | 'incomeBreakdown'
+  idOf: (row: T) => number | undefined
+  create: (input: TInput) => Promise<T>
+  update: (id: number, input: TInput) => Promise<T>
+  remove: (id: number) => Promise<T>
+}
+
+/**
+ * Create, update and delete for one kind of entry, each keeping every cached date range and the Insights figures in step with
+ * what the server answered. Expenses and incomes differ only in the configuration, so they share this.
+ */
+const entryMutations = <T extends { date?: string }, TInput>(config: EntryMutations<T, TInput>) => ({
+  create: (queryClient: QueryClient) =>
+    mutationOptions({
+      mutationKey: [`create${config.label}`],
+      mutationFn: (input: TInput) => config.create(input),
+      onSuccess: (row) => {
+        saveInRanges(queryClient, config.key, row, config.idOf)
+        invalidateBreakdowns(queryClient, config.insights)
+      },
+    }),
+  update: (queryClient: QueryClient) =>
+    mutationOptions({
+      mutationKey: [`update${config.label}`],
+      mutationFn: ({ id, input }: { id: number; input: TInput }) => config.update(id, input),
+      onSuccess: (row) => {
+        saveInRanges(queryClient, config.key, row, config.idOf)
+        invalidateBreakdowns(queryClient, config.insights)
+      },
+    }),
+  remove: (queryClient: QueryClient) =>
+    mutationOptions({
+      mutationKey: [`delete${config.label}`],
+      mutationFn: (id: number) => config.remove(id),
+      onSuccess: (row) => {
+        removeFromRanges(queryClient, config.key, config.idOf(row), config.idOf)
+        invalidateBreakdowns(queryClient, config.insights)
+      },
+    }),
+})
+
+const expenseMutations = entryMutations<Expense, ExpenseInput>({
+  key: 'expenses',
+  label: 'Expense',
+  insights: 'expenseBreakdown',
+  idOf: (expense) => expense.expenseID,
+  create: (input) => api.createExpense(input),
+  update: (id, input) => api.updateExpense(id, input),
+  remove: (id) => api.deleteExpense(id),
+})
+export const useCreateExpense = (queryClient: QueryClient) => useMutation(expenseMutations.create(queryClient))
+export const useUpdateExpense = (queryClient: QueryClient) => useMutation(expenseMutations.update(queryClient))
+export const useDeleteExpense = (queryClient: QueryClient) => useMutation(expenseMutations.remove(queryClient))
+
+const incomeMutations = entryMutations<Income, IncomeInput>({
+  key: 'incomes',
+  label: 'Income',
+  insights: 'incomeBreakdown',
+  idOf: (income) => income.incomeID,
+  create: (input) => api.createIncome(input),
+  update: (id, input) => api.updateIncome(id, input),
+  remove: (id) => api.deleteIncome(id),
+})
+export const useCreateIncome = (queryClient: QueryClient) => useMutation(incomeMutations.create(queryClient))
+export const useUpdateIncome = (queryClient: QueryClient) => useMutation(incomeMutations.update(queryClient))
+export const useDeleteIncome = (queryClient: QueryClient) => useMutation(incomeMutations.remove(queryClient))
 
 export const useExpenseCategories = () =>
   useQuery({

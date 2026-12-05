@@ -23,6 +23,7 @@ import {
 import { resolveRange } from '../dateRange'
 import LookupSelect from './LookupSelect'
 import PlaceNote from '../PlaceNote'
+import { lookupOptions } from '../FilterPanel'
 import type { ActivityItem, EntryKind, NameMaps } from './activityItems'
 import { entryId, nameMap } from './activityItems'
 import { duplicateValues, expenseSuggestions, incomeSuggestions, itemToValues, missingFields, toExpense, toIncome } from './entryValues'
@@ -36,9 +37,6 @@ interface EntryDrawerProps {
   /** Called with the copy to open next when "Duplicate" is pressed. */
   onDuplicate: (state: DrawerState) => void
 }
-
-const options = <T extends { displayName: string | null }>(items: T[] | undefined, id: (item: T) => number | undefined) =>
-  (items ?? []).map((item) => ({ value: id(item)!, label: item.displayName ?? '' })).sort((a, b) => a.label.localeCompare(b.label))
 
 let drawerCounter = 0
 export const addState = (values: EntryValues): DrawerState => ({ mode: 'add', values, id: ++drawerCounter })
@@ -122,15 +120,12 @@ const EntryForm = ({ state, onClose, onDuplicate }: Omit<EntryDrawerProps, 'stat
     const values = { ...initial, ...submitted }
     const missing = missingFields(values)
     if (missing.length > 0) return setError(`Missing: ${missing.join(', ')}.`)
-    const moved = editing && editing.date !== values.date
     return run(async () => {
       if (values.kind === 'expense') {
-        await (editing ? updateExpense({ expenseID: entryId(editing), input: toExpense(values) }) : createExpense(toExpense(values)))
+        await (editing ? updateExpense({ id: entryId(editing), input: toExpense(values) }) : createExpense(toExpense(values)))
       } else {
-        await (editing ? updateIncome({ incomeID: entryId(editing), input: toIncome(values) }) : createIncome(toIncome(values)))
+        await (editing ? updateIncome({ id: entryId(editing), input: toIncome(values) }) : createIncome(toIncome(values)))
       }
-      // The cache patch only knows the new date's ranges; a moved entry must also leave the range it came from.
-      if (moved) await queryClient.invalidateQueries({ queryKey: [values.kind === 'expense' ? 'expenses' : 'incomes'] })
     })
   }
 
@@ -197,26 +192,26 @@ const EntryForm = ({ state, onClose, onDuplicate }: Omit<EntryDrawerProps, 'stat
           <Form.Item name="vendorId" label="Vendor" rules={[{ required: true, message: 'Choose a vendor' }]}>
             <LookupSelect
               placeholder="Vendor"
-              options={options(vendors, (v) => v.vendorID)}
+              options={lookupOptions(vendors, (v) => v.vendorID)}
               onCreate={(displayName) => createVendor({ displayName, description: displayName }).then(({ vendorID }) => vendorID)}
               onError={(e) => setError(saveErrorMessage(e, 'add the vendor'))}
             />
           </Form.Item>
           <PlaceNote vendor={vendors?.find((v) => v.vendorID === vendorId)} />
           <Form.Item name="categoryId" label="Category" rules={[{ required: true, message: 'Choose a category' }]}>
-            <LookupSelect placeholder="Category" options={options(expenseCategories, (c) => c.expenseCategoryID)} />
+            <LookupSelect placeholder="Category" options={lookupOptions(expenseCategories, (c) => c.expenseCategoryID)} />
           </Form.Item>
           <Form.Item name="paymentMethodId" label="Payment method" rules={[{ required: true, message: 'Choose a payment method' }]}>
-            <LookupSelect placeholder="Payment method" options={options(paymentMethods, (m) => m.paymentMethodID)} />
+            <LookupSelect placeholder="Payment method" options={lookupOptions(paymentMethods, (m) => m.paymentMethodID)} />
           </Form.Item>
         </>
       ) : (
         <>
           <Form.Item name="sourceId" label="Source" rules={[{ required: true, message: 'Choose a source' }]}>
-            <LookupSelect placeholder="Source" options={options(incomeSources, (s) => s.incomeSourceID)} />
+            <LookupSelect placeholder="Source" options={lookupOptions(incomeSources, (s) => s.incomeSourceID)} />
           </Form.Item>
           <Form.Item name="categoryId" label="Category" rules={[{ required: true, message: 'Choose a category' }]}>
-            <LookupSelect placeholder="Category" options={options(incomeCategories, (c) => c.incomeCategoryID)} />
+            <LookupSelect placeholder="Category" options={lookupOptions(incomeCategories, (c) => c.incomeCategoryID)} />
           </Form.Item>
         </>
       )}

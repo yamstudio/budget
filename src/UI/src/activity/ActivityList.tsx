@@ -1,9 +1,10 @@
 import { PALETTE } from '../insights/insightsCharts'
+import { COLORS } from '../theme'
 import type { ActivityItem, DayGroup } from './activityItems'
 import { formatEntryAmount } from './activityItems'
 
-const INCOME_COLOR = '#0b7d62'
-const MUTED = '#5b6b86'
+const INCOME_COLOR = COLORS.positive
+const MUTED = COLORS.muted
 
 /** A small colored dot that is the same for every entry in the same category. */
 const dotColor = (item: ActivityItem) =>

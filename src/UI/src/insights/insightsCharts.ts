@@ -2,6 +2,7 @@ import { eachMonthOfInterval, format } from 'date-fns'
 import type { EChartsOption } from 'echarts'
 import type { BreakdownRow, BudgetComparisonRow } from '../lib/api/generated'
 import { roundCents, sumMoney } from '../money'
+import { COLORS } from '../theme'
 
 /** Validated categorical palette (light surface), fixed order. */
 export const PALETTE = ['#3b72c2', '#f47230', '#12b58a', '#f2a600', '#ee7fac', '#0e93a8', '#6a4ce2', '#ec4647']
@@ -41,7 +42,7 @@ const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: '
 export const formatMoney = (amount: number) => currency.format(amount)
 
 const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
-const TEXT = '#5b6b86'
+const TEXT = COLORS.muted
 const GRID = '#dfe6f2'
 
 /** Horizontal bars, largest on top, with the amount at the end of each bar. */
