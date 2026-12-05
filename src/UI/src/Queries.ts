@@ -1,7 +1,7 @@
 import { QueryClient, useMutation, useQuery } from '@tanstack/react-query'
 import { addMonths, format, startOfMonth } from 'date-fns'
 import * as api from './lib/api/generated'
-import type { Expense, ExpenseCategory, Income, Vendor } from './lib/api/generated'
+import type { Expense, ExpenseCategory, ExpenseInput, Income, IncomeInput, Vendor } from './lib/api/generated'
 import type { ExpenseGrouping, IncomeGrouping } from './lib/api/enums'
 
 export const useExpenses = (fromDate: Date, toDate: Date) =>
@@ -26,7 +26,7 @@ const queryExpenses = (queryClient: QueryClient, date: string) =>
 export const useCreateExpense = (queryClient: QueryClient) =>
   useMutation({
     mutationKey: ['createExpense'],
-    mutationFn: (createExpenseRequest: Omit<Expense, 'ExpenseID'>) => api.createExpense(createExpenseRequest),
+    mutationFn: (input: ExpenseInput) => api.createExpense(input),
     onSuccess: (data) => {
       queryExpenses(queryClient, data.date!).forEach(({ queryKey, expenses }) => {
         queryClient.setQueryData(queryKey, [...expenses, data])
@@ -37,7 +37,7 @@ export const useCreateExpense = (queryClient: QueryClient) =>
 export const useUpdateExpense = (queryClient: QueryClient) =>
   useMutation({
     mutationKey: ['updateExpense'],
-    mutationFn: (updateExpenseRequest: Expense) => api.updateExpense(updateExpenseRequest.expenseID!, updateExpenseRequest),
+    mutationFn: ({ expenseID, input }: { expenseID: number; input: ExpenseInput }) => api.updateExpense(expenseID, input),
     onSuccess: (data) => {
       const { date, expenseID } = data
       queryExpenses(queryClient, date!).forEach(({ queryKey, expenses }) => {
@@ -87,7 +87,7 @@ const queryIncomes = (queryClient: QueryClient, date: string) =>
 export const useCreateIncome = (queryClient: QueryClient) =>
   useMutation({
     mutationKey: ['createIncome'],
-    mutationFn: (createIncomeRequest: Omit<Income, 'IncomeID'>) => api.createIncome(createIncomeRequest),
+    mutationFn: (input: IncomeInput) => api.createIncome(input),
     onSuccess: (data) => {
       queryIncomes(queryClient, data.date!).forEach(({ queryKey, incomes }) => {
         queryClient.setQueryData(queryKey, [...incomes, data])
@@ -98,7 +98,7 @@ export const useCreateIncome = (queryClient: QueryClient) =>
 export const useUpdateIncome = (queryClient: QueryClient) =>
   useMutation({
     mutationKey: ['updateIncome'],
-    mutationFn: (updateIncomeRequest: Income) => api.updateIncome(updateIncomeRequest.incomeID!, updateIncomeRequest),
+    mutationFn: ({ incomeID, input }: { incomeID: number; input: IncomeInput }) => api.updateIncome(incomeID, input),
     onSuccess: (data) => {
       const { date, incomeID } = data
       queryIncomes(queryClient, date!).forEach(({ queryKey, incomes }) => {

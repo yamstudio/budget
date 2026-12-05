@@ -30,51 +30,48 @@ public class IncomeApiController : ControllerBase
     }
 
     [HttpPost(Name = "Create Income")]
-    public async Task<Income> CreateIncome(
-        [Bind(
-            [
-                nameof(Income.IncomeCategoryID),
-                nameof(Income.IncomeSourceID),
-                nameof(Income.Amount),
-                nameof(Income.Date),
-                nameof(Income.Note),
-                nameof(Income.IncomeCategory),
-                nameof(Income.IncomeSource)
-            ]
-        )] Income income
-    )
+    public async Task<ActionResult<Income>> CreateIncome(IncomeInput input)
     {
+        if (await CheckReferencesAsync(input) is { } problem)
+        {
+            return problem;
+        }
+        var income = new Income();
+        input.ApplyTo(income);
         _context.Add(income);
         await _context.SaveChangesAsync();
         return income;
     }
 
     [HttpPut("{incomeId}", Name = "Update Income")]
-    public async Task<ActionResult<Income>> UpdateIncome(
-        int incomeId,
-        [Bind(
-            [
-                nameof(Income.IncomeCategoryID),
-                nameof(Income.IncomeSourceID),
-                nameof(Income.Amount),
-                nameof(Income.Date),
-                nameof(Income.Note)
-            ]
-        )] Income income
-    )
+    public async Task<ActionResult<Income>> UpdateIncome(int incomeId, IncomeInput input)
     {
         var incomeToUpdate = await _context.Incomes.FirstOrDefaultAsync(e => e.IncomeID == incomeId);
         if (incomeToUpdate == null)
         {
             return NotFound();
         }
-        incomeToUpdate.IncomeCategoryID = income.IncomeCategoryID;
-        incomeToUpdate.IncomeSourceID = income.IncomeSourceID;
-        incomeToUpdate.Amount = income.Amount;
-        incomeToUpdate.Date = income.Date;
-        incomeToUpdate.Note = income.Note;
+        if (await CheckReferencesAsync(input) is { } problem)
+        {
+            return problem;
+        }
+        input.ApplyTo(incomeToUpdate);
         await _context.SaveChangesAsync();
         return incomeToUpdate;
+    }
+
+    /// <summary>A 400 naming each lookup id that does not exist (the foreign keys would otherwise fail as a 500), or null.</summary>
+    private async Task<ActionResult?> CheckReferencesAsync(IncomeInput input)
+    {
+        if (!await _context.IncomeCategories.AnyAsync(c => c.IncomeCategoryID == input.IncomeCategoryID))
+        {
+            ModelState.AddModelError(nameof(input.IncomeCategoryID), "Unknown income category.");
+        }
+        if (!await _context.IncomeSources.AnyAsync(s => s.IncomeSourceID == input.IncomeSourceID))
+        {
+            ModelState.AddModelError(nameof(input.IncomeSourceID), "Unknown income source.");
+        }
+        return ModelState.IsValid ? null : ValidationProblem(ModelState);
     }
 
     [HttpDelete("{incomeId}", Name = "Delete Income")]

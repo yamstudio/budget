@@ -197,17 +197,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Expense"
+                "$ref": "#/components/schemas/ExpenseInput"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/Expense"
+                "$ref": "#/components/schemas/ExpenseInput"
               }
             },
             "application/*\u002Bjson": {
               "schema": {
-                "$ref": "#/components/schemas/Expense"
+                "$ref": "#/components/schemas/ExpenseInput"
               }
             }
           },
@@ -258,17 +258,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Expense"
+                "$ref": "#/components/schemas/ExpenseInput"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/Expense"
+                "$ref": "#/components/schemas/ExpenseInput"
               }
             },
             "application/*\u002Bjson": {
               "schema": {
-                "$ref": "#/components/schemas/Expense"
+                "$ref": "#/components/schemas/ExpenseInput"
               }
             }
           },
@@ -696,17 +696,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Income"
+                "$ref": "#/components/schemas/IncomeInput"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/Income"
+                "$ref": "#/components/schemas/IncomeInput"
               }
             },
             "application/*\u002Bjson": {
               "schema": {
-                "$ref": "#/components/schemas/Income"
+                "$ref": "#/components/schemas/IncomeInput"
               }
             }
           },
@@ -757,17 +757,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Income"
+                "$ref": "#/components/schemas/IncomeInput"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/Income"
+                "$ref": "#/components/schemas/IncomeInput"
               }
             },
             "application/*\u002Bjson": {
               "schema": {
-                "$ref": "#/components/schemas/Income"
+                "$ref": "#/components/schemas/IncomeInput"
               }
             }
           },
@@ -2093,6 +2093,46 @@
           "Necessity"
         ]
       },
+      "ExpenseInput": {
+        "required": [
+          "expenseCategoryID",
+          "vendorID",
+          "paymentMethodID",
+          "amount",
+          "date"
+        ],
+        "type": "object",
+        "properties": {
+          "expenseCategoryID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "vendorID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "paymentMethodID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "note": {
+            "maxLength": 512,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ExpenseNecessity": {
         "enum": [
           "Unclassified",
@@ -2214,6 +2254,41 @@
           "Category",
           "Source"
         ]
+      },
+      "IncomeInput": {
+        "required": [
+          "incomeCategoryID",
+          "incomeSourceID",
+          "amount",
+          "date"
+        ],
+        "type": "object",
+        "properties": {
+          "incomeCategoryID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "incomeSourceID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "note": {
+            "maxLength": 512,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "IncomeSource": {
         "required": [
