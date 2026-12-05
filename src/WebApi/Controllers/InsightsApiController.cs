@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
+using YamStudio.Belfast.WebApi.Budgets;
 using YamStudio.Belfast.WebApi.Data;
 using YamStudio.Belfast.WebApi.Models;
 
@@ -101,9 +102,9 @@ public class InsightsApiController(BudgetDbContext context) : ControllerBase
     }
 
     /// <summary>
-    /// Budget vs. actual per category. A budget applies to its FromDate..ToDate period; every budget whose period overlaps the
-    /// range counts in full (it is not prorated). Category and necessity filters apply to both sides; vendor and payment-method
-    /// filters can only narrow the actual spending.
+    /// Budget vs. actual per category. Budgets are monthly: a month lying entirely inside the range counts in full, a month the
+    /// range cuts counts by the share of its days inside the range. Category and necessity filters apply to both sides; vendor
+    /// and payment-method filters can only narrow the actual spending.
     /// </summary>
     [HttpGet("budget", Name = "Get Budget Comparison")]
     public async Task<ActionResult<ICollection<BudgetComparisonRow>>> GetBudgetComparison(
@@ -119,7 +120,9 @@ public class InsightsApiController(BudgetDbContext context) : ControllerBase
         {
             return BadRequest("fromDate must not be after toDate.");
         }
-        var budgets = context.Budgets.Where(b => b.FromDate <= toDate && b.ToDate >= fromDate);
+        var firstMonth = BudgetProration.MonthStart(fromDate);
+        var lastMonth = BudgetProration.MonthStart(toDate);
+        var budgets = context.Budgets.Where(b => b.Month >= firstMonth && b.Month <= lastMonth);
         if (expenseCategoryIds is { Length: > 0 })
         {
             budgets = budgets.Where(b => expenseCategoryIds.Contains(b.ExpenseCategoryID));
@@ -128,10 +131,12 @@ public class InsightsApiController(BudgetDbContext context) : ControllerBase
         {
             budgets = budgets.Where(b => necessities.Contains(b.ExpenseCategory!.Necessity));
         }
-        var budgeted = await budgets
+        var budgeted = (await budgets.Select(b => new { b.ExpenseCategoryID, b.Month, b.Amount }).ToListAsync())
             .GroupBy(b => b.ExpenseCategoryID)
-            .Select(g => new { Key = g.Key, Amount = g.Sum(b => b.Amount) })
-            .ToDictionaryAsync(g => g.Key, g => g.Amount);
+            .ToDictionary(
+                g => g.Key,
+                g => Math.Round(g.Sum(b => BudgetProration.Portion(b.Month, b.Amount, fromDate, toDate)), 2, MidpointRounding.AwayFromZero)
+            );
         var actual = await FilterExpenses(fromDate, toDate, expenseCategoryIds, vendorIds, paymentMethodIds, necessities)
             .GroupBy(e => e.ExpenseCategoryID)
             .Select(g => new { Key = g.Key, Amount = g.Sum(e => e.Amount) })

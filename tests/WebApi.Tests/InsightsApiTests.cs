@@ -135,23 +135,43 @@ public class InsightsApiTests(ApiFixture api) : ApiTestBase(api)
         Assert.Equal(HttpStatusCode.BadRequest, (await Client.GetAsync("/api/insights/incomes?fromDate=2010-01-01&toDate=2010-01-31&groupBy=Nope")).StatusCode);
     }
 
-    private Task<Models.Budget> CreateBudgetAsync(int categoryId, decimal amount, string from, string to) =>
-        PostAsync<Models.Budget>("/api/budgets", new { expenseCategoryID = categoryId, amount, fromDate = from, toDate = to });
+    private async Task SetBudgetAsync(int categoryId, string month, decimal amount)
+    {
+        var response = await Client.PutAsJsonAsync("/api/budgets", new[] { new { expenseCategoryID = categoryId, month, amount } });
+        response.EnsureSuccessStatusCode();
+    }
 
     [Fact]
-    public async Task Budget_comparison_sums_overlapping_budgets_and_compares_with_actual_spending()
+    public async Task Budget_comparison_sums_the_months_in_the_range_and_compares_with_actual_spending()
     {
         var (category, vendor, method) = await CreateLookupsAsync();
-        await CreateBudgetAsync(category, 1000m, "2016-01-01", "2016-12-31");
-        await CreateBudgetAsync(category, 50m, "2016-06-01", "2016-06-30");
-        await CreateBudgetAsync(category, 9999m, "2015-01-01", "2015-12-31"); // does not overlap
+        await SetBudgetAsync(category, "2016-05-01", 900m); // before the range
+        await SetBudgetAsync(category, "2016-06-01", 1000m);
+        await SetBudgetAsync(category, "2016-07-01", 50m); // after the range
         await CreateExpenseAsync(category, vendor, method, 120m, "2016-06-10");
         await CreateExpenseAsync(category, vendor, method, 30m, "2016-06-20");
         await CreateExpenseAsync(category, vendor, method, 500m, "2016-08-01"); // outside the range
 
         var rows = await GetRowsAsync<BudgetComparisonRow>("/api/insights/budget?fromDate=2016-06-01&toDate=2016-06-30");
         var row = rows.Single(r => r.Key == category);
-        Assert.Equal((1050m, 150m), (row.Budget, row.Actual));
+        Assert.Equal((1000m, 150m), (row.Budget, row.Actual));
+    }
+
+    [Fact]
+    public async Task Budget_comparison_counts_whole_months_in_full_and_a_cut_month_by_days()
+    {
+        var category = (await CreateLookupsAsync()).categoryId;
+        await SetBudgetAsync(category, "2019-01-01", 310m); // 31 days
+        await SetBudgetAsync(category, "2019-02-01", 280m); // 28 days
+        await SetBudgetAsync(category, "2019-03-01", 310m);
+
+        async Task<decimal> BudgetFor(string from, string to) =>
+            (await GetRowsAsync<BudgetComparisonRow>($"/api/insights/budget?fromDate={from}&toDate={to}")).Single(r => r.Key == category).Budget;
+
+        Assert.Equal(900m, await BudgetFor("2019-01-01", "2019-03-31"));
+        Assert.Equal(900m, await BudgetFor("2018-12-15", "2019-04-15")); // months with no budget add nothing
+        Assert.Equal(310m + 140m, await BudgetFor("2019-01-01", "2019-02-14")); // 14 of February's 28 days
+        Assert.Equal(160m, await BudgetFor("2019-03-16", "2019-03-31")); // 16 of March's 31 days
     }
 
     [Fact]
@@ -160,7 +180,7 @@ public class InsightsApiTests(ApiFixture api) : ApiTestBase(api)
         var (spentOnly, vendor, method) = await CreateLookupsAsync();
         var (budgetOnly, _, _) = await CreateLookupsAsync();
         await CreateExpenseAsync(spentOnly, vendor, method, 40m, "2017-03-05");
-        await CreateBudgetAsync(budgetOnly, 200m, "2017-03-01", "2017-03-31");
+        await SetBudgetAsync(budgetOnly, "2017-03-01", 200m);
 
         var rows = await GetRowsAsync<BudgetComparisonRow>("/api/insights/budget?fromDate=2017-03-01&toDate=2017-03-31");
         Assert.Equal((0m, 40m), (rows.Single(r => r.Key == spentOnly).Budget, rows.Single(r => r.Key == spentOnly).Actual));
@@ -176,7 +196,7 @@ public class InsightsApiTests(ApiFixture api) : ApiTestBase(api)
         var discretionary = await CreateCategoryAsync("Discretionary");
         foreach (var category in new[] { essential, discretionary })
         {
-            await CreateBudgetAsync(category, 100m, "2018-05-01", "2018-05-31");
+            await SetBudgetAsync(category, "2018-05-01", 100m);
             await CreateExpenseAsync(category, vendor, method, 10m, "2018-05-02");
             await CreateExpenseAsync(category, otherVendor, method, 1m, "2018-05-03");
         }

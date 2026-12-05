@@ -63,11 +63,11 @@ public class ReferenceDataTests(ApiFixture api) : ApiTestBase(api)
     public async Task Deleting_an_expense_category_with_a_budget_is_refused()
     {
         var (category, _, _) = await CreateLookupsAsync();
-        var budget = await PostAsync<Models.Budget>("/api/budgets", new { expenseCategoryID = category, amount = 100m, fromDate = "2019-01-01", toDate = "2019-12-31" });
+        (await Client.PutAsJsonAsync("/api/budgets", new[] { new { expenseCategoryID = category, month = "2019-01-01", amount = (decimal?)100m } })).EnsureSuccessStatusCode();
 
         Assert.Equal(HttpStatusCode.Conflict, await DeleteAsync("/api/expense-categories", category));
 
-        (await Client.DeleteAsync($"/api/budgets/{budget.BudgetID}")).EnsureSuccessStatusCode();
+        (await Client.PutAsJsonAsync("/api/budgets", new[] { new { expenseCategoryID = category, month = "2019-01-01", amount = (decimal?)null } })).EnsureSuccessStatusCode();
         Assert.Equal(HttpStatusCode.OK, await DeleteAsync("/api/expense-categories", category));
     }
 
