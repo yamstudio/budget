@@ -30,7 +30,9 @@ public static class SecurityHeaders
                     var headers = context.Response.Headers;
                     headers.TryAdd("Content-Security-Policy", ContentSecurityPolicy);
                     headers.TryAdd("X-Content-Type-Options", "nosniff");
-                    headers.TryAdd("Referrer-Policy", "no-referrer");
+                    // Not "no-referrer": App Service sign-in (Easy Auth) refuses a POST without a Referer header, so that value
+                    // makes every write fail with an empty 403. "same-origin" sends nothing to other sites.
+                    headers.TryAdd("Referrer-Policy", "same-origin");
                     return Task.CompletedTask;
                 });
                 return next(context);
