@@ -1,37 +1,16 @@
 import { useMemo, useState } from 'react'
-import { Alert, Button, Empty, Grid, Modal, Select, Spin, Table, Tabs, Typography } from 'antd'
+import { Alert, Button, Empty, Grid, Select, Spin, Tabs, Typography } from 'antd'
 import { useSearchParams } from 'react-router'
 import DateRangeControl from '../DateRangeControl'
-import { saveErrorMessage } from '../apiErrors'
 import { useToday } from '../useToday'
 import { formatDate, resolveRange } from '../dateRange'
-import type { ExpenseCategory, PaymentMethod, Vendor } from '../lib/api/generated'
-import { ExpenseGrouping, ExpenseNecessity, IncomeGrouping } from '../lib/api/enums'
-import {
-  useBudgetComparison,
-  useExpenseBreakdown,
-  useExpenseCategories,
-  useIncomeBreakdown,
-  usePaymentMethods,
-  useUpdateExpenseCategory,
-  useVendors,
-} from '../Queries'
-import FilterPanel, { filterField, lookupOptions } from '../FilterPanel'
+import { ExpenseGrouping, IncomeGrouping } from '../lib/api/enums'
+import { useExpenseBreakdown, useExpenseCategories, useIncomeBreakdown, usePaymentMethods, useVendors } from '../Queries'
+import ClassifyCategories from './ClassifyCategories'
+import Filters from './InsightsFilters'
+import { BudgetView, FlowChart } from './InsightsViews'
 import EChart from './EChart'
-import {
-  breakdownHeight,
-  budgetHeight,
-  budgetOption,
-  breakdownOption,
-  buildFlow,
-  colorMap,
-  flowHeight,
-  flowOption,
-  formatMoney,
-  topWithOther,
-  totalsByLabel,
-  trendsOption,
-} from './insightsCharts'
+import { breakdownHeight, breakdownOption, colorMap, formatMoney, topWithOther, totalsByLabel, trendsOption } from './insightsCharts'
 import { InsightsParams, InsightsView, activeFilterCount, parseInsightsParams, toSearchParams } from './insightsParams'
 import { QueryClient } from '@tanstack/react-query'
 
@@ -41,7 +20,6 @@ const GROUP_LABELS: Record<ExpenseGrouping, string> = {
   [ExpenseGrouping.PaymentMethod]: 'Payment method',
   [ExpenseGrouping.Necessity]: 'Essential vs. discretionary',
 }
-const NECESSITY_OPTIONS = Object.values(ExpenseNecessity).map((value) => ({ value, label: value }))
 interface InsightsProps {
   queryClient: QueryClient
 }
@@ -150,157 +128,6 @@ const Insights = ({ queryClient }: InsightsProps) => {
 
       <ClassifyCategories open={classifying} onClose={() => setClassifying(false)} queryClient={queryClient} />
     </div>
-  )
-}
-
-const BudgetView = ({
-  params,
-  range,
-  narrow,
-}: {
-  params: InsightsParams
-  range: { fromDate: string; toDate: string }
-  narrow: boolean
-}) => {
-  const query = useBudgetComparison({
-    ...range,
-    expenseCategoryIds: params.categoryIds,
-    vendorIds: params.vendorIds,
-    paymentMethodIds: params.paymentMethodIds,
-    necessities: params.necessities,
-  })
-  const rows = query.data ?? []
-  const budget = rows.reduce((sum, r) => sum + r.budget, 0)
-  const actual = rows.reduce((sum, r) => sum + r.actual, 0)
-  if (query.isError) return <Alert type="error" showIcon message="Could not load the data." />
-  if (query.isPending) return <Spin size="large" />
-  if (rows.length === 0) return <Empty description="No budgets or spending in this range with these filters." />
-  return (
-    <>
-      <Typography.Text type="secondary">
-        {formatMoney(actual)} spent of {formatMoney(budget)} budgeted, {range.fromDate} to {range.toDate}
-      </Typography.Text>
-      {(params.vendorIds.length > 0 || params.paymentMethodIds.length > 0) && (
-        <Alert
-          type="info"
-          showIcon
-          style={{ margin: '8px 0' }}
-          message="Budgets are per category, so vendor and payment-method filters narrow only the spending."
-        />
-      )}
-      <EChart option={budgetOption(rows, narrow)} height={budgetHeight(rows.length)} label="Budget versus actual spending by category" />
-    </>
-  )
-}
-
-const FlowChart = ({
-  income,
-  slices,
-  colors,
-  narrow,
-  filtered,
-}: {
-  income: { label: string; amount: number }[]
-  slices: { label: string; amount: number }[]
-  colors: Map<string, string>
-  narrow: boolean
-  filtered: boolean
-}) => {
-  const flow = useMemo(() => buildFlow(income, slices, colors), [income, slices, colors])
-  return (
-    <>
-      {filtered && (
-        <Alert
-          type="info"
-          showIcon
-          style={{ margin: '8px 0' }}
-          message="Filters narrow the spending side only, so “Left over” is overstated."
-        />
-      )}
-      <EChart option={flowOption(flow, narrow)} height={flowHeight(flow)} label="Income to spending flow" />
-    </>
-  )
-}
-
-const Filters = ({
-  params,
-  update,
-  categories,
-  vendors,
-  paymentMethods,
-  narrow,
-}: {
-  params: InsightsParams
-  update: (patch: Partial<InsightsParams>) => void
-  categories?: ExpenseCategory[]
-  vendors?: Vendor[]
-  paymentMethods?: PaymentMethod[]
-  narrow: boolean
-}) => (
-  <FilterPanel
-    narrow={narrow}
-    count={activeFilterCount(params)}
-    fields={[
-      filterField({
-        placeholder: 'Categories',
-        options: lookupOptions(categories, (c) => c.expenseCategoryID),
-        value: params.categoryIds,
-        onChange: (categoryIds) => update({ categoryIds }),
-      }),
-      filterField({
-        placeholder: 'Vendors',
-        options: lookupOptions(vendors, (v) => v.vendorID),
-        value: params.vendorIds,
-        onChange: (vendorIds) => update({ vendorIds }),
-      }),
-      filterField({
-        placeholder: 'Payment methods',
-        options: lookupOptions(paymentMethods, (p) => p.paymentMethodID),
-        value: params.paymentMethodIds,
-        onChange: (paymentMethodIds) => update({ paymentMethodIds }),
-      }),
-      filterField({
-        placeholder: 'Essential / discretionary',
-        options: NECESSITY_OPTIONS,
-        value: params.necessities,
-        onChange: (necessities) => update({ necessities }),
-      }),
-    ]}
-  />
-)
-
-const ClassifyCategories = ({ open, onClose, queryClient }: { open: boolean; onClose: () => void; queryClient: QueryClient }) => {
-  const categories = useExpenseCategories().data
-  const mutation = useUpdateExpenseCategory(queryClient)
-  return (
-    <Modal open={open} onCancel={onClose} onOk={onClose} footer={null} title="Classify categories" destroyOnHidden>
-      <Typography.Paragraph type="secondary">
-        Mark each category as essential or discretionary. This powers the “Essential / discretionary” grouping and filter.
-      </Typography.Paragraph>
-      <Table
-        size="small"
-        pagination={false}
-        rowKey="expenseCategoryID"
-        dataSource={[...(categories ?? [])].sort((a, b) => (a.displayName ?? '').localeCompare(b.displayName ?? ''))}
-        columns={[
-          { title: 'Category', dataIndex: 'displayName' },
-          {
-            title: 'Kind',
-            render: (_, category) => (
-              <Select
-                aria-label={`Kind of ${category.displayName}`}
-                value={category.necessity ?? ExpenseNecessity.Unclassified}
-                options={NECESSITY_OPTIONS}
-                loading={mutation.isPending && mutation.variables?.expenseCategoryID === category.expenseCategoryID}
-                onChange={(necessity) => mutation.mutate({ ...category, necessity })}
-                style={{ width: 160 }}
-              />
-            ),
-          },
-        ]}
-      />
-      {mutation.isError && <Alert type="error" showIcon message={saveErrorMessage(mutation.error)} />}
-    </Modal>
   )
 }
 
