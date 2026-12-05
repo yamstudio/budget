@@ -87,7 +87,8 @@ public class ErrorPipelineTests(ApiFixture api) : ApiTestBase(api), IDisposable
         var response = await Client.GetAsync(path);
 
         Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
-        Assert.Equal("no-referrer", response.Headers.GetValues("Referrer-Policy").Single());
+        // Pinned on purpose: "no-referrer" makes App Service sign-in answer every POST with an empty 403.
+        Assert.Equal("same-origin", response.Headers.GetValues("Referrer-Policy").Single());
         var csp = response.Headers.GetValues("Content-Security-Policy").Single();
         Assert.Contains("default-src 'self'", csp);
         Assert.Contains("object-src 'none'", csp);
