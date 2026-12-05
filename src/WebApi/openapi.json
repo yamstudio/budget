@@ -11,6 +11,26 @@
           "BudgetApi"
         ],
         "operationId": "Get Budgets",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -43,87 +63,35 @@
           }
         }
       },
-      "post": {
-        "tags": [
-          "BudgetApi"
-        ],
-        "operationId": "Create Budget",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Budget"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/Budget"
-              }
-            },
-            "application/*\u002Bjson": {
-              "schema": {
-                "$ref": "#/components/schemas/Budget"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/Budget"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Budget"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Budget"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/budgets/{budgetId}": {
       "put": {
         "tags": [
           "BudgetApi"
         ],
-        "operationId": "Update Budget",
-        "parameters": [
-          {
-            "name": "budgetId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
+        "operationId": "Save Budgets",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Budget"
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BudgetCell"
+                }
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/Budget"
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BudgetCell"
+                }
               }
             },
             "application/*\u002Bjson": {
               "schema": {
-                "$ref": "#/components/schemas/Budget"
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BudgetCell"
+                }
               }
             }
           },
@@ -135,56 +103,26 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/Budget"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Budget"
+                  }
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Budget"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Budget"
+                  }
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Budget"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "BudgetApi"
-        ],
-        "operationId": "Delete Budget",
-        "parameters": [
-          {
-            "name": "budgetId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/Budget"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Budget"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Budget"
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Budget"
+                  }
                 }
               }
             }
@@ -1972,8 +1910,7 @@
       },
       "Budget": {
         "required": [
-          "fromDate",
-          "toDate"
+          "month"
         ],
         "type": "object",
         "properties": {
@@ -1985,17 +1922,13 @@
             "type": "integer",
             "format": "int32"
           },
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
           "amount": {
             "type": "number",
             "format": "double"
-          },
-          "fromDate": {
-            "type": "string",
-            "format": "date"
-          },
-          "toDate": {
-            "type": "string",
-            "format": "date"
           },
           "expenseCategory": {
             "oneOf": [
@@ -2006,6 +1939,30 @@
                 "$ref": "#/components/schemas/ExpenseCategory"
               }
             ]
+          }
+        }
+      },
+      "BudgetCell": {
+        "required": [
+          "expenseCategoryID",
+          "month"
+        ],
+        "type": "object",
+        "properties": {
+          "expenseCategoryID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },

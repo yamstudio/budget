@@ -8,6 +8,7 @@ namespace YamStudio.Belfast.WebApi.Tests;
 public abstract class ApiTestBase(ApiFixture api)
 {
     protected HttpClient Client => api.Client;
+    protected IServiceProvider Services => api.Services;
 
     protected async Task<T> PostAsync<T>(string url, object body)
     {

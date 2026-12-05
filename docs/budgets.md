@@ -1,6 +1,6 @@
 # Budgets: design
 
-Status: **proposal, not implemented.** This document is the contract for the budgets feature: the model, the rules the API enforces, the Insights semantics, the one-time migration and the UI shape. Read `CLAUDE.md` first for the project-wide rules.
+Status: **API implemented (model, migration, bulk endpoint, Insights); the UI is not built yet.** This document is the contract for the budgets feature: the model, the rules the API enforces, the Insights semantics, the one-time migration and the UI shape. Read `CLAUDE.md` first for the project-wide rules.
 
 Examples here are invented (Example Subscription, Example Seasonal, made-up amounts). Keep it that way: no real categories or amounts in this repository.
 
@@ -92,7 +92,7 @@ Follow the Lists page and Activity page shapes (side panel on desktop, bottom sh
 
 ## Slices
 
-1. API: the new shape, migration (with tests on synthetic data), bulk endpoint, new Insights semantics, `openapi.json`. No UI. Release together with slice 2 or immediately before it, since the old UI never edited budgets.
+1. API: the new shape, migration (with tests on synthetic data), bulk endpoint, new Insights semantics, `openapi.json`. No UI. Done; it can ship before the UI because the app never edited budgets.
 2. Pure UI modules (grid operations, prefill, hints) with tests.
 3. A prototype of the grid for the owner to review, then the full page.
 4. Later: budget progress in Activity, other periods.

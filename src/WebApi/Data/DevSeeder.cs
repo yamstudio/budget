@@ -60,15 +60,22 @@ public static class DevSeeder
                 });
             }
         }
+        // Monthly budgets from the start of the spending history to the end of next year, with two shapes worth seeing:
+        // a fixed cost that goes up part-way and a category with a larger December.
+        var firstMonth = new DateOnly(start.Year, start.Month, 1);
+        var lastMonth = new DateOnly(DateTime.Today.Year + 1, 12, 1);
         foreach (var c in categories)
         {
-            db.Budgets.Add(new Models.Budget
+            for (var month = firstMonth; month <= lastMonth; month = month.AddMonths(1))
             {
-                ExpenseCategoryID = c.ExpenseCategoryID,
-                Amount = 400m,
-                FromDate = new DateOnly(start.Year, 1, 1),
-                ToDate = new DateOnly(start.Year + 1, 12, 31),
-            });
+                var amount = c.DisplayName switch
+                {
+                    "Rent" => month < firstMonth.AddMonths(3) ? 1200m : 1250m,
+                    "Dining" => month.Month == 12 ? 300m : 150m,
+                    _ => 400m,
+                };
+                db.Budgets.Add(new Models.Budget { ExpenseCategoryID = c.ExpenseCategoryID, Month = month, Amount = amount });
+            }
         }
         db.SaveChanges();
     }

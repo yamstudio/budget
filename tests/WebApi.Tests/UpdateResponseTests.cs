@@ -63,33 +63,4 @@ public class UpdateResponseTests(ApiFixture api) : ApiTestBase(api)
         Assert.Equal("2005-01-02", updated.GetProperty("date").GetString());
         Assert.Equal("after", updated.GetProperty("note").GetString());
     }
-
-    [Fact]
-    public async Task Budget_update_returns_the_stored_row()
-    {
-        var category = await PostAsync<JsonElement>("/api/expense-categories", new { displayName = "b", description = "d" });
-        var categoryId = category.GetProperty("expenseCategoryID").GetInt32();
-        var created = await PostAsync<JsonElement>("/api/budgets", new
-        {
-            expenseCategoryID = categoryId,
-            amount = 100m,
-            fromDate = "2006-01-01",
-            toDate = "2006-12-31",
-        });
-        var id = created.GetProperty("budgetID").GetInt32();
-
-        var response = await Client.PutAsJsonAsync($"/api/budgets/{id}", new
-        {
-            expenseCategoryID = categoryId,
-            amount = 300m,
-            fromDate = "2006-02-01",
-            toDate = "2006-11-30",
-        });
-        response.EnsureSuccessStatusCode();
-        var updated = await response.Content.ReadFromJsonAsync<JsonElement>();
-
-        Assert.Equal(id, updated.GetProperty("budgetID").GetInt32());
-        Assert.Equal(300m, updated.GetProperty("amount").GetDecimal());
-        Assert.Equal("2006-02-01", updated.GetProperty("fromDate").GetString());
-    }
 }
