@@ -47,29 +47,37 @@ public class BudgetApiTests(ApiFixture api) : ApiTestBase(api)
     }
 
     [Fact]
-    public async Task The_range_is_widened_to_whole_months_and_both_ends_are_required()
+    public async Task The_range_is_widened_to_whole_months()
     {
         var category = await CreateCategoryIdAsync();
         await SaveAsync(new(category, "2033-01-01", 1m), new(category, "2033-02-01", 2m), new(category, "2033-03-01", 3m));
 
         var middle = (await GetAsync("2033-02-10", "2033-02-20")).Where(b => b.ExpenseCategoryID == category).ToList();
         Assert.Equal(2m, middle.Single().Amount);
-
-        Assert.Equal(HttpStatusCode.BadRequest, (await Client.GetAsync("/api/budgets?from=2033-01-01")).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await Client.GetAsync("/api/budgets?to=2033-01-31")).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await Client.GetAsync("/api/budgets?from=2033-02-01&to=2033-01-31")).StatusCode);
     }
 
-    [Fact]
-    public async Task Bad_cells_are_rejected_and_nothing_is_saved()
+    [Theory]
+    [InlineData("/api/budgets?from=2033-01-01")]
+    [InlineData("/api/budgets?to=2033-01-31")]
+    [InlineData("/api/budgets?from=2033-02-01&to=2033-01-31")]
+    public async Task A_range_needs_both_ends_in_order(string url)
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, (await Client.GetAsync(url)).StatusCode);
+    }
+
+    // The second cell is the bad one; the first is valid, so a pass also proves the valid cell was not saved.
+    [Theory]
+    [InlineData("not the first of a month", "2034-02-15", 10, false)]
+    [InlineData("negative amount", "2034-02-01", -1, false)]
+    [InlineData("same month twice in one call", "2034-01-01", 20, false)]
+    [InlineData("unknown category", "2034-02-01", 10, true)]
+    public async Task A_bad_cell_rejects_the_whole_call(string why, string month, int amount, bool unknownCategory)
     {
         var category = await CreateCategoryIdAsync();
 
-        Assert.Equal(HttpStatusCode.BadRequest, (await SaveAsync(new(category, "2034-01-01", 10m), new(category, "2034-02-15", 10m))).StatusCode); // not the first of a month
-        Assert.Equal(HttpStatusCode.BadRequest, (await SaveAsync(new(category, "2034-01-01", 10m), new(category, "2034-02-01", -1m))).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await SaveAsync(new(category, "2034-01-01", 10m), new(category, "2034-01-01", 20m))).StatusCode); // twice in one call
-        Assert.Equal(HttpStatusCode.BadRequest, (await SaveAsync(new(category, "2034-01-01", 10m), new(int.MaxValue, "2034-02-01", 10m))).StatusCode); // unknown category
+        var response = await SaveAsync(new(category, "2034-01-01", 10m), new(unknownCategory ? int.MaxValue : category, month, amount));
 
+        Assert.True(response.StatusCode == HttpStatusCode.BadRequest, $"{why}: got {(int)response.StatusCode}");
         Assert.DoesNotContain(await GetAsync("2034-01-01", "2034-12-31"), b => b.ExpenseCategoryID == category);
     }
 
