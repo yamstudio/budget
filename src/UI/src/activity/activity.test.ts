@@ -190,8 +190,11 @@ describe('entry values', () => {
   const [inc] = buildActivity([], [income(8, '2026-11-02')], names)
 
   it('round-trips an expense and an income through the form values', () => {
-    expect(toExpense(itemToValues(exp), 7)).toEqual({ ...exp.entry, note: 'n' })
-    expect(toIncome(itemToValues(inc), 8)).toEqual({ ...inc.entry, note: null })
+    const { expenseID, ...expenseBody } = exp.entry as Expense
+    const { incomeID, ...incomeBody } = inc.entry as Income
+    expect([expenseID, incomeID]).toEqual([7, 8]) // the id travels in the URL, never in the body
+    expect(toExpense(itemToValues(exp))).toEqual({ ...expenseBody, note: 'n' })
+    expect(toIncome(itemToValues(inc))).toEqual({ ...incomeBody, note: null })
   })
 
   it('duplicates into a new entry dated today, keeping the rest', () => {

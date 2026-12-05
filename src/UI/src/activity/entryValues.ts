@@ -1,5 +1,5 @@
 import { format } from 'date-fns'
-import type { Expense, ExpenseTemplate, Income } from '../lib/api/generated'
+import type { ExpenseInput, ExpenseTemplate, Income, IncomeInput } from '../lib/api/generated'
 import type { ActivityItem, EntryKind, NameMaps } from './activityItems'
 import { formatEntryAmount } from './activityItems'
 
@@ -64,27 +64,26 @@ const assertComplete = (v: EntryValues) => {
   if (missing.length > 0) throw new Error(`Missing ${missing.join(', ')}`)
 }
 
-export const toExpense = (v: EntryValues, expenseID = 0): Expense => {
+/** The request body for an expense. `assertComplete` has proven every required field is set. */
+export const toExpense = (v: EntryValues): ExpenseInput => {
   assertComplete(v)
   return {
-    expenseID,
-    expenseCategoryID: v.categoryId,
-    vendorID: v.vendorId,
-    paymentMethodID: v.paymentMethodId,
+    expenseCategoryID: v.categoryId!,
+    vendorID: v.vendorId!,
+    paymentMethodID: v.paymentMethodId!,
     amount: v.amount!,
-    date: v.date,
+    date: v.date!,
     note: v.note?.trim() || null,
   }
 }
 
-export const toIncome = (v: EntryValues, incomeID = 0): Income => {
+export const toIncome = (v: EntryValues): IncomeInput => {
   assertComplete(v)
   return {
-    incomeID,
-    incomeCategoryID: v.categoryId,
-    incomeSourceID: v.sourceId,
+    incomeCategoryID: v.categoryId!,
+    incomeSourceID: v.sourceId!,
     amount: v.amount!,
-    date: v.date,
+    date: v.date!,
     note: v.note?.trim() || null,
   }
 }

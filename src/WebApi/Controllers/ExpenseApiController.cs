@@ -31,55 +31,52 @@ public class ExpenseApiController : ControllerBase
     }
 
     [HttpPost(Name = "Create Expense")]
-    public async Task<Expense> CreateExpense(
-        [Bind(
-            [
-                nameof(Expense.ExpenseCategoryID),
-                nameof(Expense.VendorID),
-                nameof(Expense.PaymentMethodID),
-                nameof(Expense.Amount),
-                nameof(Expense.Date),
-                nameof(Expense.Note),
-                nameof(Expense.ExpenseCategory),
-                nameof(Expense.Vendor),
-                nameof(Expense.PaymentMethod),
-            ]
-        )] Expense expense
-    )
+    public async Task<ActionResult<Expense>> CreateExpense(ExpenseInput input)
     {
+        if (await CheckReferencesAsync(input) is { } problem)
+        {
+            return problem;
+        }
+        var expense = new Expense();
+        input.ApplyTo(expense);
         _context.Add(expense);
         await _context.SaveChangesAsync();
         return expense;
     }
 
     [HttpPut("{expenseId}", Name = "Update Expense")]
-    public async Task<ActionResult<Expense>> UpdateExpense(
-        int expenseId,
-        [Bind(
-            [
-                nameof(Expense.ExpenseCategoryID),
-                nameof(Expense.VendorID),
-                nameof(Expense.PaymentMethodID),
-                nameof(Expense.Amount),
-                nameof(Expense.Date),
-                nameof(Expense.Note),
-            ]
-        )] Expense expense
-    )
+    public async Task<ActionResult<Expense>> UpdateExpense(int expenseId, ExpenseInput input)
     {
         var expenseToUpdate = await _context.Expenses.FirstOrDefaultAsync(e => e.ExpenseID == expenseId);
         if (expenseToUpdate == null)
         {
             return NotFound();
         }
-        expenseToUpdate.ExpenseCategoryID = expense.ExpenseCategoryID;
-        expenseToUpdate.VendorID = expense.VendorID;
-        expenseToUpdate.PaymentMethodID = expense.PaymentMethodID;
-        expenseToUpdate.Amount = expense.Amount;
-        expenseToUpdate.Date = expense.Date;
-        expenseToUpdate.Note = expense.Note;
+        if (await CheckReferencesAsync(input) is { } problem)
+        {
+            return problem;
+        }
+        input.ApplyTo(expenseToUpdate);
         await _context.SaveChangesAsync();
         return expenseToUpdate;
+    }
+
+    /// <summary>A 400 naming each lookup id that does not exist (the foreign keys would otherwise fail as a 500), or null.</summary>
+    private async Task<ActionResult?> CheckReferencesAsync(ExpenseInput input)
+    {
+        if (!await _context.ExpenseCategories.AnyAsync(c => c.ExpenseCategoryID == input.ExpenseCategoryID))
+        {
+            ModelState.AddModelError(nameof(input.ExpenseCategoryID), "Unknown expense category.");
+        }
+        if (!await _context.Vendors.AnyAsync(v => v.VendorID == input.VendorID))
+        {
+            ModelState.AddModelError(nameof(input.VendorID), "Unknown vendor.");
+        }
+        if (!await _context.PaymentMethods.AnyAsync(p => p.PaymentMethodID == input.PaymentMethodID))
+        {
+            ModelState.AddModelError(nameof(input.PaymentMethodID), "Unknown payment method.");
+        }
+        return ModelState.IsValid ? null : ValidationProblem(ModelState);
     }
 
     [HttpDelete("{expenseId}", Name = "Delete Expense")]

@@ -124,9 +124,9 @@ const EntryForm = ({ state, onClose, onDuplicate }: Omit<EntryDrawerProps, 'stat
     const moved = editing && editing.date !== values.date
     return run(async () => {
       if (values.kind === 'expense') {
-        await (editing ? updateExpense(toExpense(values, entryId(editing))) : createExpense(toExpense(values)))
+        await (editing ? updateExpense({ expenseID: entryId(editing), input: toExpense(values) }) : createExpense(toExpense(values)))
       } else {
-        await (editing ? updateIncome(toIncome(values, entryId(editing))) : createIncome(toIncome(values)))
+        await (editing ? updateIncome({ incomeID: entryId(editing), input: toIncome(values) }) : createIncome(toIncome(values)))
       }
       // The cache patch only knows the new date's ranges; a moved entry must also leave the range it came from.
       if (moved) await queryClient.invalidateQueries({ queryKey: [values.kind === 'expense' ? 'expenses' : 'incomes'] })

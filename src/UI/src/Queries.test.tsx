@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Expense, Vendor } from './lib/api/generated'
+import type { Expense, ExpenseInput, IncomeInput, Vendor } from './lib/api/generated'
 
 const api = vi.hoisted(() => ({
   createExpense: vi.fn(),
@@ -33,6 +33,9 @@ const expense = (expenseID: number, date: string, amount = 10): Expense => ({
   date,
 })
 
+const expenseInput = (date: string, amount = 10): ExpenseInput => ({ expenseCategoryID: 1, vendorID: 1, paymentMethodID: 1, amount, date })
+const incomeInput = (date: string, amount = 5): IncomeInput => ({ incomeCategoryID: 1, incomeSourceID: 1, amount, date })
+
 let queryClient: QueryClient
 const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 
@@ -54,7 +57,7 @@ describe('expense mutations keep cached date ranges in sync', () => {
     api.createExpense.mockResolvedValue(created)
     const { result } = renderHook(() => useCreateExpense(queryClient), { wrapper })
 
-    await act(() => result.current.mutateAsync({ ...created }))
+    await act(() => result.current.mutateAsync(expenseInput('2025-01-15')))
 
     expect(queryClient.getQueryData<Expense[]>(JAN)?.map((e) => e.expenseID)).toEqual([1, 2, 4])
     expect(queryClient.getQueryData<Expense[]>(FEB)?.map((e) => e.expenseID)).toEqual([3])
@@ -67,7 +70,7 @@ describe('expense mutations keep cached date ranges in sync', () => {
     api.createExpense.mockResolvedValue(created)
     const { result } = renderHook(() => useCreateExpense(queryClient), { wrapper })
 
-    await act(() => result.current.mutateAsync({ ...created }))
+    await act(() => result.current.mutateAsync(expenseInput('2025-01-31')))
 
     expect(queryClient.getQueryData<Expense[]>(JAN)?.map((e) => e.expenseID)).toContain(5)
   })
@@ -77,7 +80,7 @@ describe('expense mutations keep cached date ranges in sync', () => {
     api.updateExpense.mockResolvedValue(updated)
     const { result } = renderHook(() => useUpdateExpense(queryClient), { wrapper })
 
-    await act(() => result.current.mutateAsync(updated))
+    await act(() => result.current.mutateAsync({ expenseID: 2, input: expenseInput('2025-01-20', 99) }))
 
     const jan = queryClient.getQueryData<Expense[]>(JAN)!
     expect(jan.find((e) => e.expenseID === 2)?.amount).toBe(99)
@@ -101,7 +104,7 @@ describe('expense mutations keep cached date ranges in sync', () => {
     const { result } = renderHook(() => useCreateExpense(queryClient), { wrapper })
 
     await act(async () => {
-      await result.current.mutateAsync(expense(9, '2025-01-15')).catch(() => undefined)
+      await result.current.mutateAsync(expenseInput('2025-01-15')).catch(() => undefined)
     })
 
     expect(queryClient.getQueryData<Expense[]>(JAN)).toHaveLength(2)
@@ -115,7 +118,7 @@ describe('income mutations', () => {
     api.createIncome.mockResolvedValue(created)
     const { result } = renderHook(() => useCreateIncome(queryClient), { wrapper })
 
-    await act(() => result.current.mutateAsync({ ...created }))
+    await act(() => result.current.mutateAsync(incomeInput('2025-01-15')))
 
     expect(incomeInsightsInvalidated()).toEqual([true])
     expect(expenseInsightsInvalidated()).toEqual([false, false])
