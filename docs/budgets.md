@@ -1,6 +1,6 @@
 # Budgets: design
 
-Status: **implemented: model, bulk endpoint, Insights and a first version of the grid page (`/budgets`).** This document is the contract for the budgets feature: the model, the rules the API enforces, the Insights semantics and the UI shape. Read `CLAUDE.md` first for the project-wide rules.
+Status: **complete for now: model, bulk endpoint, Insights and the grid page (`/budgets`); improvements are listed under "Next slices" and wait for the owner.** This document is the contract for the budgets feature: the model, the rules the API enforces, the Insights semantics and the UI shape. Read `CLAUDE.md` first for the project-wide rules.
 
 Examples here are invented (Example Subscription, Example Seasonal, made-up amounts). Keep it that way: no real categories or amounts in this repository.
 
@@ -59,7 +59,7 @@ For a chosen date range, **every month the range touches counts in full**: a ran
 Computed from the rows when read:
 
 - **Running out:** a category whose budget has **fewer than 30 days left**: the end of its latest budgeted month is less than 30 days after today, and no later month has a row. A budget whose last month is before last month is taken as stopped on purpose and is not flagged, so a retired category does not nag forever. The UI shows "next period is not set yet" with a way to open the grid and fill it. Today's date is passed in, never read during render (lint rule).
-- **Gaps:** months between a category's first and last budgeted month with no row. Informational; a gap is a valid state.
+- **Gaps** (not built): months between a category's first and last budgeted month with no row. Informational only, since a gap is a valid state; nothing needs it yet.
 
 ## How the old shape was replaced
 

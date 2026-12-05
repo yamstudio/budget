@@ -6,7 +6,7 @@ Personal budgeting web app, single user, public repo. Three pages: **Activity** 
 ## Status and next steps
 The engineering foundation is done (local DB + prod guard, CI gates, API and UI tests, release-tag deploys, approval-gated infra and migrations, Terraform, no stored cloud credentials). Build features on it; do not redo it.
 - **How to work:** branch, make the change with tests, run the checks (Commands), open a PR, wait for `api`/`ui`, merge only when the owner says. Look at UI changes in a real browser (see "Looking at the UI"), at desktop and phone width.
-- **Next: refine the budgets UI** (the first version is the `/budgets` page; design and next slices in `docs/budgets.md`). Open items: ask the owner what to improve after using it, how budget progress should appear next to Activity entries, and whether Insights should show which months it counts.
+- **Budgets are done** (released in v0.13.0; design and the list of possible improvements in `docs/budgets.md`). Improvements wait for the owner: polish of the grid, how budget progress should appear next to Activity entries, which months Insights counts. Next on the roadmap is the mobile experience.
 - **Owner item still open:** remove the production connection string from local user-secrets (the guard makes it inert).
 - **Background reading:** `docs/releasing.md`, `docs/migrations.md`, `docs/identities.md`, `infra/README.md`. Vendor places (kind, address, city, coordinates), the privacy rules for them and the planned map and Insights slices: `docs/vendor-places.md`.
 
@@ -22,7 +22,7 @@ The engineering foundation is done (local DB + prod guard, CI gates, API and UI 
 - **Deliberately absent:** bulk edit (the owner does that in SQL), a data grid (AG Grid was removed; new list or form UIs should follow the feed-and-panel shape), the old Chart.js dashboards.
 
 ## Roadmap (owner's stated direction, in rough order)
-1. Budgets UI (above; first version done, refine from use).
+1. Budgets UI (done; improvements on request).
 2. Better mobile experience: Activity, Insights and Lists are responsive; keep checking phone width on every UI change, and fix what is left (for example the floating add button covers the right edge of the row under it while scrolling).
 3. Better prefill: builds on `expenseSuggestions` and `incomeSuggestions` in `activity/entryValues.ts` and the Duplicate action.
 4. Small Lists gaps: merge two entries (duplicate vendors), show how many entries use each row. Also: a vendor's place is shown in Activity, the entry panel and Lists, and edited by moving a pin on an OpenStreetMap map in the vendor dialog (`docs/vendor-places.md`). The dialog also has "Find on map" and "Find address for pin" (Nominatim, button-only; see the doc). Still open: Insights by city or kind.
