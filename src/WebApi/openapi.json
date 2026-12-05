@@ -489,17 +489,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ExpenseCategory"
+                "$ref": "#/components/schemas/ExpenseCategoryInput"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/ExpenseCategory"
+                "$ref": "#/components/schemas/ExpenseCategoryInput"
               }
             },
             "application/*\u002Bjson": {
               "schema": {
-                "$ref": "#/components/schemas/ExpenseCategory"
+                "$ref": "#/components/schemas/ExpenseCategoryInput"
               }
             }
           },
@@ -550,17 +550,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ExpenseCategory"
+                "$ref": "#/components/schemas/ExpenseCategoryInput"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/ExpenseCategory"
+                "$ref": "#/components/schemas/ExpenseCategoryInput"
               }
             },
             "application/*\u002Bjson": {
               "schema": {
-                "$ref": "#/components/schemas/ExpenseCategory"
+                "$ref": "#/components/schemas/ExpenseCategoryInput"
               }
             }
           },
@@ -883,17 +883,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/IncomeCategory"
+                "$ref": "#/components/schemas/NamedInput"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/IncomeCategory"
+                "$ref": "#/components/schemas/NamedInput"
               }
             },
             "application/*\u002Bjson": {
               "schema": {
-                "$ref": "#/components/schemas/IncomeCategory"
+                "$ref": "#/components/schemas/NamedInput"
               }
             }
           },
@@ -944,17 +944,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/IncomeCategory"
+                "$ref": "#/components/schemas/NamedInput"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/IncomeCategory"
+                "$ref": "#/components/schemas/NamedInput"
               }
             },
             "application/*\u002Bjson": {
               "schema": {
-                "$ref": "#/components/schemas/IncomeCategory"
+                "$ref": "#/components/schemas/NamedInput"
               }
             }
           },
@@ -1070,17 +1070,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/IncomeSource"
+                "$ref": "#/components/schemas/NamedInput"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/IncomeSource"
+                "$ref": "#/components/schemas/NamedInput"
               }
             },
             "application/*\u002Bjson": {
               "schema": {
-                "$ref": "#/components/schemas/IncomeSource"
+                "$ref": "#/components/schemas/NamedInput"
               }
             }
           },
@@ -1131,17 +1131,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/IncomeSource"
+                "$ref": "#/components/schemas/NamedInput"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/IncomeSource"
+                "$ref": "#/components/schemas/NamedInput"
               }
             },
             "application/*\u002Bjson": {
               "schema": {
-                "$ref": "#/components/schemas/IncomeSource"
+                "$ref": "#/components/schemas/NamedInput"
               }
             }
           },
@@ -1550,17 +1550,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PaymentMethod"
+                "$ref": "#/components/schemas/NamedInput"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/PaymentMethod"
+                "$ref": "#/components/schemas/NamedInput"
               }
             },
             "application/*\u002Bjson": {
               "schema": {
-                "$ref": "#/components/schemas/PaymentMethod"
+                "$ref": "#/components/schemas/NamedInput"
               }
             }
           },
@@ -1611,17 +1611,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PaymentMethod"
+                "$ref": "#/components/schemas/NamedInput"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/PaymentMethod"
+                "$ref": "#/components/schemas/NamedInput"
               }
             },
             "application/*\u002Bjson": {
               "schema": {
-                "$ref": "#/components/schemas/PaymentMethod"
+                "$ref": "#/components/schemas/NamedInput"
               }
             }
           },
@@ -1737,17 +1737,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Vendor"
+                "$ref": "#/components/schemas/VendorInput"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/Vendor"
+                "$ref": "#/components/schemas/VendorInput"
               }
             },
             "application/*\u002Bjson": {
               "schema": {
-                "$ref": "#/components/schemas/Vendor"
+                "$ref": "#/components/schemas/VendorInput"
               }
             }
           },
@@ -1798,17 +1798,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Vendor"
+                "$ref": "#/components/schemas/VendorInput"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/Vendor"
+                "$ref": "#/components/schemas/VendorInput"
               }
             },
             "application/*\u002Bjson": {
               "schema": {
-                "$ref": "#/components/schemas/Vendor"
+                "$ref": "#/components/schemas/VendorInput"
               }
             }
           },
@@ -2085,6 +2085,28 @@
           }
         }
       },
+      "ExpenseCategoryInput": {
+        "required": [
+          "displayName",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "necessity": {
+            "$ref": "#/components/schemas/ExpenseNecessity"
+          },
+          "displayName": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 256,
+            "minLength": 0,
+            "type": "string"
+          }
+        }
+      },
       "ExpenseGrouping": {
         "enum": [
           "Category",
@@ -2313,6 +2335,25 @@
           }
         }
       },
+      "NamedInput": {
+        "required": [
+          "displayName",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 256,
+            "minLength": 0,
+            "type": "string"
+          }
+        }
+      },
       "PaymentMethod": {
         "required": [
           "displayName",
@@ -2409,6 +2450,78 @@
               "number"
             ],
             "format": "double"
+          }
+        }
+      },
+      "VendorInput": {
+        "required": [
+          "displayName",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/VendorKind"
+          },
+          "address": {
+            "maxLength": 256,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "city": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "region": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "country": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "latitude": {
+            "maximum": 90,
+            "minimum": -90,
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "longitude": {
+            "maximum": 180,
+            "minimum": -180,
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "displayName": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 256,
+            "minLength": 0,
+            "type": "string"
           }
         }
       },

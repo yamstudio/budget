@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace YamStudio.Belfast.WebApi.Models;
 
-public class PaymentMethod
+public class PaymentMethod : INamedLookup
 {
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int PaymentMethodID { get; set; }

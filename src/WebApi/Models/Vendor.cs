@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace YamStudio.Belfast.WebApi.Models;
 
-public class Vendor
+public class Vendor : INamedLookup
 {
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int VendorID { get; set; }
