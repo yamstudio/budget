@@ -13,8 +13,10 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.0" />
-    <!-- Must stay on the same major as the Microsoft.Data.SqlClient that EF Core brings in (a mismatch fails the build with NU1608). -->
-    <PackageVersion Include="Microsoft.Data.SqlClient.Extensions.Azure" Version="7.1.2" />
+    <!-- The driver and its Azure extension must share a major version (a mismatch fails the build with NU1608). EF Core SqlServer
+         brings an older driver, so WebApi.csproj names the driver itself to raise it. -->
+    <PackageVersion Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <PackageVersion Include="Microsoft.Data.SqlClient.Extensions.Azure" Version="8.0.0" />
     <!-- Tests -->
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
