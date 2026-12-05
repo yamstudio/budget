@@ -158,20 +158,23 @@ public class InsightsApiTests(ApiFixture api) : ApiTestBase(api)
     }
 
     [Fact]
-    public async Task Budget_comparison_counts_whole_months_in_full_and_a_cut_month_by_days()
+    public async Task Budget_comparison_counts_every_month_the_range_touches_in_full()
     {
-        var category = (await CreateLookupsAsync()).categoryId;
-        await SetBudgetAsync(category, "2019-01-01", 310m); // 31 days
-        await SetBudgetAsync(category, "2019-02-01", 280m); // 28 days
+        var (category, vendor, method) = await CreateLookupsAsync();
+        await SetBudgetAsync(category, "2019-01-01", 300m);
+        await SetBudgetAsync(category, "2019-02-01", 280m);
         await SetBudgetAsync(category, "2019-03-01", 310m);
+        await CreateExpenseAsync(category, vendor, method, 10m, "2019-03-05");
+        await CreateExpenseAsync(category, vendor, method, 20m, "2019-03-25"); // after the range below
 
-        async Task<decimal> BudgetFor(string from, string to) =>
-            (await GetRowsAsync<BudgetComparisonRow>($"/api/insights/budget?fromDate={from}&toDate={to}")).Single(r => r.Key == category).Budget;
+        async Task<BudgetComparisonRow> RowFor(string from, string to) =>
+            (await GetRowsAsync<BudgetComparisonRow>($"/api/insights/budget?fromDate={from}&toDate={to}")).Single(r => r.Key == category);
 
-        Assert.Equal(900m, await BudgetFor("2019-01-01", "2019-03-31"));
-        Assert.Equal(900m, await BudgetFor("2018-12-15", "2019-04-15")); // months with no budget add nothing
-        Assert.Equal(310m + 140m, await BudgetFor("2019-01-01", "2019-02-14")); // 14 of February's 28 days
-        Assert.Equal(160m, await BudgetFor("2019-03-16", "2019-03-31")); // 16 of March's 31 days
+        Assert.Equal(890m, (await RowFor("2019-01-01", "2019-03-31")).Budget);
+        Assert.Equal(890m, (await RowFor("2018-12-15", "2019-04-15")).Budget); // months with no budget add nothing
+        var midMonth = await RowFor("2019-02-14", "2019-03-15"); // starts and ends mid-month: both months in full
+        Assert.Equal((590m, 10m), (midMonth.Budget, midMonth.Actual)); // spending is only what falls inside the range
+        Assert.Equal(310m, (await RowFor("2019-03-16", "2019-03-31")).Budget);
     }
 
     [Fact]
