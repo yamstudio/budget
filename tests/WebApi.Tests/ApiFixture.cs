@@ -1,12 +1,12 @@
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using YamStudio.Belfast.WebApi.Data;
 
 namespace YamStudio.Belfast.WebApi.Tests;
 
 /// <summary>
-/// Boots the real API against a real SQL Server, in a fresh uniquely named database created
+/// Boots the real API against a real Postgres, in a fresh uniquely named database created
 /// from the real migrations and dropped afterwards. The server comes from the
 /// ConnectionStrings__BudgetDbConnection environment variable (local: scripts/test-api.zsh,
 /// CI: a service container); only its Database part is replaced. LocalDatabaseGuard still
@@ -26,9 +26,9 @@ public sealed class ApiFixture : IAsyncLifetime
         var baseConnection = Environment.GetEnvironmentVariable(ConnectionVariable)
             ?? throw new InvalidOperationException(
                 $"{ConnectionVariable} is not set. Locally use scripts/test-api.zsh; it targets the local dev DB server.");
-        var builder = new SqlConnectionStringBuilder(baseConnection)
+        var builder = new NpgsqlConnectionStringBuilder(baseConnection)
         {
-            InitialCatalog = $"BudgetTest_{Guid.NewGuid():N}",
+            Database = $"BudgetTest_{Guid.NewGuid():N}",
         };
         var testConnection = builder.ConnectionString;
         LocalDatabaseGuard.EnsureSafe(testConnection);

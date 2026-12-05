@@ -33,21 +33,22 @@ jobs:
         run: dotnet build --configuration Release -warnaserror
       - name: Check formatting
         run: dotnet format --verify-no-changes
-      - name: Start a throwaway SQL Server for the integration tests
+      - name: Start a throwaway Postgres for the integration tests
         run: |
-          pw="$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9')aA1!"
+          pw="$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9')"
           echo "::add-mask::$pw"
-          docker run -d --name sql -p 127.0.0.1:1433:1433 \
-            -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$pw" mcr.microsoft.com/mssql/server:2022-latest
-          echo "ConnectionStrings__BudgetDbConnection=Server=127.0.0.1,1433;Database=Budget;User Id=sa;Password=$pw;TrustServerCertificate=True" >> "$GITHUB_ENV"
-          for i in {1..90}; do
-            if [[ "$(docker logs sql 2>&1)" == *"ready for client connections"* ]]; then exit 0; fi
+          docker run -d --name pg -p 127.0.0.1:5432:5432 -e POSTGRES_PASSWORD="$pw" docker.io/library/postgres:17
+          echo "ConnectionStrings__BudgetDbConnection=Host=127.0.0.1;Port=5432;Database=Budget;Username=postgres;Password=$pw" >> "$GITHUB_ENV"
+          for i in {1..60}; do
+            if docker exec pg pg_isready -h 127.0.0.1 -U postgres; then exit 0; fi
             sleep 2
           done
-          docker logs sql; exit 1
-      - name: API integration tests (real SQL Server, real migrations)
+          docker logs pg; exit 1
+      - name: API integration tests (real Postgres, real migrations)
         run: dotnet test --project tests/WebApi.Tests --configuration Release
-      - name: Migration command dry run (the same command production uses)
+      - name: One-off data-move tool tests (synthetic data)
+        run: dotnet test --project tools/DataMove.Tests --configuration Release
+      - name: Migration command dry run (apply twice; the second run must be a no-op)
         shell: bash
         run: |
           check="${ConnectionStrings__BudgetDbConnection/Database=Budget;/Database=BudgetMigrateCheck;}"

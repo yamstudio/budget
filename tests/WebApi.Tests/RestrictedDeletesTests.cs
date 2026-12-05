@@ -17,11 +17,13 @@ public class RestrictedDeletesTests(ApiFixture api) : ApiTestBase(api)
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<BudgetDbContext>();
 
-        // delete_referential_action: 0 is NO ACTION; 1 CASCADE, 2 SET NULL, 3 SET DEFAULT.
+        // confdeltype: 'r' is RESTRICT (what EF's Restrict becomes) and 'a' NO ACTION; both refuse the delete. 'c' is CASCADE, 'n' SET NULL, 'd' SET DEFAULT. Only the foreign keys of this schema.
         var notRestricted = await db.Database
-            .SqlQueryRaw<string>("SELECT name AS Value FROM sys.foreign_keys WHERE delete_referential_action <> 0")
+            .SqlQueryRaw<string>("SELECT conname AS \"Value\" FROM pg_constraint WHERE contype = 'f' AND connamespace = current_schema()::regnamespace AND confdeltype NOT IN ('a', 'r')")
             .ToListAsync();
-        var total = await db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS Value FROM sys.foreign_keys").SingleAsync();
+        var total = await db.Database
+            .SqlQueryRaw<int>("SELECT COUNT(*)::int AS \"Value\" FROM pg_constraint WHERE contype = 'f' AND connamespace = current_schema()::regnamespace")
+            .SingleAsync();
 
         Assert.Empty(notRestricted);
         Assert.True(total >= 6, $"expected the six lookup foreign keys, found {total}");

@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace YamStudio.Belfast.WebApi.Http;
 
@@ -15,12 +15,12 @@ namespace YamStudio.Belfast.WebApi.Http;
 /// </remarks>
 public sealed class ForeignKeyViolationHandler(IProblemDetailsService problems) : IExceptionHandler
 {
-    /// <summary>SQL Server error 547: an INSERT, UPDATE or DELETE conflicted with a FOREIGN KEY constraint.</summary>
-    private const int ForeignKeyViolation = 547;
+    /// <summary>SQLSTATE 23503: an INSERT, UPDATE or DELETE conflicted with a FOREIGN KEY constraint.</summary>
+    private const string ForeignKeyViolation = PostgresErrorCodes.ForeignKeyViolation;
 
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        if (exception is not DbUpdateException { InnerException: SqlException { Number: ForeignKeyViolation } })
+        if (exception is not DbUpdateException { InnerException: PostgresException { SqlState: ForeignKeyViolation } })
         {
             return false;
         }

@@ -2,8 +2,8 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using YamStudio.Belfast.WebApi.Data;
 
 #nullable disable
@@ -16,31 +16,31 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205180158_RestrictLookupDeletes";
+    public override string LastMigrationId => "20261205224816_Baseline";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
             .HasAnnotation("ProductVersion", "11.0.0")
-            .HasAnnotation("Relational:MaxIdentifierLength", 128);
+            .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-        SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+        NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
         modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.Budget", b =>
             {
                 var budgetID = b.Property<int>("BudgetID")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(budgetID);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(budgetID);
 
                 b.Property<decimal>("Amount")
                     .HasPrecision(18, 2)
-                    .HasColumnType("decimal(18,2)");
+                    .HasColumnType("numeric(18,2)");
 
                 b.Property<int>("ExpenseCategoryID")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<DateOnly>("Month")
                     .HasColumnType("date");
@@ -57,29 +57,29 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
             {
                 var expenseID = b.Property<int>("ExpenseID")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(expenseID);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(expenseID);
 
                 b.Property<decimal>("Amount")
                     .HasPrecision(18, 2)
-                    .HasColumnType("decimal(18,2)");
+                    .HasColumnType("numeric(18,2)");
 
                 b.Property<DateOnly>("Date")
                     .HasColumnType("date");
 
                 b.Property<int>("ExpenseCategoryID")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<string>("Note")
                     .HasMaxLength(512)
-                    .HasColumnType("nvarchar(512)");
+                    .HasColumnType("character varying(512)");
 
                 b.Property<int>("PaymentMethodID")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<int>("VendorID")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("ExpenseID");
 
@@ -98,22 +98,22 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
             {
                 var expenseCategoryID = b.Property<int>("ExpenseCategoryID")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(expenseCategoryID);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(expenseCategoryID);
 
                 b.Property<string>("Description")
                     .IsRequired()
                     .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    .HasColumnType("character varying(256)");
 
                 b.Property<string>("DisplayName")
                     .IsRequired()
                     .HasMaxLength(64)
-                    .HasColumnType("nvarchar(64)");
+                    .HasColumnType("character varying(64)");
 
                 b.Property<int>("Necessity")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.HasKey("ExpenseCategoryID");
 
@@ -124,26 +124,26 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
             {
                 var incomeID = b.Property<int>("IncomeID")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(incomeID);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(incomeID);
 
                 b.Property<decimal>("Amount")
                     .HasPrecision(18, 2)
-                    .HasColumnType("decimal(18,2)");
+                    .HasColumnType("numeric(18,2)");
 
                 b.Property<DateOnly>("Date")
                     .HasColumnType("date");
 
                 b.Property<int>("IncomeCategoryID")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<int>("IncomeSourceID")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<string>("Note")
                     .HasMaxLength(512)
-                    .HasColumnType("nvarchar(512)");
+                    .HasColumnType("character varying(512)");
 
                 b.HasKey("IncomeID");
 
@@ -160,19 +160,19 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
             {
                 var incomeCategoryID = b.Property<int>("IncomeCategoryID")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(incomeCategoryID);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(incomeCategoryID);
 
                 b.Property<string>("Description")
                     .IsRequired()
                     .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    .HasColumnType("character varying(256)");
 
                 b.Property<string>("DisplayName")
                     .IsRequired()
                     .HasMaxLength(64)
-                    .HasColumnType("nvarchar(64)");
+                    .HasColumnType("character varying(64)");
 
                 b.HasKey("IncomeCategoryID");
 
@@ -183,19 +183,19 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
             {
                 var incomeSourceID = b.Property<int>("IncomeSourceID")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(incomeSourceID);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(incomeSourceID);
 
                 b.Property<string>("Description")
                     .IsRequired()
                     .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    .HasColumnType("character varying(256)");
 
                 b.Property<string>("DisplayName")
                     .IsRequired()
                     .HasMaxLength(64)
-                    .HasColumnType("nvarchar(64)");
+                    .HasColumnType("character varying(64)");
 
                 b.HasKey("IncomeSourceID");
 
@@ -206,19 +206,19 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
             {
                 var paymentMethodID = b.Property<int>("PaymentMethodID")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(paymentMethodID);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(paymentMethodID);
 
                 b.Property<string>("Description")
                     .IsRequired()
                     .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    .HasColumnType("character varying(256)");
 
                 b.Property<string>("DisplayName")
                     .IsRequired()
                     .HasMaxLength(64)
-                    .HasColumnType("nvarchar(64)");
+                    .HasColumnType("character varying(64)");
 
                 b.HasKey("PaymentMethodID");
 
@@ -229,46 +229,46 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
             {
                 var vendorID = b.Property<int>("VendorID")
                     .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(vendorID);
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(vendorID);
 
                 b.Property<string>("Address")
                     .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    .HasColumnType("character varying(256)");
 
                 b.Property<string>("City")
                     .HasMaxLength(64)
-                    .HasColumnType("nvarchar(64)");
+                    .HasColumnType("character varying(64)");
 
                 b.Property<string>("Country")
                     .HasMaxLength(64)
-                    .HasColumnType("nvarchar(64)");
+                    .HasColumnType("character varying(64)");
 
                 b.Property<string>("Description")
                     .IsRequired()
                     .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    .HasColumnType("character varying(256)");
 
                 b.Property<string>("DisplayName")
                     .IsRequired()
                     .HasMaxLength(64)
-                    .HasColumnType("nvarchar(64)");
+                    .HasColumnType("character varying(64)");
 
                 b.Property<int>("Kind")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<decimal?>("Latitude")
                     .HasPrecision(9, 6)
-                    .HasColumnType("decimal(9,6)");
+                    .HasColumnType("numeric(9,6)");
 
                 b.Property<decimal?>("Longitude")
                     .HasPrecision(9, 6)
-                    .HasColumnType("decimal(9,6)");
+                    .HasColumnType("numeric(9,6)");
 
                 b.Property<string>("Region")
                     .HasMaxLength(64)
-                    .HasColumnType("nvarchar(64)");
+                    .HasColumnType("character varying(64)");
 
                 b.HasKey("VendorID");
 
