@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { Alert, Button, Empty, Grid, Modal, Select, Spin, Table, Tabs, Typography } from 'antd'
 import { useSearchParams } from 'react-router'
 import DateRangeControl from '../DateRangeControl'
+import { saveErrorMessage } from '../apiErrors'
+import { useToday } from '../useToday'
 import { formatDate, resolveRange } from '../dateRange'
 import type { ExpenseCategory, PaymentMethod, Vendor } from '../lib/api/generated'
 import { ExpenseGrouping, ExpenseNecessity, IncomeGrouping } from '../lib/api/enums'
@@ -50,8 +52,9 @@ const Insights = ({ queryClient }: InsightsProps) => {
   const update = (patch: Partial<InsightsParams>) => setSearch(toSearchParams({ ...params, ...patch }), { replace: true })
   const narrow = !Grid.useBreakpoint().md
   const [classifying, setClassifying] = useState(false)
+  const today = useToday()
 
-  const { fromDate, toDate } = useMemo(() => resolveRange(params, new Date()), [params])
+  const { fromDate, toDate } = useMemo(() => resolveRange(params, today), [params, today])
   const range = { fromDate: formatDate(fromDate), toDate: formatDate(toDate) }
   const isFlow = params.view === 'flow'
   const isBudget = params.view === 'budget'
@@ -296,7 +299,7 @@ const ClassifyCategories = ({ open, onClose, queryClient }: { open: boolean; onC
           },
         ]}
       />
-      {mutation.isError && <Alert type="error" showIcon message="Could not save." />}
+      {mutation.isError && <Alert type="error" showIcon message={saveErrorMessage(mutation.error)} />}
     </Modal>
   )
 }

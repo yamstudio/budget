@@ -20,7 +20,7 @@ const EChart = ({ option, height, label }: EChartProps) => {
   const chartRef = useRef<echarts.ECharts | null>(null)
 
   useEffect(() => {
-    const instance = echarts.init(containerRef.current!)
+    const instance = echarts.init(containerRef.current)
     chartRef.current = instance
     const observer = new ResizeObserver(() => instance.resize())
     observer.observe(containerRef.current!)

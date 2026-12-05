@@ -27,7 +27,7 @@ const getJson = (path: string, params: URLSearchParams): Promise<unknown> => {
     hit = throttled(async () => {
       const response = await fetch(url, { headers: { Accept: 'application/json' } })
       if (!response.ok) throw new Error('Lookup failed')
-      return response.json()
+      return (await response.json()) as unknown
     })
     hit.catch(() => cache.delete(url))
     cache.set(url, hit)

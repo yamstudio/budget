@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { saveErrorMessage } from '../apiErrors'
 import { useKeyboardInset } from '../useKeyboardInset'
 import { Alert, Button, DatePicker, Drawer, Form, Grid, Input, InputNumber, Popconfirm, Segmented, Space, Tag } from 'antd'
 import dayjs from 'dayjs'
@@ -109,8 +110,8 @@ const EntryForm = ({ state, onClose, onDuplicate }: Omit<EntryDrawerProps, 'stat
     try {
       await action()
       onClose()
-    } catch {
-      setError('Could not save. Check your connection and try again.')
+    } catch (e) {
+      setError(saveErrorMessage(e))
     } finally {
       setSaving(false)
     }
@@ -136,7 +137,13 @@ const EntryForm = ({ state, onClose, onDuplicate }: Omit<EntryDrawerProps, 'stat
   const remove = () => run(() => (editing!.kind === 'expense' ? deleteExpense(entryId(editing!)) : deleteIncome(entryId(editing!))))
 
   return (
-    <Form<EntryValues> form={form} layout="vertical" initialValues={initial} onFinish={save} requiredMark={false}>
+    <Form<EntryValues>
+      form={form}
+      layout="vertical"
+      initialValues={initial}
+      onFinish={(submitted) => void save(submitted)}
+      requiredMark={false}
+    >
       {!editing && (
         <Form.Item name="kind">
           <Segmented<EntryKind>
@@ -192,6 +199,7 @@ const EntryForm = ({ state, onClose, onDuplicate }: Omit<EntryDrawerProps, 'stat
               placeholder="Vendor"
               options={options(vendors, (v) => v.vendorID)}
               onCreate={(displayName) => createVendor({ displayName, description: displayName }).then(({ vendorID }) => vendorID)}
+              onError={(e) => setError(saveErrorMessage(e, 'add the vendor'))}
             />
           </Form.Item>
           <PlaceNote vendor={vendors?.find((v) => v.vendorID === vendorId)} />
@@ -236,7 +244,7 @@ const EntryForm = ({ state, onClose, onDuplicate }: Omit<EntryDrawerProps, 'stat
         {editing && (
           <>
             <Button onClick={() => onDuplicate(addState(duplicateValues(editing, now)))}>Duplicate</Button>
-            <Popconfirm title="Delete this entry?" okText="Delete" okButtonProps={{ danger: true }} onConfirm={remove}>
+            <Popconfirm title="Delete this entry?" okText="Delete" okButtonProps={{ danger: true }} onConfirm={() => void remove()}>
               <Button danger>Delete</Button>
             </Popconfirm>
           </>

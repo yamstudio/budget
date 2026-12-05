@@ -23,6 +23,7 @@ import { activeFilterCount, parseActivityParams, toActivitySearch } from './acti
 import type { ActivityParams } from './activityParams'
 import { emptyValues } from './entryValues'
 import { vendorPlaceMap } from '../places'
+import { useToday } from '../useToday'
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 
@@ -32,8 +33,9 @@ const Activity = () => {
   const update = (patch: Partial<ActivityParams>) => setSearch(toActivitySearch({ ...params, ...patch }), { replace: true })
   const narrow = !Grid.useBreakpoint().md
   const [drawer, setDrawer] = useState<DrawerState | null>(null)
+  const today = useToday()
 
-  const { fromDate, toDate } = useMemo(() => resolveRange(params, new Date()), [params])
+  const { fromDate, toDate } = useMemo(() => resolveRange(params, today), [params, today])
   const expenses = useExpenses(fromDate, toDate)
   const incomes = useIncomes(fromDate, toDate)
   const expenseCategories = useExpenseCategories().data
@@ -58,11 +60,11 @@ const Activity = () => {
     () => filterActivity(buildActivity(expenses.data, incomes.data, names), params),
     [expenses.data, incomes.data, names, params]
   )
-  const groups = useMemo(() => groupByDate(visible, new Date()), [visible])
+  const groups = useMemo(() => groupByDate(visible, today), [visible, today])
   const { count, spent, earned } = summarize(visible)
 
   const open = (item: ActivityItem) => setDrawer({ mode: 'edit', item })
-  const add = () => setDrawer(addState(emptyValues(params.type === 'income' ? 'income' : 'expense', new Date())))
+  const add = () => setDrawer(addState(emptyValues(params.type === 'income' ? 'income' : 'expense', today)))
 
   return (
     <div style={{ flex: 1, overflow: 'auto', padding: narrow ? 12 : 24, minWidth: 0 }}>

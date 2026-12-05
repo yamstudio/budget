@@ -67,10 +67,10 @@ const PlaceLookup = ({ values, point, onUsePoint, onUseAddress }: PlaceLookupPro
   return (
     <div style={{ marginTop: 8 }}>
       <Space wrap>
-        <Button size="small" onClick={search} disabled={busy || !!problem} title={problem ?? undefined}>
+        <Button size="small" onClick={() => void search()} disabled={busy || !!problem} title={problem ?? undefined}>
           Find on map
         </Button>
-        <Button size="small" onClick={reverse} disabled={busy || !point}>
+        <Button size="small" onClick={() => void reverse()} disabled={busy || !point}>
           Find address for pin
         </Button>
       </Space>

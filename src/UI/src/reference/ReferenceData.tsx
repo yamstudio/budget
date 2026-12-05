@@ -332,7 +332,10 @@ const LocationFields = ({ rows }: { rows: ReferenceRow[] }) => {
       </Space.Compact>
       <Form.Item noStyle dependencies={['latitude', 'longitude']}>
         {({ getFieldValue }) => {
-          const message = validateCoordinates(getFieldValue('latitude'), getFieldValue('longitude'))
+          const message = validateCoordinates(
+            getFieldValue('latitude') as number | null | undefined,
+            getFieldValue('longitude') as number | null | undefined
+          )
           return (
             <Form.Item
               label="Coordinates (optional)"

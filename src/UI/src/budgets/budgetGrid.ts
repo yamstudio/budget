@@ -1,4 +1,5 @@
 import type { Budget, BudgetCell } from '../lib/api/generated'
+import { roundCents, sumMoney } from '../money'
 
 export const MONTHS = 12
 
@@ -15,9 +16,6 @@ export const monthStart = (year: number, monthIndex: number) => `${year}-${pad(m
 export const emptyAmounts = (): MonthAmounts => Array<number | null>(MONTHS).fill(null)
 
 export const amountsOf = (grid: Grid, categoryId: number): MonthAmounts => grid[categoryId] ?? emptyAmounts()
-
-/** Rounds to whole cents, so sums of cent amounts never show floating-point noise. */
-export const roundCents = (value: number) => Math.round(value * 100) / 100
 
 /** An amount a cell may hold: a finite, non-negative number. Anything else is not a budget. */
 export const toAmount = (value: number | string | null | undefined): number | null => {
@@ -73,8 +71,8 @@ export const changedCells = (saved: Grid, draft: Grid, year: number): BudgetCell
   })
 }
 
-export const yearTotal = (amounts: MonthAmounts) => roundCents(amounts.reduce<number>((sum, amount) => sum + (amount ?? 0), 0))
+export const yearTotal = (amounts: MonthAmounts) => sumMoney(amounts.map((amount) => amount ?? 0))
 
 /** The total of each month across the given categories. */
 export const monthTotals = (grid: Grid, categoryIds: readonly number[]): number[] =>
-  Array.from({ length: MONTHS }, (_, i) => roundCents(categoryIds.reduce((sum, id) => sum + (amountsOf(grid, id)[i] ?? 0), 0)))
+  Array.from({ length: MONTHS }, (_, i) => sumMoney(categoryIds.map((id) => amountsOf(grid, id)[i] ?? 0)))

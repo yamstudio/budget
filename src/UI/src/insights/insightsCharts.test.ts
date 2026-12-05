@@ -74,6 +74,13 @@ describe('buildFlow', () => {
     expect(sum(flow, undefined, INCOME_HUB)).toBe(sum(flow, INCOME_HUB))
   })
 
+  it('leaves no floating-point noise in the leftover or the savings gap', () => {
+    const left = buildFlow([{ label: 'Job', amount: 0.3 }], [{ label: 'Rent', amount: 0.1 }], colors)
+    expect(left.links.find((l) => l.target === `out:${LEFT_OVER}`)!.value).toBe(0.2)
+    const short = buildFlow([{ label: 'Job', amount: 0.1 }], [{ label: 'Rent', amount: 0.3 }], colors)
+    expect(short.links.find((l) => l.source === `in:${FROM_SAVINGS}`)!.value).toBe(0.2)
+  })
+
   it('adds a From savings source when spending exceeds income, and balances', () => {
     const flow = buildFlow(income, [{ label: 'Rent', amount: 1500 }], colors)
     expect(flow.links.find((l) => l.source === `in:${FROM_SAVINGS}`)!.value).toBe(500)
