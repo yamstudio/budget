@@ -1,0 +1,11 @@
+# LF everywhere (the dev machine is WSL; the shell scripts and CI run on Linux).
+* text=auto eol=lf
+*.zsh text eol=lf
+*.sh text eol=lf
+*.png binary
+*.ico binary
+
+# Machine-written: collapsed in pull request diffs. (src/WebApi/openapi.json is deliberately not listed: its diff is the API contract.)
+package-lock.json linguist-generated
+src/WebApi/Migrations/*.Designer.cs linguist-generated
+src/WebApi/Migrations/BudgetDbContextModelSnapshot.cs linguist-generated

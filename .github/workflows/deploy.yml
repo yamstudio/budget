@@ -25,8 +25,9 @@ jobs:
   # Only merged, CI-verified code may reach production: the ref must be a v* tag on master's history.
   guard:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           fetch-depth: 0
           fetch-tags: true
@@ -49,21 +50,22 @@ jobs:
   build:
     needs: checks
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
 
       - name: Set up .NET Core
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38  # v6
         with:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Set up dependency caching for faster builds
-        uses: actions/cache@v5
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25  # v5
         with:
           path: ~/.nuget/packages
           key: ${{ runner.os }}-nuget-${{ hashFiles('**/packages.lock.json') }}
@@ -83,7 +85,7 @@ jobs:
         run: mkdir artifact/static && cp -r src/UI/dist/* artifact/static 
 
       - name: Upload artifact for deployment job
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
         with:
           name: budget
           path: artifact/
@@ -95,11 +97,12 @@ jobs:
   changes:
     needs: checks
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       has_migrations: ${{ steps.diff.outputs.has_migrations }}
       has_infra: ${{ steps.diff.outputs.has_infra }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           fetch-depth: 0
           fetch-tags: true
@@ -123,7 +126,7 @@ jobs:
           if changed src/WebApi/Migrations; then echo "has_migrations=true" >> "$GITHUB_OUTPUT"; else echo "has_migrations=false" >> "$GITHUB_OUTPUT"; fi
           if changed infra; then echo "has_infra=true" >> "$GITHUB_OUTPUT"; else echo "has_infra=false" >> "$GITHUB_OUTPUT"; fi
 
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6
         if: steps.diff.outputs.has_migrations == 'true'
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
@@ -153,6 +156,7 @@ jobs:
     needs: [checks, changes]
     if: needs.changes.outputs.has_infra == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: production-infra
     permissions:
       contents: read
@@ -161,9 +165,9 @@ jobs:
       ARM_USE_OIDC: 'true'
       ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
 
-      - uses: hashicorp/setup-terraform@v4
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e  # v4
         with:
           terraform_version: '~> 1.15'
           terraform_wrapper: false
@@ -194,14 +198,15 @@ jobs:
     needs: [checks, changes, infra]
     if: ${{ !failure() && !cancelled() && needs.changes.outputs.has_migrations == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: production-migrations
     permissions:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
 
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
@@ -212,7 +217,7 @@ jobs:
           tf-backend: ${{ secrets.TF_BACKEND }}
 
       - name: Log into Azure
-        uses: azure/login@v2
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6  # v2
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ env.AZURE_TENANT_ID }}
@@ -227,7 +232,7 @@ jobs:
 
       # The OIDC token behind the login lives only a few minutes, so log in again right before the database work.
       - name: Log into Azure (fresh token)
-        uses: azure/login@v2
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6  # v2
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ env.AZURE_TENANT_ID }}
@@ -262,6 +267,7 @@ jobs:
   # Publishes the app as belfast-deploy via GitHub OIDC (no publish profile, no stored credential).
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     # Run when infra and migrations were applied or not needed; never when anything upstream failed.
     needs: [build, infra, migrate]
     if: ${{ !failure() && !cancelled() }}
@@ -274,7 +280,7 @@ jobs:
 
     steps:
       # Checkout first: it wipes the workspace, so anything downloaded before it would be deleted.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
 
       # Exports the masked tenant and subscription ids (GitHub variables would print them in the public log).
       - uses: ./.github/actions/tf-config
@@ -282,15 +288,9 @@ jobs:
           tf-vars: ${{ secrets.TF_VARS }}
           tf-backend: ${{ secrets.TF_BACKEND }}
 
-      - name: Log into Azure
-        uses: azure/login@v2
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ env.AZURE_TENANT_ID }}
-          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
-
+      # Download and check the package BEFORE logging in: nothing gets an Azure token until the package is known to be the build.
       - name: Download artifact from build job
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8
         with:
           name: budget
           path: ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
@@ -300,7 +300,7 @@ jobs:
       - name: Check the package before deploying
         shell: bash
         run: |
-          pkg='${{ env.AZURE_WEBAPP_PACKAGE_PATH }}'
+          pkg="$AZURE_WEBAPP_PACKAGE_PATH"
           [[ -f "$pkg/static/index.html" ]] || { echo "The package has no built UI (static/index.html)."; exit 1; }
           ls "$pkg"/*.dll > /dev/null 2>&1 || { echo "The package has no application DLLs."; exit 1; }
           for bad in infra .github src docs .git; do
@@ -308,9 +308,16 @@ jobs:
           done
           echo "Package looks like the built app."
 
+      - name: Log into Azure (only now that the package has been checked)
+        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6  # v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
       - name: Deploy to Azure Web App
         id: deploy-to-webapp
-        uses: azure/webapps-deploy@v3
+        uses: azure/webapps-deploy@02a81bead70021f5284939794bcec79c271ab383  # v3
         with:
           app-name: ${{ env.AZURE_WEBAPP_NAME }}
           package: ${{ env.AZURE_WEBAPP_PACKAGE_PATH }}
