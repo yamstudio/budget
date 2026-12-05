@@ -1,0 +1,10 @@
+<Project>
+
+  <!-- Settings every project shares. The SDK in global.json must stay in the same band as the target framework. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>
