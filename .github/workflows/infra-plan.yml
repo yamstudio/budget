@@ -23,7 +23,9 @@ concurrency:
 
 jobs:
   plan:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Dependabot's runs get no OIDC token either, so the login would fail on every Terraform bump; those PRs rely on the
+    # `terraform` validate job, and a provider bump gets a deliberate plan on a branch of its own.
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

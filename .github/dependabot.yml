@@ -1,11 +1,46 @@
 version: 2
+
+# Weekly update PRs for every ecosystem the repo uses. Minor and patch bumps arrive grouped, one PR per ecosystem; a major
+# bump is always its own PR. A red PR is usually an ecosystem that is not ready (a package family that must move together,
+# a peer dependency that has not caught up, a Terraform provider that renamed an attribute), not a bug: close it, or add an
+# ignore rule for that package's major below and revisit on purpose. Never loosen a check to get one green.
+# Infra changes (Terraform) are still approval-gated at release time.
 updates:
-  # Keeps pinned GitHub Actions current, in the workflows and in the composite actions. NuGet, npm and Terraform
-  # versions are bumped by hand on purpose (newest that works; infra changes are approval-gated) and are covered
-  # by the PR advisory gates and the weekly audit workflow.
+  # Pinned GitHub Actions, in the workflows and in the composite actions. Keeps the SHA and the version comment current.
   - package-ecosystem: github-actions
     directories:
       - /
       - /.github/actions/*
     schedule:
       interval: weekly
+    groups:
+      actions:
+        update-types: [minor, patch]
+
+  # NuGet, through Directory.Packages.props. The EF Core, ASP.NET Core and SqlClient families must move together: a major
+  # bump of one of them alone fails the build (NU1608), so wait for the rest to catch up.
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      nuget:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /src/UI
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        update-types: [minor, patch]
+
+  - package-ecosystem: terraform
+    directories:
+      - /infra
+      - /infra/identity
+    schedule:
+      interval: weekly
+    groups:
+      terraform:
+        update-types: [minor, patch]
