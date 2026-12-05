@@ -23,28 +23,24 @@ public class IncomeCategoryApiController : ControllerBase
     }
 
     [HttpPost(Name = "Create Income Category")]
-    public async Task<IncomeCategory> CreateIncomeCategory(
-        [Bind([nameof(IncomeCategory.DisplayName), nameof(IncomeCategory.Description)])] IncomeCategory incomeCategory
-    )
+    public async Task<IncomeCategory> CreateIncomeCategory(NamedInput input)
     {
+        var incomeCategory = new IncomeCategory() { DisplayName = input.DisplayName, Description = input.Description };
+        input.ApplyTo(incomeCategory);
         _context.Add(incomeCategory);
         await _context.SaveChangesAsync();
         return incomeCategory;
     }
 
     [HttpPut("{incomeCategoryId}", Name = "Update Income Category")]
-    public async Task<ActionResult<IncomeCategory>> UpdateIncomeCategory(
-        int incomeCategoryId,
-        [Bind([nameof(IncomeCategory.DisplayName), nameof(IncomeCategory.Description)])] IncomeCategory incomeCategory
-    )
+    public async Task<ActionResult<IncomeCategory>> UpdateIncomeCategory(int incomeCategoryId, NamedInput input)
     {
         var incomeCategoryToUpdate = await _context.IncomeCategories.FirstOrDefaultAsync(e => e.IncomeCategoryID == incomeCategoryId);
         if (incomeCategoryToUpdate == null)
         {
             return NotFound();
         }
-        incomeCategoryToUpdate.DisplayName = incomeCategory.DisplayName;
-        incomeCategoryToUpdate.Description = incomeCategory.Description;
+        input.ApplyTo(incomeCategoryToUpdate);
         await _context.SaveChangesAsync();
         return incomeCategoryToUpdate;
     }

@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace YamStudio.Belfast.WebApi.Models;
 
-public class IncomeCategory
+public class IncomeCategory : INamedLookup
 {
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int IncomeCategoryID { get; set; }

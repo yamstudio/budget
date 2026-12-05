@@ -23,28 +23,24 @@ public class IncomeSourceApiController : ControllerBase
     }
 
     [HttpPost(Name = "Create Income Source")]
-    public async Task<IncomeSource> CreateIncomeSource(
-        [Bind([nameof(IncomeSource.DisplayName), nameof(IncomeSource.Description)])] IncomeSource incomeSource
-    )
+    public async Task<IncomeSource> CreateIncomeSource(NamedInput input)
     {
+        var incomeSource = new IncomeSource() { DisplayName = input.DisplayName, Description = input.Description };
+        input.ApplyTo(incomeSource);
         _context.Add(incomeSource);
         await _context.SaveChangesAsync();
         return incomeSource;
     }
 
     [HttpPut("{incomeSourceId}", Name = "Update Income Source")]
-    public async Task<ActionResult<IncomeSource>> UpdateIncomeSource(
-        int incomeSourceId,
-        [Bind([nameof(IncomeSource.DisplayName), nameof(IncomeSource.Description)])] IncomeSource incomeSource
-    )
+    public async Task<ActionResult<IncomeSource>> UpdateIncomeSource(int incomeSourceId, NamedInput input)
     {
         var incomeSourceToUpdate = await _context.IncomeSources.FirstOrDefaultAsync(e => e.IncomeSourceID == incomeSourceId);
         if (incomeSourceToUpdate == null)
         {
             return NotFound();
         }
-        incomeSourceToUpdate.DisplayName = incomeSource.DisplayName;
-        incomeSourceToUpdate.Description = incomeSource.Description;
+        input.ApplyTo(incomeSourceToUpdate);
         await _context.SaveChangesAsync();
         return incomeSourceToUpdate;
     }

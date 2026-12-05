@@ -23,29 +23,24 @@ public class ExpenseCategoryApiController : ControllerBase
     }
 
     [HttpPost(Name = "Create Expense Category")]
-    public async Task<ExpenseCategory> CreateExpenseCategory(
-        [Bind([nameof(ExpenseCategory.DisplayName), nameof(ExpenseCategory.Description), nameof(ExpenseCategory.Necessity)])] ExpenseCategory expenseCategory
-    )
+    public async Task<ExpenseCategory> CreateExpenseCategory(ExpenseCategoryInput input)
     {
+        var expenseCategory = new ExpenseCategory { DisplayName = input.DisplayName, Description = input.Description };
+        input.ApplyTo(expenseCategory);
         _context.Add(expenseCategory);
         await _context.SaveChangesAsync();
         return expenseCategory;
     }
 
     [HttpPut("{expenseCategoryId}", Name = "Update Expense Category")]
-    public async Task<ActionResult<ExpenseCategory>> UpdateExpenseCategory(
-        int expenseCategoryId,
-        [Bind([nameof(ExpenseCategory.DisplayName), nameof(ExpenseCategory.Description), nameof(ExpenseCategory.Necessity)])] ExpenseCategory expenseCategory
-    )
+    public async Task<ActionResult<ExpenseCategory>> UpdateExpenseCategory(int expenseCategoryId, ExpenseCategoryInput input)
     {
         var expenseCategoryToUpdate = await _context.ExpenseCategories.FirstOrDefaultAsync(e => e.ExpenseCategoryID == expenseCategoryId);
         if (expenseCategoryToUpdate == null)
         {
             return NotFound();
         }
-        expenseCategoryToUpdate.DisplayName = expenseCategory.DisplayName;
-        expenseCategoryToUpdate.Description = expenseCategory.Description;
-        expenseCategoryToUpdate.Necessity = expenseCategory.Necessity;
+        input.ApplyTo(expenseCategoryToUpdate);
         await _context.SaveChangesAsync();
         return expenseCategoryToUpdate;
     }

@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace YamStudio.Belfast.WebApi.Models;
 
-public class IncomeSource
+public class IncomeSource : INamedLookup
 {
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int IncomeSourceID { get; set; }

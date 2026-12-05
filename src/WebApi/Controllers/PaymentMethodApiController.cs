@@ -23,28 +23,24 @@ public class PaymentMethodApiController : ControllerBase
     }
 
     [HttpPost(Name = "Create Payment Method")]
-    public async Task<PaymentMethod> CreatePaymentMethod(
-        [Bind([nameof(PaymentMethod.DisplayName), nameof(PaymentMethod.Description)])] PaymentMethod paymentMethod
-    )
+    public async Task<PaymentMethod> CreatePaymentMethod(NamedInput input)
     {
+        var paymentMethod = new PaymentMethod() { DisplayName = input.DisplayName, Description = input.Description };
+        input.ApplyTo(paymentMethod);
         _context.Add(paymentMethod);
         await _context.SaveChangesAsync();
         return paymentMethod;
     }
 
     [HttpPut("{paymentMethodId}", Name = "Update Payment Method")]
-    public async Task<ActionResult<PaymentMethod>> UpdatePaymentMethod(
-        int paymentMethodId,
-        [Bind([nameof(PaymentMethod.DisplayName), nameof(PaymentMethod.Description)])] PaymentMethod paymentMethod
-    )
+    public async Task<ActionResult<PaymentMethod>> UpdatePaymentMethod(int paymentMethodId, NamedInput input)
     {
         var paymentMethodToUpdate = await _context.PaymentMethods.FirstOrDefaultAsync(e => e.PaymentMethodID == paymentMethodId);
         if (paymentMethodToUpdate == null)
         {
             return NotFound();
         }
-        paymentMethodToUpdate.DisplayName = paymentMethod.DisplayName;
-        paymentMethodToUpdate.Description = paymentMethod.Description;
+        input.ApplyTo(paymentMethodToUpdate);
         await _context.SaveChangesAsync();
         return paymentMethodToUpdate;
     }
