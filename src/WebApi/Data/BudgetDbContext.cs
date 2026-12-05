@@ -31,5 +31,13 @@ public class BudgetDbContext : DbContext
         modelBuilder.Entity<Vendor>().Property(v => v.Latitude).HasPrecision(9, 6);
         modelBuilder.Entity<Vendor>().Property(v => v.Longitude).HasPrecision(9, 6);
         modelBuilder.Entity<Models.Budget>().ToTable("Budget");
+
+        // Deleting a lookup row (vendor, category, ...) must never silently delete the entries and budgets that use it, so
+        // every foreign key refuses the delete instead (SQL "NO ACTION"). The lookup controllers answer 409 first; this is
+        // what protects the data from anything that bypasses them. A new relationship gets the same rule by default.
+        foreach (var foreignKey in modelBuilder.Model.GetEntityTypes().SelectMany(entity => entity.GetForeignKeys()))
+        {
+            foreignKey.DeleteBehavior = DeleteBehavior.Restrict;
+        }
     }
 }

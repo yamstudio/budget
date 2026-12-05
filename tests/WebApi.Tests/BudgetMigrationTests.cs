@@ -98,7 +98,8 @@ public class BudgetMigrationTests(ApiFixture api)
 
             Assert.ThrowsAny<Exception>(() => db.Database.Migrate());
 
-            Assert.Single(db.Database.GetPendingMigrations());
+            // The failed migration is still pending (later ones are too: they run in order and never get past it).
+            Assert.Contains(db.Database.GetPendingMigrations(), m => m.EndsWith("_BudgetMonthRows", StringComparison.Ordinal));
             Assert.Equal(1, db.Database.SqlQuery<int>($"SELECT COUNT(*) AS [Value] FROM [Budget] WHERE [ToDate] = '2200-12-31'").Single());
         }
         finally

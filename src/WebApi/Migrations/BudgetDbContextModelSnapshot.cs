@@ -16,7 +16,7 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205002900_BudgetMonthRows";
+    public override string LastMigrationId => "20261205180158_RestrictLookupDeletes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -280,7 +280,7 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("YamStudio.Belfast.WebApi.Models.ExpenseCategory", "ExpenseCategory")
                     .WithMany()
                     .HasForeignKey("ExpenseCategoryID")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.Navigation("ExpenseCategory");
@@ -291,19 +291,19 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("YamStudio.Belfast.WebApi.Models.ExpenseCategory", "ExpenseCategory")
                     .WithMany()
                     .HasForeignKey("ExpenseCategoryID")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.HasOne("YamStudio.Belfast.WebApi.Models.PaymentMethod", "PaymentMethod")
                     .WithMany()
                     .HasForeignKey("PaymentMethodID")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.HasOne("YamStudio.Belfast.WebApi.Models.Vendor", "Vendor")
                     .WithMany()
                     .HasForeignKey("VendorID")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.Navigation("ExpenseCategory");
@@ -318,13 +318,13 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("YamStudio.Belfast.WebApi.Models.IncomeCategory", "IncomeCategory")
                     .WithMany()
                     .HasForeignKey("IncomeCategoryID")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.HasOne("YamStudio.Belfast.WebApi.Models.IncomeSource", "IncomeSource")
                     .WithMany()
                     .HasForeignKey("IncomeSourceID")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.Navigation("IncomeCategory");

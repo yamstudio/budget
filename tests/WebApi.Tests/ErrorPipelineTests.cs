@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
+using YamStudio.Belfast.WebApi.Data;
+using YamStudio.Belfast.WebApi.Models;
 
 namespace YamStudio.Belfast.WebApi.Tests;
 
@@ -13,6 +15,32 @@ public class ThrowingController : ControllerBase
 {
     [HttpGet]
     public IActionResult Get() => throw new InvalidOperationException("secret-detail-that-must-not-leak");
+}
+
+/// <summary>
+/// Test-only endpoints that write without the checks the real controllers make, to reach the database's own refusals.
+/// </summary>
+[ApiController]
+[Route("__test/raw")]
+public class RawWriteController(BudgetDbContext db) : ControllerBase
+{
+    [HttpDelete("vendors/{id:int}")]
+    public async Task<IActionResult> DeleteVendor(int id)
+    {
+        db.Remove(new Vendor { VendorID = id, DisplayName = "x", Description = "x" });
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [HttpPost("expenses")]
+    public async Task<IActionResult> CreateExpenseWithoutChecks(ExpenseInput input)
+    {
+        var expense = new Expense();
+        input.ApplyTo(expense);
+        db.Add(expense);
+        await db.SaveChangesAsync();
+        return NoContent();
+    }
 }
 
 /// <summary>Errors leave as problem details without internals, and every response carries the security headers.</summary>
@@ -65,4 +93,39 @@ public class ErrorPipelineTests(ApiFixture api) : ApiTestBase(api), IDisposable
         Assert.Contains("object-src 'none'", csp);
         Assert.DoesNotContain("script-src 'self' 'unsafe", csp); // scripts are never allowed inline or eval'd
     }
+
+    [Fact]
+    public async Task A_foreign_key_violation_on_delete_is_a_409_problem_not_a_500()
+    {
+        var (category, vendor, method) = await CreateLookupsAsync();
+        await CreateExpenseAsync(category, vendor, method, 5m, "2008-02-02");
+        using var client = _factory.CreateClient();
+
+        var response = await client.DeleteAsync($"/__test/raw/vendors/{vendor}");
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Contains("still used", problem.GetProperty("detail").GetString());
+    }
+
+    [Fact]
+    public async Task A_foreign_key_violation_on_write_is_a_400_problem_not_a_500()
+    {
+        using var client = _factory.CreateClient();
+
+        var response = await client.PostAsJsonAsync("/__test/raw/expenses", new
+        {
+            expenseCategoryID = 2_000_000_000,
+            vendorID = 2_000_000_000,
+            paymentMethodID = 2_000_000_000,
+            amount = 1m,
+            date = "2008-02-02",
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Contains("does not exist", problem.GetProperty("detail").GetString());
+    }
 }
+
