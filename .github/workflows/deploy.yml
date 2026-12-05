@@ -212,7 +212,7 @@ jobs:
           tf-backend: ${{ secrets.TF_BACKEND }}
 
       - name: Log into Azure
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ env.AZURE_TENANT_ID }}
@@ -227,7 +227,7 @@ jobs:
 
       # The OIDC token behind the login lives only a few minutes, so log in again right before the database work.
       - name: Log into Azure (fresh token)
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ env.AZURE_TENANT_ID }}
@@ -283,7 +283,7 @@ jobs:
           tf-backend: ${{ secrets.TF_BACKEND }}
 
       - name: Log into Azure
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ env.AZURE_TENANT_ID }}
