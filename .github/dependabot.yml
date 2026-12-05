@@ -18,7 +18,8 @@ updates:
         update-types: [minor, patch]
 
   # NuGet, through Directory.Packages.props. The EF Core, ASP.NET Core and SqlClient families must move together: a major
-  # bump of one of them alone fails the build (NU1608), so wait for the rest to catch up.
+  # bump of one of them alone fails the build (NU1608). SqlClient and its Azure extension are named in WebApi.csproj and Directory.Packages.props: move
+  # both together, in one PR of your own.
   - package-ecosystem: nuget
     directory: /
     schedule:
@@ -26,11 +27,6 @@ updates:
     groups:
       nuget:
         update-types: [minor, patch]
-    ignore:
-      # SqlClient 8 needs EF Core's SqlServer provider to move to it first (it pins SqlClient 7.x; NU1608 otherwise), and the
-      # Azure sign-in path cannot be tried locally. Remove this when EF Core 11 depends on SqlClient 8.
-      - dependency-name: Microsoft.Data.SqlClient.Extensions.Azure
-        update-types: [version-update:semver-major]
 
   - package-ecosystem: npm
     directory: /src/UI
