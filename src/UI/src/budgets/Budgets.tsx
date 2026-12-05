@@ -3,6 +3,8 @@ import { ArrowRightOutlined, LeftOutlined, RightOutlined } from '@ant-design/ico
 import { Alert, Button, Grid as AntGrid, InputNumber, Popover, Select, Space, Spin, Typography } from 'antd'
 import { useSearchParams } from 'react-router'
 import { useExpenseCategories } from '../Queries'
+import { saveErrorMessage, statusOf } from '../apiErrors'
+import { useToday } from '../useToday'
 import type { ExpenseCategory } from '../lib/api/generated'
 import {
   MONTHS,
@@ -31,7 +33,7 @@ type NamedCategory = ExpenseCategory & { expenseCategoryID: number }
 
 const Budgets = () => {
   const [search, setSearch] = useSearchParams()
-  const today = useMemo(() => new Date(), [])
+  const today = useToday()
   const { year } = useMemo(() => parseBudgetParams(search, today), [search, today])
   const goToYear = (next: number) => setSearch(toBudgetSearch({ year: next }, today), { replace: true })
   const narrow = !AntGrid.useBreakpoint().md
@@ -116,9 +118,9 @@ const YearEditor = ({ year, today, narrow, onYear }: { year: number; today: Date
           showIcon
           style={{ marginBottom: 12 }}
           message={
-            (save.error as { status?: number } | null)?.status === 409
+            statusOf(save.error) === 409
               ? 'Another change got there first. Reload and try again.'
-              : 'Could not save the budgets.'
+              : saveErrorMessage(save.error, 'save the budgets')
           }
         />
       )}

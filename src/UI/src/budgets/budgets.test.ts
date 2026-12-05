@@ -100,8 +100,8 @@ describe('changedCells', () => {
 
 describe('totals', () => {
   it('sums a year and each month, without floating-point noise', () => {
-    expect(yearTotal([0.1, 0.2, null, ...Array(9).fill(null)])).toBe(0.3)
-    const grid: Grid = { 1: [10, null, ...Array(10).fill(null)], 2: [5.5, 1, ...Array(10).fill(null)] }
+    expect(yearTotal([0.1, 0.2, null, ...Array<null>(9).fill(null)])).toBe(0.3)
+    const grid: Grid = { 1: [10, null, ...Array<null>(10).fill(null)], 2: [5.5, 1, ...Array<null>(10).fill(null)] }
     expect(monthTotals(grid, [1, 2]).slice(0, 3)).toEqual([15.5, 1, 0])
     expect(monthTotals(grid, [1]).slice(0, 2)).toEqual([10, 0])
   })

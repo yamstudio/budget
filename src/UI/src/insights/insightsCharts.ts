@@ -1,6 +1,7 @@
 import { eachMonthOfInterval, format } from 'date-fns'
 import type { EChartsOption } from 'echarts'
 import type { BreakdownRow, BudgetComparisonRow } from '../lib/api/generated'
+import { roundCents, sumMoney } from '../money'
 
 /** Validated categorical palette (light surface), fixed order. */
 export const PALETTE = ['#3b72c2', '#f47230', '#12b58a', '#f2a600', '#ee7fac', '#0e93a8', '#6a4ce2', '#ec4647']
@@ -18,7 +19,7 @@ const labelOf = (row: BreakdownRow) => row.label
 /** Sums rows per group label, largest first. Negative or zero totals are dropped (nothing to show in a spending chart). */
 export const totalsByLabel = (rows: BreakdownRow[]): Slice[] => {
   const totals = new Map<string, number>()
-  for (const row of rows) totals.set(labelOf(row), (totals.get(labelOf(row)) ?? 0) + row.amount)
+  for (const row of rows) totals.set(labelOf(row), roundCents((totals.get(labelOf(row)) ?? 0) + row.amount))
   return [...totals]
     .map(([label, amount]) => ({ label, amount }))
     .filter((s) => s.amount > 0)
@@ -29,7 +30,7 @@ export const totalsByLabel = (rows: BreakdownRow[]): Slice[] => {
 export const topWithOther = (slices: Slice[], max = MAX_GROUPS): Slice[] => {
   if (slices.length <= max) return slices
   const rest = slices.slice(max - 1)
-  return [...slices.slice(0, max - 1), { label: OTHER_LABEL, amount: rest.reduce((sum, s) => sum + s.amount, 0) }]
+  return [...slices.slice(0, max - 1), { label: OTHER_LABEL, amount: sumMoney(rest.map((s) => s.amount)) }]
 }
 
 /** One color per label, assigned in rank order; "Other" is always gray. Build it once per view so every chart agrees. */
@@ -88,7 +89,7 @@ export const trendsOption = (
     const label = kept.has(labelOf(row)) ? labelOf(row) : OTHER_LABEL
     const perMonth = byLabel.get(label) ?? new Map<string, number>()
     const key = row.month.substring(0, 7)
-    perMonth.set(key, (perMonth.get(key) ?? 0) + row.amount)
+    perMonth.set(key, roundCents((perMonth.get(key) ?? 0) + row.amount))
     byLabel.set(label, perMonth)
   }
   const labels = [...colors.keys()].filter((l) => byLabel.has(l))
@@ -131,12 +132,12 @@ export interface Flow {
  * When spending exceeds income the gap appears as an extra "From savings" source so every node balances.
  */
 export const buildFlow = (incomes: Slice[], spending: Slice[], colors: Map<string, string>): Flow => {
-  const incomeTotal = incomes.reduce((sum, s) => sum + s.amount, 0)
-  const spendTotal = spending.reduce((sum, s) => sum + s.amount, 0)
+  const incomeTotal = sumMoney(incomes.map((s) => s.amount))
+  const spendTotal = sumMoney(spending.map((s) => s.amount))
   const sources = [...incomes]
-  if (spendTotal > incomeTotal) sources.push({ label: FROM_SAVINGS, amount: spendTotal - incomeTotal })
+  if (spendTotal > incomeTotal) sources.push({ label: FROM_SAVINGS, amount: roundCents(spendTotal - incomeTotal) })
   const targets = [...spending]
-  if (incomeTotal > spendTotal) targets.push({ label: LEFT_OVER, amount: incomeTotal - spendTotal })
+  if (incomeTotal > spendTotal) targets.push({ label: LEFT_OVER, amount: roundCents(incomeTotal - spendTotal) })
 
   const nodes: Flow['nodes'] = [
     ...sources.map((s) => ({ name: SOURCE_PREFIX + s.label, itemStyle: { color: OTHER_COLOR } })),

@@ -1,5 +1,6 @@
-import { format, isSameYear, isToday, isYesterday, parseISO } from 'date-fns'
+import { format, isSameDay, isSameYear, parseISO, subDays } from 'date-fns'
 import type { Expense, Income } from '../lib/api/generated'
+import { sumMoney } from '../money'
 
 export type EntryKind = 'expense' | 'income'
 export type TypeFilter = 'all' | EntryKind
@@ -111,15 +112,16 @@ export const filterActivity = (items: ActivityItem[], filter: ActivityFilter): A
 
 export const summarize = (items: ActivityItem[]) => ({
   count: items.length,
-  spent: items.filter((i) => i.kind === 'expense').reduce((sum, i) => sum + i.amount, 0),
-  earned: items.filter((i) => i.kind === 'income').reduce((sum, i) => sum + i.amount, 0),
+  spent: sumMoney(items.filter((i) => i.kind === 'expense').map((i) => i.amount)),
+  earned: sumMoney(items.filter((i) => i.kind === 'income').map((i) => i.amount)),
 })
 
 /** "Today", "Yesterday", "Fri, Nov 27", and with the year when it is not the current one. */
 export const dateLabel = (date: string, today: Date): string => {
   const day = parseISO(date)
-  if (isToday(day)) return 'Today'
-  if (isYesterday(day)) return 'Yesterday'
+  // Against the `today` we were given (not the clock), so the labels and the groups always agree about what today is.
+  if (isSameDay(day, today)) return 'Today'
+  if (isSameDay(day, subDays(today, 1))) return 'Yesterday'
   return format(day, isSameYear(day, today) ? 'EEE, MMM d' : 'EEE, MMM d, yyyy')
 }
 

@@ -17,7 +17,7 @@ export const useSaveBudgets = () => {
     mutationKey: ['saveBudgets'],
     mutationFn: (cells: BudgetCell[]) => api.saveBudgets(cells),
     onSuccess: async () => {
-      queryClient.invalidateQueries({ queryKey: ['budgetComparison'] })
+      void queryClient.invalidateQueries({ queryKey: ['budgetComparison'] })
       await queryClient.invalidateQueries({ queryKey: ['budgets'] })
     },
   })

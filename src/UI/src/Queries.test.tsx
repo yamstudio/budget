@@ -10,10 +10,12 @@ const api = vi.hoisted(() => ({
   deleteExpense: vi.fn(),
   createVendor: vi.fn(),
   createIncome: vi.fn(),
+  updateExpenseCategory: vi.fn(),
 }))
 vi.mock('./lib/api/generated', () => api)
 
-const { useCreateExpense, useCreateIncome, useCreateVendor, useDeleteExpense, useUpdateExpense } = await import('./Queries')
+const { useCreateExpense, useCreateIncome, useCreateVendor, useDeleteExpense, useUpdateExpense, useUpdateExpenseCategory } =
+  await import('./Queries')
 
 const JAN = ['expenses', '2025-01-01', '2025-01-31']
 const FEB = ['expenses', '2025-02-01', '2025-02-28']
@@ -145,5 +147,21 @@ describe('vendor creation', () => {
     await act(() => result.current.mutateAsync({ displayName: 'New', description: '' }))
 
     expect(queryClient.getQueryData(['vendors'])).toBeUndefined()
+  })
+})
+
+describe('expense category edits', () => {
+  it('refresh the start-from suggestions, which name categories, as well as the lists and insights', async () => {
+    const templates = ['expenseTemplates', '2025-01-31']
+    queryClient.setQueryData(templates, [])
+    queryClient.setQueryData(['expenseCategories'], [])
+    api.updateExpenseCategory.mockResolvedValue({ expenseCategoryID: 1, displayName: 'x', description: '' })
+    const { result } = renderHook(() => useUpdateExpenseCategory(queryClient), { wrapper })
+
+    await act(() => result.current.mutateAsync({ expenseCategoryID: 1, displayName: 'x', description: '' }))
+
+    expect(isInvalidated(templates)).toBe(true)
+    expect(isInvalidated(['expenseCategories'])).toBe(true)
+    expect(expenseInsightsInvalidated()).toEqual([true, true])
   })
 })

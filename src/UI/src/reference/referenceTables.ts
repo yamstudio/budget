@@ -1,5 +1,7 @@
 import { QueryClient, useMutation, useQuery } from '@tanstack/react-query'
 import * as api from '../lib/api/generated'
+import { EXPENSE_TEMPLATES_KEY, LOOKUP_STALE_MS } from '../Queries'
+import { saveErrorMessage, statusOf } from '../apiErrors'
 import type { TableKey } from './referenceParams'
 import type { ReferenceRow } from './referenceRows'
 
@@ -98,13 +100,14 @@ export const REFERENCE_TABLES: ReferenceTable[] = [
 
 export const tableByKey = (key: TableKey) => REFERENCE_TABLES.find((table) => table.key === key)!
 
-export const useReferenceRows = (table: ReferenceTable) => useQuery({ queryKey: table.queryKey, queryFn: table.fetch, staleTime: Infinity })
+export const useReferenceRows = (table: ReferenceTable) =>
+  useQuery({ queryKey: table.queryKey, queryFn: table.fetch, staleTime: LOOKUP_STALE_MS })
 
 /** Names appear in server-side aggregates too, so a rename or delete must refresh those. */
-const INSIGHT_KEYS = ['expenseBreakdown', 'incomeBreakdown', 'budgetComparison']
+const INSIGHT_KEYS = ['expenseBreakdown', 'incomeBreakdown', 'budgetComparison', EXPENSE_TEMPLATES_KEY]
 const refresh = (queryClient: QueryClient, table: ReferenceTable) => {
-  queryClient.invalidateQueries({ queryKey: table.queryKey })
-  queryClient.invalidateQueries({ predicate: ({ queryKey }) => INSIGHT_KEYS.includes(queryKey[0] as string) })
+  void queryClient.invalidateQueries({ queryKey: table.queryKey })
+  void queryClient.invalidateQueries({ predicate: ({ queryKey }) => INSIGHT_KEYS.includes(queryKey[0] as string) })
 }
 
 /** Create (no id) or rename/update (with id) a row. */
@@ -122,8 +125,11 @@ export const useDeleteReferenceRow = (queryClient: QueryClient, table: Reference
     onSuccess: () => refresh(queryClient, table),
   })
 
-/** A message for a failed save or delete. The API answers 409 when a row is still in use. */
+/**
+ * A message for a failed save or delete. Only a refused delete (409) means "still used"; every other failure says what
+ * actually happened (the server's reason, a server problem, or no connection).
+ */
 export const referenceErrorMessage = (error: unknown, table: ReferenceTable, action: 'save' | 'delete') =>
-  (error as { status?: number } | null)?.status === 409
+  action === 'delete' && statusOf(error) === 409
     ? `This ${table.singular} is still used by ${table.usedBy}, so it can't be deleted. Change or delete those first.`
-    : `Could not ${action} the ${table.singular}. Check your connection and try again.`
+    : saveErrorMessage(error, `${action} the ${table.singular}`)

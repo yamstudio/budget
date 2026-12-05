@@ -3,6 +3,10 @@ import { addMonths, format, startOfMonth } from 'date-fns'
 import * as api from './lib/api/generated'
 import type { Expense, ExpenseCategory, ExpenseInput, Income, IncomeInput, Vendor } from './lib/api/generated'
 import type { ExpenseGrouping, IncomeGrouping } from './lib/api/enums'
+import { useToday } from './useToday'
+
+/** How long a list of lookup rows (vendors, categories, ...) is trusted. Finite, so a change made on another device shows up on focus. */
+export const LOOKUP_STALE_MS = 300_000
 
 export const useExpenses = (fromDate: Date, toDate: Date) =>
   useQuery({
@@ -131,34 +135,41 @@ export const useExpenseCategories = () =>
     initialData: undefined,
     queryKey: ['expenseCategories'],
     queryFn: () => api.getExpenseCategories(),
-    staleTime: Infinity,
+    staleTime: LOOKUP_STALE_MS,
   })
 
+/** Marks the insight figures stale. Deliberately not awaited: the mutation is done once the server answered, the refetch happens behind it. */
 const invalidateBreakdowns = (queryClient: QueryClient, kind: 'expenseBreakdown' | 'incomeBreakdown') => {
-  if (kind === 'expenseBreakdown') queryClient.invalidateQueries({ queryKey: ['budgetComparison'] })
-  return queryClient.invalidateQueries({ queryKey: [kind] })
+  if (kind === 'expenseBreakdown') void queryClient.invalidateQueries({ queryKey: ['budgetComparison'] })
+  void queryClient.invalidateQueries({ queryKey: [kind] })
 }
 
-export const useExpenseTemplates = () =>
-  useQuery({
+/** Frequent past expenses, offered as starting points. They name lookup rows, so anything that renames or deletes one must refresh them. */
+export const EXPENSE_TEMPLATES_KEY = 'expenseTemplates'
+
+export const useExpenseTemplates = () => {
+  const today = useToday()
+  const to = format(today, 'yyyy-MM-dd')
+  return useQuery({
     initialData: undefined,
-    queryKey: ['expenseTemplates'],
+    queryKey: [EXPENSE_TEMPLATES_KEY, to],
     queryFn: () =>
-      api.getExpenseTemplates(format(startOfMonth(addMonths(today, -6)), 'yyyy-MM-dd'), format(today, 'yyyy-MM-dd'), 3, 10, {
+      api.getExpenseTemplates(format(startOfMonth(addMonths(today, -6)), 'yyyy-MM-dd'), to, 3, 10, {
         aggregateByAmount: true,
         aggregateByExpenseCategory: true,
         aggregateByPaymentMethod: true,
         aggregateByVendor: true,
       }),
-    staleTime: Infinity,
+    staleTime: LOOKUP_STALE_MS,
   })
+}
 
 export const useIncomeCategories = () =>
   useQuery({
     initialData: undefined,
     queryKey: ['incomeCategories'],
     queryFn: () => api.getIncomeCategories(),
-    staleTime: Infinity,
+    staleTime: LOOKUP_STALE_MS,
   })
 
 export const useIncomeSources = () =>
@@ -166,7 +177,7 @@ export const useIncomeSources = () =>
     initialData: undefined,
     queryKey: ['incomeSources'],
     queryFn: () => api.getIncomeSources(),
-    staleTime: Infinity,
+    staleTime: LOOKUP_STALE_MS,
   })
 
 export const usePaymentMethods = () =>
@@ -174,31 +185,30 @@ export const usePaymentMethods = () =>
     initialData: undefined,
     queryKey: ['paymentMethods'],
     queryFn: () => api.getPaymentMethods(),
-    staleTime: Infinity,
+    staleTime: LOOKUP_STALE_MS,
   })
 
 export const useVendors = () =>
-  useQuery({ initialData: undefined, queryKey: ['vendors'], queryFn: () => api.getVendors(), staleTime: Infinity })
+  useQuery({ initialData: undefined, queryKey: ['vendors'], queryFn: () => api.getVendors(), staleTime: LOOKUP_STALE_MS })
 export const useCreateVendor = (queryClient: QueryClient) =>
   useMutation({
     mutationKey: ['createVendor'],
     mutationFn: (createVendorRequest: Omit<Vendor, 'vendorID'>) => api.createVendor(createVendorRequest),
     onSuccess: (data) => {
-      const vendors = queryClient.getQueryData(['vendors']) as Vendor[] | undefined
+      const vendors = queryClient.getQueryData<Vendor[]>(['vendors'])
       if (vendors) {
         queryClient.setQueryData(['vendors'], [...vendors, data])
       }
     },
   })
 
-export const today = new Date()
-
 export const useUpdateExpenseCategory = (queryClient: QueryClient) =>
   useMutation({
     mutationKey: ['updateExpenseCategory'],
     mutationFn: (category: ExpenseCategory) => api.updateExpenseCategory(category.expenseCategoryID!, category),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['expenseCategories'] })
+      void queryClient.invalidateQueries({ queryKey: ['expenseCategories'] })
+      void queryClient.invalidateQueries({ queryKey: [EXPENSE_TEMPLATES_KEY] })
       invalidateBreakdowns(queryClient, 'expenseBreakdown')
     },
   })

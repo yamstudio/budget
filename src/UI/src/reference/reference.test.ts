@@ -12,6 +12,7 @@ import {
   visibleDescription,
 } from './referenceRows'
 import type { ReferenceRow } from './referenceRows'
+import { REFERENCE_TABLES, referenceErrorMessage } from './referenceTables'
 
 const row = (displayName: string | null, description: string | null = displayName): ReferenceRow => ({ displayName, description })
 
@@ -62,7 +63,7 @@ describe('toRow', () => {
     expect(toRow({ displayName: 'Visa' })).toEqual({ displayName: 'Visa', description: 'Visa' })
   })
   it('carries the necessity only when there is one', () => {
-    expect(toRow({ displayName: 'Rent', description: '', necessity: 'Essential' as never })).toHaveProperty('necessity', 'Essential')
+    expect(toRow({ displayName: 'Rent', description: '', necessity: 'Essential' })).toHaveProperty('necessity', 'Essential')
     expect(toRow({ displayName: 'Rent', description: '' })).not.toHaveProperty('necessity')
   })
 })
@@ -137,5 +138,26 @@ describe('vendor location', () => {
     expect(locationSummary({ kind: VendorKind.Remote })).toBe('Remote')
     expect(locationSummary({ kind: VendorKind.Physical, city: 'Springfield', region: 'IL' })).toBe('Physical · Springfield, IL')
     expect(locationSummary({ kind: VendorKind.Individual, city: 'Shelbyville', region: ' ' })).toBe('Individual · Shelbyville')
+  })
+})
+
+describe('referenceErrorMessage', () => {
+  const vendors = REFERENCE_TABLES.find((t) => t.key === 'vendors')!
+  const http = (status: number, data?: unknown) => Object.assign(new Error('http'), { status, data })
+
+  it('explains a refused delete (409) as "still used"', () => {
+    expect(referenceErrorMessage(http(409), vendors, 'delete')).toMatch(/still used by expenses/)
+  })
+
+  it('does not blame "still used" for a failed save, whatever its status', () => {
+    expect(referenceErrorMessage(http(409), vendors, 'save')).not.toMatch(/still used/)
+    expect(referenceErrorMessage(http(400, { errors: { DisplayName: ['too long'] } }), vendors, 'save')).toBe(
+      'Could not save the vendor: too long'
+    )
+  })
+
+  it('blames the connection only when nothing answered', () => {
+    expect(referenceErrorMessage(new TypeError('Failed to fetch'), vendors, 'delete')).toMatch(/Check your connection/)
+    expect(referenceErrorMessage(http(500), vendors, 'delete')).toMatch(/server had a problem/)
   })
 })

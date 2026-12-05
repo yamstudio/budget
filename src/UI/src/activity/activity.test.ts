@@ -154,6 +154,15 @@ describe('summarize', () => {
     const items = buildActivity([expense(1, '2026-11-01', 10.25), expense(2, '2026-11-02', 4.75)], [income(3, '2026-11-03', 100)], names)
     expect(summarize(items)).toEqual({ count: 3, spent: 15, earned: 100 })
   })
+
+  it('sums cents exactly (0.1 + 0.2 is not 0.30000000000000004)', () => {
+    const items = buildActivity(
+      [expense(1, '2026-11-01', 0.1), expense(2, '2026-11-02', 0.2)],
+      [income(3, '2026-11-03', 0.7), income(4, '2026-11-03', 0.1)],
+      names
+    )
+    expect(summarize(items)).toEqual({ count: 4, spent: 0.3, earned: 0.8 })
+  })
 })
 
 describe('dates', () => {
@@ -165,6 +174,15 @@ describe('dates', () => {
     expect(dateLabel(iso(yesterday), now)).toBe('Yesterday')
     expect(dateLabel('2020-03-04', new Date(2026, 10, 27))).toBe('Wed, Mar 4, 2020')
     expect(dateLabel('2026-03-04', new Date(2026, 10, 27))).toBe('Wed, Mar 4')
+  })
+
+  it('labels relative to the day it is given, not the clock (a page left open past midnight)', () => {
+    const lastNight = new Date(2026, 10, 27, 23, 59)
+    const thisMorning = new Date(2026, 10, 28, 0, 1)
+    expect(dateLabel('2026-11-27', lastNight)).toBe('Today')
+    expect(dateLabel('2026-11-27', thisMorning)).toBe('Yesterday')
+    expect(dateLabel('2026-11-28', thisMorning)).toBe('Today')
+    expect(dateLabel('2026-11-26', thisMorning)).toBe('Thu, Nov 26')
   })
 
   it('groups consecutive items by date', () => {
