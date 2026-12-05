@@ -17,3 +17,13 @@ html {
     font-size: 1rem !important;
   }
 }
+
+/* Four tabs must fit on a phone: the default header padding and tab spacing leave room for only two. */
+@media (max-width: 575px) {
+  .ant-layout-header {
+    padding-inline: 8px !important;
+  }
+  .ant-layout-header .ant-menu-item {
+    padding-inline: 12px !important;
+  }
+}

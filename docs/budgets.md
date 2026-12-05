@@ -1,6 +1,6 @@
 # Budgets: design
 
-Status: **API implemented (model, migration, bulk endpoint, Insights); the UI is not built yet.** This document is the contract for the budgets feature: the model, the rules the API enforces, the Insights semantics, the one-time migration and the UI shape. Read `CLAUDE.md` first for the project-wide rules.
+Status: **implemented: model, bulk endpoint, Insights and a first version of the grid page (`/budgets`).** This document is the contract for the budgets feature: the model, the rules the API enforces, the Insights semantics and the UI shape. Read `CLAUDE.md` first for the project-wide rules.
 
 Examples here are invented (Example Subscription, Example Seasonal, made-up amounts). Keep it that way: no real categories or amounts in this repository.
 
@@ -58,44 +58,31 @@ For a chosen date range, **every month the range touches counts in full**: a ran
 
 Computed from the rows when read:
 
-- **Running out:** a category whose budget has **fewer than 30 days left**: the end of its latest budgeted month is less than 30 days after today (or already past), and no later month has a row. The UI shows "next period is not set yet" with a way to open the grid and fill it. Today's date is passed in, never read during render (lint rule).
+- **Running out:** a category whose budget has **fewer than 30 days left**: the end of its latest budgeted month is less than 30 days after today, and no later month has a row. A budget whose last month is before last month is taken as stopped on purpose and is not flagged, so a retired category does not nag forever. The UI shows "next period is not set yet" with a way to open the grid and fill it. Today's date is passed in, never read during render (lint rule).
 - **Gaps:** months between a category's first and last budgeted month with no row. Informational; a gap is a valid state.
 
-## One-time migration (destructive, owner decision)
+## How the old shape was replaced
 
-The old shape (`FromDate`, `ToDate`, `Amount` as a total for the range) is replaced in place, in the same table. This deliberately overrides the usual "migrations are additive" rule: production holds only a handful of yearly rows, and a second table would cost more than it protects.
-
-The migration expands the old rows by SQL **inside the migration**, so no real numbers are ever committed:
-
-1. Copy the existing rows to a temporary table.
-2. Delete the rows, drop `FromDate` and `ToDate` and their indexes, add `Month`, add the unique index.
-3. For each copied row, insert one row per calendar month the old range touches, splitting the old total evenly in cents. A total that does not divide evenly leaves a few cents over; they go one cent each to the first months, so months differ by at most one cent and the sum equals the old total exactly. In practice the legacy rows are whole-year ranges (12 ways); a range that did not align to whole months counts each month it touches as a whole month (an approximation, only for legacy rows).
-4. If two old rows of one category touch the same month, their amounts are added into that month's row.
-
-Safety, because production has a 7-day point-in-time restore and **no long-term backup**:
-
-- Before the release, export the current rows to a file **outside the repository** (a SQL read against production through the owner's usual route; never commit or paste the output).
-- Run the migration against the local database with synthetic old-shape rows first, including an unaligned range, two rows in one category that touch the same month, and a total that does not divide evenly. Tests assert the sums.
-- Production migrations run from CI only after the owner's approval (`docs/migrations.md`). Rollback of this one is a restore or a re-import from the export; the migration's `Down` cannot reconstruct the old ranges and says so.
-- Code that reads the new shape ships in the same release as the migration. Insights and the budget endpoints must not run against the old shape.
+Budgets used to be `FromDate`..`ToDate` ranges with a total amount. Migration `BudgetMonthRows` expanded each row in place into one row per month it touched (the total split evenly in cents, leftover cents to the first months; rows of one category touching the same month are added; a row ending before it starts was dropped) and removed the range columns. It was a deliberately destructive exception to the additive-migrations rule (`docs/migrations.md`), tested on synthetic old-shape rows in `BudgetMigrationTests`, and `Down` is not supported.
 
 ## UI
 
-Follow the Lists page and Activity page shapes (side panel on desktop, bottom sheet on a phone). Check desktop and 390 px width.
+Route `/budgets` (`src/UI/src/budgets/`), following the Lists and Activity shapes. Checked at desktop and 390 px width.
 
-- A **grid of categories by 12 months** for one year, with a year switcher. Cells are editable numbers; an empty cell means no budget.
-- A new year starts **prefilled from the previous year's amounts**, so you only change what changed (this is the budgets slice of the "better prefill" roadmap item). Saving sends only the cells that changed, through the bulk endpoint.
-- Row shortcuts, in plain words: **fill from this month to December**, **copy the previous month forward**, **clear a month**. "Fixed cost goes up in March" is "type 25 in March, fill to December".
-- Running-out hint: a banner above the grid when a category has no budget for the coming months, with a link to the next year's grid.
-- Splitting, filling and prefilling are **pure functions on a grid** (`budgets/` module, unit tested), as are the URL parameters (`parse*`/`to*Search` pair).
+- A **grid of categories by 12 months** for one year, with a year switcher (the year is in the URL). Cells are editable amounts; an empty cell means no budget. On a phone each category is a card with its months in three columns. A total row and a year total help to see the whole picture.
+- Edits are staged and saved together: "Save N changes" sends only the cells that changed through the bulk endpoint (an emptied cell deletes its row); "Discard" drops them. The year buttons are disabled while there are unsaved edits.
+- **Prefill is an explicit button**, not automatic: a year with no budgets shows "Fill from the previous year", which stages the previous year's amounts into the empty cells for you to adjust and save. Nothing is stored until you save.
+- Per-row shortcut: **copy a month's amount to all later months** ("goes up in March": type it in March, then fill forward).
+- **Running-out banner** above the grid when a category has fewer than 30 days of budget left (see "Derived hints"), with a button to open next year while viewing the current one.
+- Grid logic is pure and unit tested in `budgetGrid.ts`; the hint in `budgetHints.ts`; the URL state in `budgetParams.ts`; data access in `budgetQueries.ts`.
 - Budget vs. actual stays on Insights; showing a category's current-month progress next to Activity entries is a later slice and needs the owner's input first.
 
-## Slices
+## Next slices
 
-1. API: the new shape, migration (with tests on synthetic data), bulk endpoint, new Insights semantics, `openapi.json`. No UI. Done; it can ship before the UI because the app never edited budgets.
-2. Pure UI modules (grid operations, prefill, hints) with tests.
-3. A prototype of the grid for the owner to review, then the full page.
-4. Later: budget progress in Activity, other periods.
+- Prefill shortcuts beyond "fill forward" and "fill from the previous year" (for example repeat the last amount for the rest of the year across all categories).
+- Show which months a non-whole-month range counts, on Insights.
+- Budget progress next to Activity entries (needs the owner's input first).
+- Other periods (quarterly), only if needed.
 
 ## Open questions for the owner
 
