@@ -37,6 +37,20 @@ public class BudgetApiTests(ApiFixture api) : ApiTestBase(api)
     }
 
     [Fact]
+    public async Task Saving_the_same_new_cell_at_once_never_errors_and_leaves_one_row()
+    {
+        // Two saves can both see "no row" and both insert; the unique index (SQLSTATE 23505) stops the second, which must be a
+        // 409 rather than a 500. Whether a given run races or serialises, the outcome is one row and no server error.
+        var category = await CreateCategoryIdAsync();
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 8).Select(i => SaveAsync(new Cell(category, "2032-01-01", 10m + i))));
+
+        Assert.All(responses, r => Assert.True(r.StatusCode is HttpStatusCode.OK or HttpStatusCode.Conflict, $"got {(int)r.StatusCode}"));
+        Assert.Contains(responses, r => r.StatusCode == HttpStatusCode.OK);
+        Assert.Single(await GetAsync("2032-01-01", "2032-01-31"), b => b.ExpenseCategoryID == category);
+    }
+
+    [Fact]
     public async Task Deleting_a_cell_that_does_not_exist_is_a_no_op_and_zero_is_a_real_budget()
     {
         var category = await CreateCategoryIdAsync();

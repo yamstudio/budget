@@ -2,10 +2,18 @@
 
 Never put connection strings, hostnames or credentials in this repo.
 
+The app now targets Postgres. The sections on applying to production below still describe the Azure SQL pipeline and stay as they are until cutover: **do not release this branch to that pipeline**. The release docs get rewritten with the Postgres deploy.
+
 ## Local development (safe, automated)
-- `scripts/dev-db.zsh up` starts a throwaway SQL Server container (Podman). `scripts/dev-api.zsh` starts it if needed and runs the API against it.
+- `scripts/dev-db.zsh up` starts a throwaway Postgres 17 container (Podman). `scripts/dev-api.zsh` starts it if needed and runs the API against it.
 - In Development against a local DB, the API applies pending migrations and seeds synthetic data into an empty DB on startup (`Data/DevSeeder.cs`). `scripts/dev-db.zsh reset` wipes it.
-- The API refuses to start against a non-local DB unless it runs on Azure App Service (`Data/LocalDatabaseGuard.cs`). This also blocks `dotnet ef` commands, because the EF tools start the app.
+- The API refuses to start against a non-local DB unless `BUDGET_ALLOW_REMOTE_DB=1` is set (`Data/LocalDatabaseGuard.cs`); there is no hosting exemption. Local means a unix-socket directory (a host starting with `/`, how production will connect: `Host=<socket dir>;Username=<unix user>;Database=<name>`, no password), `localhost` or a loopback address. This also blocks `dotnet ef` commands, because the EF tools start the app.
+
+## The Postgres baseline
+The SQL Server migration history is gone; one `Baseline` migration creates the whole schema for Postgres (money `numeric(18,2)`, dates `date`, coordinates `numeric(9,6)`). Foreign keys are `RESTRICT`: the database refuses to delete a row that is still used. Future migrations are additive as before.
+
+## One-off data move (SQL Server to Postgres)
+`tools/DataMove` (referenced by nothing; delete `tools/` after cutover) moves the real data: `export` reads SQL Server through `DATAMOVE_SOURCE` and writes a file outside any repository, mode 600; `import` fills an empty Postgres database through the app's context and keeps every id; `verify` compares row counts and money sums per month and per category between what SQL Server reported, the file and Postgres. `tools/DataMove/rehearse.zsh` runs all three on synthetic data in throwaway containers. Running it against the real database needs the owner's explicit say-so (a non-local source also needs `DATAMOVE_ALLOW_REMOTE_SOURCE=1`). After the import, compare the Insights endpoints before and after.
 
 ## Creating a migration
 1. Change the model.

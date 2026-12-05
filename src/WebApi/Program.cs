@@ -23,10 +23,10 @@ builder.Services.AddOpenApi(options =>
 });
 var connectionString = builder.Configuration.GetConnectionString("BudgetDbConnection");
 var isLocalDatabase = LocalDatabaseGuard.EnsureSafe(connectionString);
-// Azure SQL drops connections now and then (failovers, throttling); retry transient errors. Safe here because no code opens its own
+// Retry transient database errors (a restart of the server, a dropped connection). Safe here because no code opens its own
 // transaction: every write is a single SaveChanges, which EF runs as one atomic unit and can repeat. If a manual transaction is ever added,
 // wrap it in db.Database.CreateExecutionStrategy().ExecuteAsync(...).
-builder.Services.AddDbContext<BudgetDbContext>(options => options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure()));
+builder.Services.AddDbContext<BudgetDbContext>(options => options.UseNpgsql(connectionString, npgsql => npgsql.EnableRetryOnFailure()));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 // One shape for every error: RFC 9457 problem details, with no exception text outside Development.
 builder.Services.AddProblemDetails();

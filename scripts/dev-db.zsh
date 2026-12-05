@@ -1,34 +1,34 @@
 #!/usr/bin/env zsh
-# Manage the throwaway local SQL Server used for development and tests.
+# Manage the throwaway local Postgres used for development and tests.
 # Usage: scripts/dev-db.zsh up|down|reset|status
-# The SA password is generated on first use and stored OUTSIDE the repo in
+# The password is generated on first use and stored OUTSIDE the repo in
 # ${XDG_CONFIG_HOME:-~/.config}/budget-dev/db.env (chmod 600). Never commit it.
 set -euo pipefail
 
-NAME=budget-dev-sql
-VOLUME=budget-dev-sql-data
-IMAGE=mcr.microsoft.com/mssql/server:2022-latest
+NAME=budget-dev-pg
+VOLUME=budget-dev-pg-data
+IMAGE=docker.io/library/postgres:17
 PORT=14333
 ENV_DIR=${XDG_CONFIG_HOME:-$HOME/.config}/budget-dev
 ENV_FILE=$ENV_DIR/db.env
 
 write_env_file() {
   mkdir -p $ENV_DIR && chmod 700 $ENV_DIR
-  local pw="$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')aA1!"
+  local pw="$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')"
   umask 077
   cat > $ENV_FILE <<ENVEOF
 DEV_DB_PASSWORD=$pw
-ConnectionStrings__BudgetDbConnection='Server=127.0.0.1,$PORT;Database=Budget;User Id=sa;Password=$pw;TrustServerCertificate=True'
+ConnectionStrings__BudgetDbConnection='Host=127.0.0.1;Port=$PORT;Database=Budget;Username=postgres;Password=$pw'
 ENVEOF
 }
 
 wait_ready() {
-  print "Waiting for SQL Server to accept connections..."
-  for i in {1..150}; do
-    if [[ "$(podman logs $NAME 2>&1)" == *"ready for client connections"* ]]; then print "Ready."; return 0; fi
+  print "Waiting for Postgres to accept connections..."
+  for i in {1..60}; do
+    if podman exec $NAME pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; then print "Ready."; return 0; fi
     sleep 2
   done
-  print -u2 "Timed out waiting for SQL Server. See: podman logs $NAME"; return 1
+  print -u2 "Timed out waiting for Postgres. See: podman logs $NAME"; return 1
 }
 
 case ${1:-} in
@@ -41,9 +41,9 @@ case ${1:-} in
       fi
       [[ -f $ENV_FILE ]] || write_env_file
       source $ENV_FILE
-      podman run -d --name $NAME -p 127.0.0.1:$PORT:1433 \
-        -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=$DEV_DB_PASSWORD \
-        -v $VOLUME:/var/opt/mssql $IMAGE >/dev/null
+      podman run -d --name $NAME -p 127.0.0.1:$PORT:5432 \
+        -e POSTGRES_PASSWORD=$DEV_DB_PASSWORD \
+        -v $VOLUME:/var/lib/postgresql/data $IMAGE >/dev/null
     fi
     wait_ready
     print "Local DB up on 127.0.0.1:$PORT. Run the API with scripts/dev-api.zsh"

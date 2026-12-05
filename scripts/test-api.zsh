@@ -1,5 +1,5 @@
 #!/usr/bin/env zsh
-# Run the API integration tests against the local dev SQL Server (never prod).
+# Run the API integration tests against the local dev Postgres (never prod).
 # Each run creates and drops its own uniquely named database on that server.
 set -euo pipefail
 cd ${0:A:h}/..

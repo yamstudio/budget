@@ -151,7 +151,7 @@ public class InsightsApiController(BudgetDbContext context) : ControllerBase
                 Actual = actual.GetValueOrDefault(id),
             })
             .OrderByDescending(r => r.Actual)
-            .ThenBy(r => r.Label)
+            .ThenBy(r => r.Label, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
 

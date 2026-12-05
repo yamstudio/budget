@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using YamStudio.Belfast.WebApi.Budgets;
 using YamStudio.Belfast.WebApi.Data;
 using YamStudio.Belfast.WebApi.Models;
@@ -16,8 +16,6 @@ public record BudgetCell(int ExpenseCategoryID, DateOnly Month, decimal? Amount 
 [ApiController]
 public class BudgetApiController(BudgetDbContext context) : ControllerBase
 {
-    private const int UniqueIndexViolation = 2601;
-    private const int UniqueConstraintViolation = 2627;
 
     /// <summary>Rows whose month falls in the range; the range is widened to whole months.</summary>
     [HttpGet(Name = "Get Budgets")]
@@ -95,7 +93,7 @@ public class BudgetApiController(BudgetDbContext context) : ControllerBase
         {
             await context.SaveChangesAsync();
         }
-        catch (DbUpdateException e) when (e.InnerException is SqlException { Number: UniqueIndexViolation or UniqueConstraintViolation })
+        catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
             return Conflict("Another change saved a budget for the same category and month. Reload and try again.");
         }
