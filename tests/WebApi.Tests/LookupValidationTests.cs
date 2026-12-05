@@ -54,37 +54,54 @@ public class LookupValidationTests(ApiFixture api) : ApiTestBase(api)
         Assert.True(created.GetProperty(idProperty).GetInt32() > 0);
     }
 
+    private static readonly (string Why, string Body)[] BadBodies =
+    [
+        ("no body", ""),
+        ("empty object", "{}"),
+        ("missing name", """{"description":"d"}"""),
+        ("missing description", """{"displayName":"n"}"""),
+        ("null name", """{"displayName":null,"description":"d"}"""),
+        ("blank name", """{"displayName":"","description":"d"}"""),
+        ("whitespace name", """{"displayName":"   ","description":"d"}"""),
+        ("name too long", $$"""{"displayName":"{{new string('x', 65)}}","description":"d"}"""),
+        ("description too long", $$"""{"displayName":"n","description":"{{new string('x', 257)}}"}"""),
+        ("name is a number", """{"displayName":5,"description":"d"}"""),
+        ("not json", "not json"),
+    ];
+
+    /// <summary>Every lookup endpoint crossed with every bad body, so each pair is its own test.</summary>
+    public static TheoryData<string, string, string, string> LookupsWithBadBodies()
+    {
+        var data = new TheoryData<string, string, string, string>();
+        foreach (var (url, idProperty) in new[]
+        {
+            ("/api/vendors", "vendorID"),
+            ("/api/payment-methods", "paymentMethodID"),
+            ("/api/expense-categories", "expenseCategoryID"),
+            ("/api/income-categories", "incomeCategoryID"),
+            ("/api/income-sources", "incomeSourceID"),
+        })
+        {
+            foreach (var (why, body) in BadBodies)
+            {
+                data.Add(url, idProperty, why, body);
+            }
+        }
+        return data;
+    }
+
     [Theory]
-    [MemberData(nameof(Lookups))]
-    public async Task Bodies_that_cannot_be_stored_are_refused_on_create_and_on_update(string url, string idProperty)
+    [MemberData(nameof(LookupsWithBadBodies))]
+    public async Task A_body_that_cannot_be_stored_is_refused_on_create_and_on_update(string url, string idProperty, string why, string body)
     {
         var existing = (await PostAsync<JsonElement>(url, new { displayName = Name(), description = "d" })).GetProperty(idProperty).GetInt32();
-        var tooLongName = new string('x', 65);
-        var tooLongDescription = new string('x', 257);
-        var bodies = new Dictionary<string, string>
-        {
-            ["no body"] = "",
-            ["empty object"] = "{}",
-            ["missing name"] = """{"description":"d"}""",
-            ["missing description"] = """{"displayName":"n"}""",
-            ["null name"] = """{"displayName":null,"description":"d"}""",
-            ["blank name"] = """{"displayName":"","description":"d"}""",
-            ["whitespace name"] = """{"displayName":"   ","description":"d"}""",
-            ["name too long"] = $$"""{"displayName":"{{tooLongName}}","description":"d"}""",
-            ["description too long"] = $$"""{"displayName":"n","description":"{{tooLongDescription}}"}""",
-            ["name is a number"] = """{"displayName":5,"description":"d"}""",
-            ["not json"] = "not json",
-        };
 
-        foreach (var (why, body) in bodies)
-        {
-            var create = await PostRawAsync(url, body);
-            Assert.True(create.StatusCode == HttpStatusCode.BadRequest || create.StatusCode == HttpStatusCode.UnsupportedMediaType, $"create, {why}: got {(int)create.StatusCode}");
-            var update = await Client.PutAsync($"{url}/{existing}", new StringContent(body, Encoding.UTF8, "application/json"));
-            Assert.True(update.StatusCode == HttpStatusCode.BadRequest || update.StatusCode == HttpStatusCode.UnsupportedMediaType, $"update, {why}: got {(int)update.StatusCode}");
-        }
+        var create = await PostRawAsync(url, body);
+        Assert.True(create.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.UnsupportedMediaType, $"create, {why}: got {(int)create.StatusCode}");
+        var update = await Client.PutAsync($"{url}/{existing}", new StringContent(body, Encoding.UTF8, "application/json"));
+        Assert.True(update.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.UnsupportedMediaType, $"update, {why}: got {(int)update.StatusCode}");
 
-        // None of that changed the stored row.
+        // It did not change the stored row.
         var listed = await Client.GetFromJsonAsync<List<JsonElement>>(url);
         Assert.Contains(listed!, row => row.GetProperty(idProperty).GetInt32() == existing && row.GetProperty("description").GetString() == "d");
     }
