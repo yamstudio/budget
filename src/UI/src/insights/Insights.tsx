@@ -13,6 +13,7 @@ import EChart from './EChart'
 import { breakdownHeight, breakdownOption, colorMap, formatMoney, topWithOther, totalsByLabel, trendsOption } from './insightsCharts'
 import { InsightsParams, InsightsView, activeFilterCount, parseInsightsParams, toSearchParams } from './insightsParams'
 import { QueryClient } from '@tanstack/react-query'
+import { failedToLoad } from '../apiErrors'
 
 const GROUP_LABELS: Record<ExpenseGrouping, string> = {
   [ExpenseGrouping.Category]: 'Category',
@@ -89,7 +90,7 @@ const Insights = ({ queryClient }: InsightsProps) => {
 
       {isBudget ? (
         <BudgetView params={params} range={range} narrow={narrow} />
-      ) : expenseQuery.isError || incomeQuery.isError ? (
+      ) : failedToLoad(expenseQuery) || failedToLoad(incomeQuery) ? (
         <Alert type="error" showIcon title="Could not load the data." />
       ) : expenseQuery.isPending || (isFlow && incomeQuery.isPending) ? (
         <Spin size="large" />

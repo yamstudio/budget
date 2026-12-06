@@ -4,6 +4,7 @@ import { useBudgetComparison } from '../Queries'
 import EChart from './EChart'
 import { budgetHeight, budgetOption, buildFlow, flowHeight, flowOption, formatMoney } from './insightsCharts'
 import type { InsightsParams } from './insightsParams'
+import { failedToLoad } from '../apiErrors'
 
 /** Budget versus actual spending per category. */
 export const BudgetView = ({
@@ -25,7 +26,7 @@ export const BudgetView = ({
   const rows = query.data ?? []
   const budget = rows.reduce((sum, r) => sum + r.budget, 0)
   const actual = rows.reduce((sum, r) => sum + r.actual, 0)
-  if (query.isError) return <Alert type="error" showIcon title="Could not load the data." />
+  if (failedToLoad(query)) return <Alert type="error" showIcon title="Could not load the data." />
   if (query.isPending) return <Spin size="large" />
   if (rows.length === 0) return <Empty description="No budgets or spending in this range with these filters." />
   return (

@@ -4,8 +4,6 @@ Budget is built to run on **union** (public repo `yamstudio/union`), a shared si
 
 **This repo is public.** Tenant, subscription and object ids, host names, the domain and union's own values never appear in a tracked file, log, comment or PR.
 
-**Not deployable yet:** the app has no sign-in of its own, and union provides none. Nothing may deploy this image before it does.
-
 ## The image
 
 `Containerfile` builds one arm64 image: the API, the built UI in `static/` next to it, and the migrate executable in `/migrate`. The UI and .NET build stages run on the build machine's architecture, so no emulation is needed. `.dockerignore` is a whitelist, so nothing outside the listed sources can reach a layer. There is no `USER` line on purpose: union runs the container with `--userns=keep-id`.
@@ -26,6 +24,21 @@ CI's `image` job builds it on an Arm runner and checks it with union's contract 
 - `GET /health` answers 200 only when the database answers. It needs no sign-in and carries no detail.
 - A CDN sits in front: API answers are `no-store`, and the built UI is `private`.
 - Settings passed at deploy can only be `APP_*`, `ASPNETCORE_*` or `DOTNET_*`, never `BUDGET_*`.
+
+## Sign-in
+
+Union signs nobody in, so the app does (`src/WebApi/Auth/SignIn.cs`).
+
+- OpenID Connect with Entra, authorization code and PKCE, as a public client: there is no client secret.
+- Settings, given at deploy: `APP_ENTRA_TENANT_ID`, `APP_ENTRA_CLIENT_ID`, `APP_ENTRA_OWNER_OBJECT_ID`, besides the platform's `APP_PUBLIC_URL`. If any is missing the app does not start. The app registration needs the redirect URI `<public address>/signin-oidc`.
+- One tenant and one owner, checked at sign-in and again on every request.
+- Everything needs a session except `/health`, `/signin`, the icons and the manifest. The image's `union.public-paths` label lists the same files, and a test keeps the two equal.
+- A signed-out page load goes to Entra. A signed-out `/api` call is a 401, never a redirect.
+- The session cookie `__Host-budget` is HttpOnly, Secure and SameSite Lax, and lasts eight hours from sign-in; use does not extend it.
+- A write the browser marks as coming from another origin (`Sec-Fetch-Site`) is refused: other apps share the parent domain.
+- A refused sign-in logs the error codes only, never the message, which can name ids or the account.
+- In the UI (`src/UI/src/session.ts`): when a read gets a 401 the page goes to sign-in and comes back. While a form is open or budget cells are unsaved, and after a failed save, the page stays and offers sign-in in a new tab.
+- Locally, `BUDGET_DEV_NO_AUTH=1` (set by `scripts/dev-api.zsh`) signs in a fixed development owner. The app refuses to start with it when `APP_SOCKET` is set.
 
 ## Migrations
 

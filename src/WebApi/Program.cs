@@ -1,12 +1,14 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+using YamStudio.Belfast.WebApi.Auth;
 using YamStudio.Belfast.WebApi.Data;
 using YamStudio.Belfast.WebApi.Hosting;
 using YamStudio.Belfast.WebApi.Http;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddUnionHosting();
+builder.AddSignIn();
 
 // Add services to the container.
 // Numbers are always JSON numbers (the default also accepts strings, which would widen every number type in the spec).
@@ -65,7 +67,9 @@ if (app.Environment.IsProduction())
 {
     app.UseHsts();
 }
-else
+// Everything mapped or added below needs the owner's session, except what SignIn names.
+app.UseSignIn();
+if (!app.Environment.IsProduction())
 {
     // The spec is for the generated client and tests; the production site has no reason to publish it.
     app.MapOpenApi();

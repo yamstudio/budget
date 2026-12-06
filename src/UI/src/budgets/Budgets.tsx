@@ -3,8 +3,9 @@ import { LeftOutlined, RightOutlined } from '@ant-design/icons'
 import { Alert, Button, Grid as AntGrid, Space, Spin, Typography } from 'antd'
 import { useSearchParams } from 'react-router'
 import { useExpenseCategories } from '../Queries'
-import { saveErrorMessage, statusOf } from '../apiErrors'
+import { failedToLoad, saveErrorMessage, statusOf } from '../apiErrors'
 import { useToday } from '../useToday'
+import { useKeepPage } from '../session'
 import { CardList, GridTable } from './BudgetGrid'
 import type { NamedCategory } from './BudgetCells'
 import { changedCells, fillEmptyFrom, gridFromRows, hasAnyBudget, monthStart, monthTotals } from './budgetGrid'
@@ -62,11 +63,12 @@ const YearEditor = ({ year, today, narrow, onYear }: { year: number; today: Date
   )
 
   const dirty = changes.length > 0
+  useKeepPage(dirty)
   const onSave = () => save.mutate(changes, { onSuccess: () => setDraft(null) })
   const edit = (next: Grid) => setDraft(next)
   const canPrefill = !dirty && !hasAnyBudget(saved) && hasAnyBudget(previous)
 
-  if (categoriesQuery.isError || yearQuery.isError) return <Alert type="error" showIcon title="Could not load the budgets." />
+  if (failedToLoad(categoriesQuery) || failedToLoad(yearQuery)) return <Alert type="error" showIcon title="Could not load the budgets." />
   if (categoriesQuery.isPending || yearQuery.isPending) return <Spin size="large" style={{ display: 'block', margin: '48px auto' }} />
 
   return (

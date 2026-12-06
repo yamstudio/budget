@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Alert, Button, Form, Input, Modal, Popconfirm, Select, Space } from 'antd'
 import { ExpenseNecessity, VendorKind } from '../lib/api/enums'
 import LocationFields from './LocationFields'
+import { useKeepPage } from '../session'
 import { DESCRIPTION_MAX, NAME_MAX, toRow, validateCoordinates, validateName, visibleDescription } from './referenceRows'
 import type { ReferenceRow, ReferenceValues } from './referenceRows'
 import { referenceErrorMessage, useDeleteReferenceRow, useSaveReferenceRow } from './referenceTables'
@@ -45,6 +46,7 @@ const RowForm = ({
   editing: Editing
   onClose: () => void
 }) => {
+  useKeepPage()
   const queryClient = useQueryClient()
   const save = useSaveReferenceRow(queryClient, table)
   const remove = useDeleteReferenceRow(queryClient, table)

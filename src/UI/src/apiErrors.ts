@@ -10,6 +10,13 @@ const isHttpError = (error: unknown): error is HttpErrorLike =>
 /** The HTTP status of a failed call, or undefined when there was no answer at all (offline, server unreachable). */
 export const statusOf = (error: unknown): number | undefined => (isHttpError(error) ? error.status : undefined)
 
+/**
+ * Whether a query's failure should take the place of its content. Not when the session ended while something is already on
+ * screen: that stays, with whatever is being edited, and the session banner says what to do.
+ */
+export const failedToLoad = (query: { isError: boolean; error: unknown; data: unknown }): boolean =>
+  query.isError && !(statusOf(query.error) === 401 && query.data !== undefined)
+
 const MAX_MESSAGE = 200
 
 /**
@@ -39,6 +46,7 @@ export const serverReason = (error: unknown): string | undefined => {
 export const saveErrorMessage = (error: unknown, what = 'save'): string => {
   const status = statusOf(error)
   if (status === undefined) return `Could not ${what}. Check your connection and try again.`
+  if (status === 401) return `Could not ${what}: your session has ended. Sign in, then try again.`
   if (status >= 500) return `Could not ${what}: the server had a problem. Try again in a moment.`
   const reason = serverReason(error)
   return reason ? `Could not ${what}: ${reason}` : `Could not ${what}: the server did not accept it.`

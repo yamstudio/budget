@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { saveErrorMessage, serverReason, statusOf } from './apiErrors'
+import { failedToLoad, saveErrorMessage, serverReason, statusOf } from './apiErrors'
 
 const http = (status: number, data?: unknown) => Object.assign(new Error('http'), { status, data })
 
@@ -51,5 +51,18 @@ describe('saveErrorMessage', () => {
       'Could not save: amount must be greater than zero.'
     )
     expect(saveErrorMessage(http(400))).toBe('Could not save: the server did not accept it.')
+  })
+})
+
+describe('session ended', () => {
+  it('says so for a save', () => {
+    expect(saveErrorMessage(http(401))).toBe('Could not save: your session has ended. Sign in, then try again.')
+  })
+
+  it('does not replace content that is already on screen, but any other failure still does', () => {
+    expect(failedToLoad({ isError: true, error: http(401), data: [1] })).toBe(false)
+    expect(failedToLoad({ isError: true, error: http(401), data: undefined })).toBe(true)
+    expect(failedToLoad({ isError: true, error: http(500), data: [1] })).toBe(true)
+    expect(failedToLoad({ isError: false, error: null, data: [1] })).toBe(false)
   })
 })

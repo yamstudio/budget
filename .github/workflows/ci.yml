@@ -91,10 +91,20 @@ jobs:
       - name: Archive it as a deployment does
         shell: bash
         run: podman save --format docker-archive localhost/budget:ci | gzip -n > "$RUNNER_TEMP/budget.tar.gz"
+      # The app refuses to start without sign-in settings, so the check gets invented, well-formed ones.
+      - name: Invented sign-in settings for the check
+        shell: bash
+        run: |
+          {
+            echo "APP_ENTRA_TENANT_ID=$(uuidgen)"
+            echo "APP_ENTRA_CLIENT_ID=$(uuidgen)"
+            echo "APP_ENTRA_OWNER_OBJECT_ID=$(uuidgen)"
+          } > "$RUNNER_TEMP/contract.env"
       - name: Check the platform contract
         uses: yamstudio/union/.github/actions/contract@f88928c3458427ebb863239dd2576e86eb90aed3  # union master
         with:
           archive: ${{ runner.temp }}/budget.tar.gz
+          env-file: ${{ runner.temp }}/contract.env
       # A release deploys this very archive, so what ships is what passed the check.
       - name: Keep the archive for a deploy
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7

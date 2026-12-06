@@ -8,6 +8,7 @@ import { useReferenceRows } from './referenceTables'
 import type { ReferenceTable } from './referenceTables'
 import RowDialog from './RowDialog'
 import type { Editing } from './RowDialog'
+import { failedToLoad } from '../apiErrors'
 
 const MUTED = COLORS.muted
 
@@ -34,7 +35,7 @@ const ReferenceList = ({ table, q, onSearch }: { table: ReferenceTable; q: strin
         </Button>
       </Space.Compact>
 
-      {rowsQuery.isError ? (
+      {failedToLoad(rowsQuery) ? (
         <Alert type="error" showIcon title="Could not load the list." style={{ marginTop: 16 }} />
       ) : rowsQuery.isPending ? (
         <Spin size="large" style={{ display: 'block', margin: '48px auto' }} />

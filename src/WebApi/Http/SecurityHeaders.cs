@@ -32,9 +32,8 @@ public static class SecurityHeaders
                     if (context.Request.Path.StartsWithSegments("/api")) headers.TryAdd("Cache-Control", "no-store");
                     headers.TryAdd("Content-Security-Policy", ContentSecurityPolicy);
                     headers.TryAdd("X-Content-Type-Options", "nosniff");
-                    // Two hosts need a Referer. App Service sign-in (Easy Auth) refuses a POST without one on same-origin requests (so
-                    // not "no-referrer"). OpenStreetMap's tile and geocoding servers block requests without one (so not "same-origin"
-                    // either). This is the browsers' default: full URL to the same site, only the origin to other sites.
+                    // OpenStreetMap's tile and geocoding servers block requests without a Referer (so neither "no-referrer" nor
+                    // "same-origin"). The Azure App Service site also refuses a same-origin POST without one. This is the browsers' default: full URL to the same site, only the origin to other sites.
                     headers.TryAdd("Referrer-Policy", "strict-origin-when-cross-origin");
                     return Task.CompletedTask;
                 });
