@@ -2,14 +2,14 @@
 # Manage the throwaway local Postgres used for development and tests.
 # Usage: scripts/dev-db.zsh up|down|reset|status
 # The password is generated on first use and stored OUTSIDE the repo in
-# ${XDG_CONFIG_HOME:-~/.config}/budget-dev/db.env (chmod 600). Never commit it.
+# ${XDG_CONFIG_HOME:-~/.config}/budget/db.env (chmod 600). Never commit it.
 set -euo pipefail
 
 NAME=budget-dev-pg
 VOLUME=budget-dev-pg-data
 IMAGE=docker.io/library/postgres:17
 PORT=14333
-ENV_DIR=${XDG_CONFIG_HOME:-$HOME/.config}/budget-dev
+ENV_DIR=${XDG_CONFIG_HOME:-$HOME/.config}/budget
 ENV_FILE=$ENV_DIR/db.env
 
 write_env_file() {

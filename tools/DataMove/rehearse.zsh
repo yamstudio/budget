@@ -4,7 +4,7 @@
 # Passwords are generated per run and never printed. Nothing here touches any real database.
 set -euo pipefail
 cd ${0:A:h}/../..
-set -a; source ${XDG_CONFIG_HOME:-$HOME/.config}/budget-dev/db.env; set +a
+set -a; source ${XDG_CONFIG_HOME:-$HOME/.config}/budget/db.env; set +a
 
 NAME=budget-rehearse-sql
 PORT=14334

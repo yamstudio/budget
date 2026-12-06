@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.2",
   "info": {
-    "title": "WebApi | v1",
+    "title": "Budget | v1",
     "version": "1.0.0"
   },
   "paths": {
