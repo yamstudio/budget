@@ -7,10 +7,10 @@ Personal budgeting web app, single user, public repo. Three pages: **Activity** 
 **Moving from Azure App Service + Azure SQL to union** (a shared single-VM platform, public repo `yamstudio/union`; its `docs/APP-CONTRACT.md` is the interface). The code on `master` is already on Postgres; the live site still runs the last release, on Azure SQL. **Do not publish a release until the union deploy path is in:** `deploy.yml` and the release, migration and identity docs still describe the Azure pipeline, which cannot ship this code. Union's repository is read-only from here.
 
 The engineering foundation is done (local DB + prod guard, CI gates, API and UI tests, release-tag deploys, approval-gated infra and migrations, Terraform, no stored cloud credentials). Build features on it; do not redo it.
-- **How to work:** branch, make the change with tests, run the checks (Commands), open a PR, wait for `api`/`ui`, merge only when the owner says. Look at UI changes in a real browser (see "Looking at the UI"), at desktop and phone width.
+- **How to work:** branch, make the change with tests, run the checks (Commands), open a PR, wait for `api`/`ui`/`image`, merge only when the owner says. Look at UI changes in a real browser (see "Looking at the UI"), at desktop and phone width.
 - **Budgets are done** (released in v0.13.0; design and the list of possible improvements in `docs/budgets.md`). Improvements wait for the owner: polish of the grid, how budget progress should appear next to Activity entries, which months Insights counts. Next on the roadmap is the mobile experience.
 - **Owner item still open:** remove the production connection string from local user-secrets (the guard makes it inert).
-- **Background reading:** `docs/releasing.md`, `docs/migrations.md`, `docs/identities.md`, `infra/README.md`. Vendor places (kind, address, city, coordinates), the privacy rules for them and the planned map and Insights slices: `docs/vendor-places.md`.
+- **Background reading:** `docs/hosting.md`, `docs/releasing.md`, `docs/migrations.md`, `docs/identities.md`, `infra/README.md`. Vendor places (kind, address, city, coordinates), the privacy rules for them and the planned map and Insights slices: `docs/vendor-places.md`.
 
 ## What exists (map)
 - **Routes** (`src/UI/src/App.tsx`): `/activity` (home), `/insights`, `/budgets`, `/lists`. `/expenses` and `/incomes` redirect to filtered Activity, `/dashboards/*` to Insights.
@@ -35,10 +35,11 @@ The engineering foundation is done (local DB + prod guard, CI gates, API and UI 
 6. Long term: investment portfolio tracking.
 
 ## Layout
-- `src/WebApi/`: ASP.NET Core (net11.0) Web API, EF Core + Postgres (Npgsql), the built-in OpenAPI document (`Microsoft.AspNetCore.OpenApi`, served at `/openapi/v1.json` outside Production). One controller per entity in `Controllers/`, models in `Models/`, `Data/BudgetDbContext.cs`, EF migrations in `Migrations/`. In production it also serves the built UI from a `static/` folder next to the app.
+- `src/WebApi/`: ASP.NET Core (net11.0) Web API, EF Core + Postgres (Npgsql), the built-in OpenAPI document (`Microsoft.AspNetCore.OpenApi`, served at `/openapi/v1.json` outside Production). One controller per entity in `Controllers/`, models in `Models/`, `Data/BudgetDbContext.cs`, EF migrations in `Migrations/`. It also serves the built UI from a `static/` folder next to the app when there is one (`Hosting/StaticUi.cs`).
 - `src/UI/`: React 19 + TypeScript + Vite, Ant Design, Apache ECharts, Leaflet (vendor map), TanStack Query, React Router, dayjs. Data access lives in `src/Queries.ts`.
 - `src/WebApi/openapi.json`: the **committed** OpenAPI spec, the contract between API and UI. `OpenApiSpecTests` compares it with what the API serves and fails on any difference, so an API change always ships its spec change.
 - `src/UI/src/lib/api/generated.ts`: TypeScript client generated from that spec by oazapfts (`--optimistic`: a call returns the data directly and a non-2xx response throws an `HttpError` with `.status`). **Gitignored**; `npm run gen` creates it and `start`, `build`, `test`, `lint` and `check` run that first. `lib/api/enums.ts` gives the generated string-union enums (`VendorKind`, `ExpenseNecessity`, `ExpenseGrouping`, `IncomeGrouping`) runtime values with the same names.
+- `src/Migrate/`: the image's migrate executable. `Containerfile` and `.dockerignore` (a whitelist): the arm64 image union runs. How the app meets union's contract: `docs/hosting.md`.
 - `tests/WebApi.Tests/`: API integration tests.
 - `tools/`: `DataMove` and its tests, a one-off move of the data from SQL Server to Postgres (`docs/migrations.md`); the only user of the SQL Server driver.
 - `.github/workflows/`: `ci.yml` (PR and master checks, reused by the release), `deploy.yml` (release: infra, migrations, deploy), `infra-plan.yml` (read-only Terraform plan on PRs touching `infra/`), `verify-prod-db.yml`, `dependency-audit.yml`; composite actions in `.github/actions/` (`prod-sql`, `tf-config`).

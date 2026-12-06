@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\WebApi\YamStudio.Belfast.WebApi.csproj" />
+    <ProjectReference Include="..\..\src\Migrate\YamStudio.Belfast.Migrate.csproj" />
   </ItemGroup>
 
 </Project>

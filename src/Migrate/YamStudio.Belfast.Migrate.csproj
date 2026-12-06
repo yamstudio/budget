@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The image's migrate executable (docs/hosting.md): union runs it before a new version starts, with no network, as the app's
+       own user. It applies the EF migrations and exits; it is safe to run twice. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <StartupObject>YamStudio.Belfast.Migrate.Entry</StartupObject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WebApi\YamStudio.Belfast.WebApi.csproj" />
+  </ItemGroup>
+
+</Project>

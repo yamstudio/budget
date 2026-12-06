@@ -28,6 +28,8 @@ public static class SecurityHeaders
                 context.Response.OnStarting(() =>
                 {
                     var headers = context.Response.Headers;
+                    // Financial data: neither the CDN in front of the app nor the browser keeps an API answer.
+                    if (context.Request.Path.StartsWithSegments("/api")) headers.TryAdd("Cache-Control", "no-store");
                     headers.TryAdd("Content-Security-Policy", ContentSecurityPolicy);
                     headers.TryAdd("X-Content-Type-Options", "nosniff");
                     // Two hosts need a Referer. App Service sign-in (Easy Auth) refuses a POST without one on same-origin requests (so

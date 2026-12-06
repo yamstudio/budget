@@ -88,6 +88,32 @@ jobs:
       - name: Build
         run: npm run build
 
+  # The image union will run (docs/hosting.md): built for the host's architecture (arm64, hence the Arm runner), saved the way a
+  # deployment uploads it, then checked with the platform's own contract tool: descriptor, the exact container flags, a
+  # throwaway Postgres, the migration twice, the health path over the socket.
+  image:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - name: Build the image
+        run: podman build --tag localhost/budget:ci .
+      - name: Archive it as a deployment does
+        shell: bash
+        run: podman save --format docker-archive localhost/budget:ci | gzip -n > "$RUNNER_TEMP/budget.tar.gz"
+      - name: Check the platform contract
+        uses: yamstudio/union/.github/actions/contract@f88928c3458427ebb863239dd2576e86eb90aed3  # union master
+        with:
+          archive: ${{ runner.temp }}/budget.tar.gz
+      # A release deploys this very archive, so what ships is what passed the check.
+      - name: Keep the archive for a deploy
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: budget-image
+          path: ${{ runner.temp }}/budget.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
   terraform:
     runs-on: ubuntu-latest
     timeout-minutes: 10

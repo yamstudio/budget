@@ -1,5 +1,8 @@
 <Solution>
   <Folder Name="/src/" />
+  <Folder Name="/src/Migrate/">
+    <Project Path="src/Migrate/YamStudio.Belfast.Migrate.csproj" />
+  </Folder>
   <Folder Name="/src/WebApi/">
     <Project Path="src/WebApi/YamStudio.Belfast.WebApi.csproj" />
   </Folder>

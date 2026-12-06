@@ -16,6 +16,9 @@ updates:
     groups:
       actions:
         update-types: [minor, patch]
+    ignore:
+      # Union's actions are pinned to the commit the app was checked against; move them by hand, with the host's version in mind.
+      - dependency-name: yamstudio/union*
 
   # NuGet, through Directory.Packages.props. The EF Core, ASP.NET Core and SqlClient families must move together: a major
   # bump of one of them alone fails the build (NU1608). SqlClient and its Azure extension are versioned in Directory.Packages.props: move
