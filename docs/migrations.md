@@ -28,7 +28,7 @@ Migrations are applied by `.github/workflows/deploy.yml` when a release (see `do
 3. `deploy` runs only after `migrate` succeeded or was not needed. After deploying it smoke-checks that the app answers (a redirect to sign-in counts as up).
 Releases that do not touch migrations skip the approval gate entirely.
 
-CI also proves the exact `dotnet ef database update` command on a fresh database, twice (second run must be a no-op), on every PR.
+On union the image's migrate executable applies them instead (`docs/hosting.md`); tests and CI's `image` job run it twice on a fresh database.
 
 Rules:
 - Prefer additive migrations: the migration runs before the new code is deployed, so the old code must tolerate the new schema. Destructive changes are split into expand then contract across two releases.

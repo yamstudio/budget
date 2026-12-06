@@ -101,6 +101,7 @@ public sealed class UnionHostingTests(ApiFixture api) : ApiTestBase(api), IDispo
         Directory.CreateDirectory(Path.Combine(_scratch, "assets"));
         await File.WriteAllTextAsync(Path.Combine(_scratch, "index.html"), "<title>shell</title>", Ct);
         await File.WriteAllTextAsync(Path.Combine(_scratch, "assets", "app-1234.js"), "// built", Ct);
+        await File.WriteAllTextAsync(Path.Combine(_scratch, "manifest.webmanifest"), "{}", Ct);
         await using var factory = Factory(settings: ("BUDGET_UI_ROOT", _scratch));
         var client = factory.CreateClient();
 
@@ -110,6 +111,8 @@ public sealed class UnionHostingTests(ApiFixture api) : ApiTestBase(api), IDispo
             Assert.Contains("shell", await response.Content.ReadAsStringAsync(Ct));
             Assert.True(response.Headers.CacheControl is { Private: true, NoCache: true });
         }
+        var manifest = await client.GetAsync("/manifest.webmanifest", Ct);
+        Assert.Equal("application/manifest+json", manifest.Content.Headers.ContentType?.MediaType);
         var asset = await client.GetAsync("/assets/app-1234.js", Ct);
         Assert.True(asset.Headers.CacheControl is { Private: true, Public: false });
         Assert.Equal(TimeSpan.FromDays(365), asset.Headers.CacheControl!.MaxAge);

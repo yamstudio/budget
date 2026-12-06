@@ -48,16 +48,6 @@ jobs:
         run: dotnet test --project tests/WebApi.Tests --configuration Release
       - name: One-off data-move tool tests (synthetic data)
         run: dotnet test --project tools/DataMove.Tests --configuration Release
-      - name: Migration command dry run (apply twice; the second run must be a no-op)
-        shell: bash
-        run: |
-          check="${ConnectionStrings__BudgetDbConnection/Database=Budget;/Database=BudgetMigrateCheck;}"
-          dotnet tool restore
-          dotnet restore src/WebApi
-          dotnet ef database update --project src/WebApi --connection "$check"
-          out="$(dotnet ef database update --project src/WebApi --connection "$check" 2>&1)"
-          echo "$out"
-          [[ "$out" == *"already up to date"* ]] || { echo "second run was not a no-op"; exit 1; }
 
   ui:
     runs-on: ubuntu-latest

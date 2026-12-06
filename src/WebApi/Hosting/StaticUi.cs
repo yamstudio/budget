@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Net.Http.Headers;
 
@@ -15,8 +16,15 @@ public static class StaticUi
         if (!Directory.Exists(root)) return;
 
         var files = new PhysicalFileProvider(root);
+        var types = new FileExtensionContentTypeProvider();
+        types.Mappings[".webmanifest"] = "application/manifest+json";
         app.UseStaticFiles(
-            new StaticFileOptions { FileProvider = files, OnPrepareResponse = context => SetCacheHeaders(context.Context.Request.Path, context.Context.Response) }
+            new StaticFileOptions
+            {
+                FileProvider = files,
+                ContentTypeProvider = types,
+                OnPrepareResponse = context => SetCacheHeaders(context.Context.Request.Path, context.Context.Response),
+            }
         );
         // Any other page address opens the app (the router is client-side). An unknown API address stays a 404.
         app.MapFallback(context =>
