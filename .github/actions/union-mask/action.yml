@@ -1,0 +1,51 @@
+name: Mask union values
+description: >
+  Hides tenant values from this public repository's logs, before anything can print them. GitHub masks each secret only as a
+  whole, so the parts that could appear on their own (host names, the domain, the ids inside the app settings) are masked here.
+inputs:
+  deploy-object-id:
+    description: Object id of the deploy identity (the app's namespace; part of the uploaded archive's name)
+    required: true
+  deploy-url:
+    description: https://union.<domain>
+    required: true
+  images-url:
+    description: https URL of the images container
+    default: ''
+  app-env:
+    description: The JSON object of APP_* settings; when given, it must hold the three sign-in ids
+    default: ''
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        OBJECT_ID: ${{ inputs.deploy-object-id }}
+        DEPLOY_URL: ${{ inputs.deploy-url }}
+        IMAGES_URL: ${{ inputs.images-url }}
+        APP_ENV: ${{ inputs.app-env }}
+      run: |
+        mask() { if [[ -n "$1" ]]; then echo "::add-mask::$1"; fi; }
+        host_of() { local rest="${1#https://}"; echo "${rest%%/*}"; }
+
+        if [[ -z "$OBJECT_ID" || "$DEPLOY_URL" != https://union.* ]]; then
+          echo "The production environment lacks UNION_DEPLOY_OBJECT_ID or an https://union.<domain> UNION_DEPLOY_URL."
+          exit 1
+        fi
+        mask "$OBJECT_ID"
+        host="$(host_of "$DEPLOY_URL")"
+        mask "$host"
+        mask "${host#union.}"
+        if [[ -n "$IMAGES_URL" ]]; then
+          images="$(host_of "$IMAGES_URL")"
+          mask "$images"
+          mask "${images%%.*}"
+        fi
+        if [[ -n "$APP_ENV" ]]; then
+          for key in APP_ENTRA_TENANT_ID APP_ENTRA_CLIENT_ID APP_ENTRA_OWNER_OBJECT_ID; do
+            # jq's own error text could quote the secret, so it is discarded.
+            value="$(jq -er --arg key "$key" '.[$key] | strings | select(length > 0)' <<<"$APP_ENV" 2>/dev/null)" \
+              || { echo "UNION_APP_ENV must be a JSON object that sets $key."; exit 1; }
+            mask "$value"
+          done
+        fi

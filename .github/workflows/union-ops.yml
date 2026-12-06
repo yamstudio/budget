@@ -1,0 +1,54 @@
+name: Budget on union - status and rollback
+
+# Run by hand. `status` asks union which version runs and which is kept as the previous one; `rollback` swaps the two, and
+# running it again swaps back. A rollback never changes the schema, so migrations stay additive (docs/migrations.md).
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: What to ask union
+        type: choice
+        options:
+          - status
+          - rollback
+        default: status
+
+permissions:
+  contents: read
+
+concurrency:
+  group: union-deploy
+  cancel-in-progress: false
+
+jobs:
+  ops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # The identity trusts the environment, not a branch, so the ref is checked here as well.
+      - name: Require master or a v* tag
+        run: |
+          case "$GITHUB_REF" in
+            refs/heads/master | refs/tags/v[0-9]*) ;;
+            *) echo "Run this from master or a v* tag (got $GITHUB_REF)."; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - uses: ./.github/actions/union-mask
+        with:
+          deploy-object-id: ${{ secrets.UNION_DEPLOY_OBJECT_ID }}
+          deploy-url: ${{ secrets.UNION_DEPLOY_URL }}
+
+      - name: Ask union
+        uses: yamstudio/union/.github/actions/deploy@e54d1eab0516d0dde0d30e6947ca598f340b5d0c  # union master
+        with:
+          command: ${{ inputs.command }}
+          tenant-id: ${{ secrets.UNION_TENANT_ID }}
+          client-id: ${{ secrets.UNION_DEPLOY_CLIENT_ID }}
+          api-audience: ${{ secrets.UNION_API_AUDIENCE }}
+          deploy-url: ${{ secrets.UNION_DEPLOY_URL }}
