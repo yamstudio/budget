@@ -1,0 +1,14 @@
+# Copy to terraform.tfvars (gitignored) and fill in. Placeholders only here: the repository is public.
+subscription_id         = "00000000-0000-0000-0000-000000000000"
+tenant_id               = "00000000-0000-0000-0000-000000000000"
+web_resource_group      = "<resource group of the web app and the state account>"
+sql_server_name         = "<SQL server name>"
+tfstate_storage_account = "<state storage account>"
+github_repo_immutable   = "<owner>@<owner id>/<repo>@<repo id>"
+app_owner_object_id     = "00000000-0000-0000-0000-000000000000"
+signin_scope_id         = "00000000-0000-0000-0000-000000000000"
+
+union_public_host            = "budget.<union's domain>"
+union_api_client_id          = "<union identity layer output: api_client_id>"
+union_images_container_id    = "<union platform layer output: images_container_id>"
+union_image_writer_role_name = "<union platform layer output: image_writer_role_name>"

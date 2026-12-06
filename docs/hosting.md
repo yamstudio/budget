@@ -40,6 +40,10 @@ Union signs nobody in, so the app does (`src/WebApi/Auth/SignIn.cs`).
 - In the UI (`src/UI/src/session.ts`): when a read gets a 401 the page goes to sign-in and comes back. While a form is open or budget cells are unsaved, and after a failed save, the page stays and offers sign-in in a new tab.
 - Locally, `BUDGET_DEV_NO_AUTH=1` (set by `scripts/dev-api.zsh`) signs in a fixed development owner. The app refuses to start with it when `APP_SOCKET` is set.
 
+## Deploying
+
+A published release deploys, after approval, through union's pinned deploy action (`docs/releasing.md`); identities are in `docs/identities.md`.
+
 ## Migrations
 
 `union.migrate` names the migrate executable. For each deploy union dumps the database, then runs it with no network before the new version starts. It must be safe to repeat, and migrations stay additive. A failure leaves the running version in place.

@@ -50,3 +50,41 @@ variable "signin_scope_id" {
   type        = string
   description = "Id of the sign-in app registration's user_impersonation permission scope (tenant-specific, so not in the repo)."
 }
+
+# --- Budget on union (union.tf). Values come from the gitignored terraform.tfvars; see terraform.tfvars.example. ---
+
+variable "union_label" {
+  type        = string
+  description = "The app's host name label on union (also the unix user and the database name). Must match the image's union.label (the Containerfile's UNION_LABEL)."
+  default     = "budget"
+
+  validation {
+    condition     = can(regex("^[a-z][a-z0-9-]{1,23}$", var.union_label))
+    error_message = "union_label must match ^[a-z][a-z0-9-]{1,23}$."
+  }
+}
+
+variable "union_public_host" {
+  type        = string
+  description = "The app's public host name, <label>.<union's domain>: the sign-in redirect's host. Kept out of the repo: the repo is public."
+
+  validation {
+    condition     = can(regex("^[a-z][a-z0-9-]{1,23}\\.[a-z0-9.-]+$", var.union_public_host)) && startswith(var.union_public_host, "${var.union_label}.")
+    error_message = "union_public_host must be <union_label>.<domain>, the host name only (no scheme, no path)."
+  }
+}
+
+variable "union_api_client_id" {
+  type        = string
+  description = "Client id of union's API registration (union's identity layer publishes it). The deploy identity is granted its `deploy` role."
+}
+
+variable "union_images_container_id" {
+  type        = string
+  description = "Resource id of union's images container (union's platform output images_container_id)."
+}
+
+variable "union_image_writer_role_name" {
+  type        = string
+  description = "Name of union's custom write-only role (union's platform output image_writer_role_name)."
+}
