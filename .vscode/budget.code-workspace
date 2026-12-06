@@ -4,7 +4,9 @@
       "path": ".."
     }
   ],
-  "settings": {},
+  "settings": {
+    "dotnet.defaultSolution": "Belfast.slnx"
+  },
   "extensions": {
     "recommendations": [
       "ms-dotnettools.csharp",

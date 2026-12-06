@@ -11,7 +11,7 @@ Never put connection strings, hostnames or credentials in this repo.
 The SQL Server migration history is gone; one `Baseline` migration creates the whole schema for Postgres (money `numeric(18,2)`, dates `date`, coordinates `numeric(9,6)`). Foreign keys are `RESTRICT`: the database refuses to delete a row that is still used. Future migrations are additive as before.
 
 ## One-off data move (SQL Server to Postgres)
-`tools/DataMove` (referenced by nothing; delete `tools/` after cutover) moves the real data: `export` reads SQL Server through `DATAMOVE_SOURCE` and writes a file outside any repository, mode 600; `import` fills an empty Postgres database through the app's context and keeps every id; `verify` compares row counts and money sums per month and per category between what SQL Server reported, the file and Postgres. `tools/DataMove/rehearse.zsh` runs all three on synthetic data in throwaway containers. Running it against the real database needs the owner's explicit say-so (a non-local source also needs `DATAMOVE_ALLOW_REMOTE_SOURCE=1`). After the import, compare the Insights endpoints before and after.
+`tools/DataMove` moves the real data once, from the old Azure SQL database into union's Postgres, through a verified local copy and an encrypted file. The steps, their checks and how to back out: `tools/DataMove/README.md`. Running any of it against real data or cloud resources needs the owner's explicit say-so.
 
 ## Creating a migration
 1. Change the model.
