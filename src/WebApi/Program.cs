@@ -1,11 +1,12 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.FileProviders;
 using Microsoft.OpenApi;
 using YamStudio.Belfast.WebApi.Data;
+using YamStudio.Belfast.WebApi.Hosting;
 using YamStudio.Belfast.WebApi.Http;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.AddUnionHosting();
 
 // Add services to the container.
 // Numbers are always JSON numbers (the default also accepts strings, which would widen every number type in the spec).
@@ -23,7 +24,7 @@ builder.Services.AddOpenApi(options =>
         return Task.CompletedTask;
     });
 });
-var connectionString = builder.Configuration.GetConnectionString("BudgetDbConnection");
+var connectionString = DatabaseConnection.Resolve(builder.Configuration);
 var isLocalDatabase = LocalDatabaseGuard.EnsureSafe(connectionString);
 // Retry transient database errors (a restart of the server, a dropped connection). Safe here because no code opens its own
 // transaction: every write is a single SaveChanges, which EF runs as one atomic unit and can repeat. If a manual transaction is ever added,
@@ -37,14 +38,26 @@ builder.Services.AddControllers().AddJsonOptions(options => options.JsonSerializ
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment() && isLocalDatabase)
+// Building the EF model takes seconds on a small CPU; do it at start so the first health probe does not pay for it.
+app.Lifetime.ApplicationStarted.Register(() =>
+{
+    using var scope = app.Services.CreateScope();
+    _ = scope.ServiceProvider.GetRequiredService<BudgetDbContext>().Model;
+});
+
+if (DevSeeder.ShouldRun(app.Environment.IsDevelopment(), isLocalDatabase, app.Configuration.IsBehindUnion()))
 {
     using var scope = app.Services.CreateScope();
     DevSeeder.MigrateAndSeed(scope.ServiceProvider.GetRequiredService<BudgetDbContext>());
 }
 
 // Configure the HTTP request pipeline.
-// The first two come before everything else so that errors from any later step are caught and still carry the headers.
+if (app.Configuration.IsBehindUnion())
+{
+    // First, so that everything after it sees the request as the browser sent it. TLS ends at the edge: no HTTPS redirect here.
+    app.UseForwardedHeaders();
+}
+// These come before everything else so that errors from any later step are caught and still carry the headers.
 app.UseSecurityHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
@@ -58,23 +71,9 @@ else
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
-
+app.MapHealth();
 app.MapControllers();
-
-if (!app.Environment.IsProduction())
-{
-    app.MapFallbackToFile("/index.html");
-    app.UseDefaultFiles();
-    app.UseStaticFiles();
-}
-else
-{
-    var fileProvider = new PhysicalFileProvider(Path.Combine(Directory.GetCurrentDirectory(), "static"));
-    app.MapFallbackToFile("/index.html", new StaticFileOptions { FileProvider = fileProvider });
-    app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = fileProvider });
-    app.UseStaticFiles(new StaticFileOptions { FileProvider = fileProvider });
-}
+app.UseStaticUi();
 
 app.Run();
 

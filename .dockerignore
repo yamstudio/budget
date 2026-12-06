@@ -1,0 +1,16 @@
+# Whitelist: the build context holds only what the image needs. Everything else (infra, tfvars, exports, tests, tools, docs, git
+# history, local state) never reaches a build, so it cannot end up in a layer.
+*
+!global.json
+!Directory.Build.props
+!Directory.Packages.props
+!src/WebApi
+!src/Migrate
+!src/UI
+# Build output and local state inside the allowed folders.
+**/bin
+**/obj
+**/node_modules
+**/.env*
+src/UI/dist
+src/UI/src/lib/api/generated.ts
