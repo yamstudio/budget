@@ -24,6 +24,7 @@ import type { ActivityParams } from './activityParams'
 import { emptyValues } from './entryValues'
 import { vendorPlaceMap } from '../places'
 import { useToday } from '../useToday'
+import { failedToLoad } from '../apiErrors'
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
 
@@ -117,7 +118,7 @@ const Activity = () => {
           />
         </div>
 
-        {expenses.isError || incomes.isError ? (
+        {failedToLoad(expenses) || failedToLoad(incomes) ? (
           <Alert type="error" showIcon title="Could not load the entries." style={{ marginTop: 16 }} />
         ) : !ready ? (
           <Spin size="large" style={{ display: 'block', margin: '48px auto' }} />

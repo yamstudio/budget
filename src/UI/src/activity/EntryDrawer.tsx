@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { saveErrorMessage } from '../apiErrors'
+import { useKeepPage } from '../session'
 import { useKeyboardInset } from '../useKeyboardInset'
 import { Alert, Button, DatePicker, Drawer, Form, Grid, Input, InputNumber, Popconfirm, Segmented, Space, Tag } from 'antd'
 import dayjs from 'dayjs'
@@ -62,6 +63,7 @@ const EntryDrawer = ({ state, onClose, onDuplicate }: EntryDrawerProps) => {
 }
 
 const EntryForm = ({ state, onClose, onDuplicate }: Omit<EntryDrawerProps, 'state'> & { state: DrawerState }) => {
+  useKeepPage()
   const queryClient = useQueryClient()
   const [form] = Form.useForm<EntryValues>()
   const [error, setError] = useState<string | null>(null)

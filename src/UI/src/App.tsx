@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { QueryClient, QueryClientContext } from '@tanstack/react-query'
+import { QueryClientContext } from '@tanstack/react-query'
 import type { MenuProps } from 'antd'
 import { Flex, Layout, Menu } from 'antd'
 import { Navigate, Link, Route, Routes, useLocation, Outlet } from 'react-router'
@@ -7,9 +7,11 @@ import Activity from './activity/Activity'
 import Budgets from './budgets/Budgets'
 import Insights from './insights/Insights'
 import ReferenceData from './reference/ReferenceData'
+import SessionBanner from './SessionBanner'
+import { createQueryClient } from './session'
 
 const { Header, Content } = Layout
-const queryClient = new QueryClient({})
+const queryClient = createQueryClient()
 
 const AppContext = () => {
   return (
@@ -57,6 +59,7 @@ const App = () => {
     <Flex>
       <Layout style={{ height: '100vh', display: 'flex', width: '100%', minWidth: 0 }}>
         <AppHeader />
+        <SessionBanner queryClient={queryClient} />
         <Content style={{ flex: 1, display: 'flex', minWidth: 0 }}>
           <Routes>
             <Route path="/" element={<AppContext />}>

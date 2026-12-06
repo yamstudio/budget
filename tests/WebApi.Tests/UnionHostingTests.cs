@@ -17,6 +17,11 @@ public sealed class UnionHostingTests(ApiFixture api) : ApiTestBase(api), IDispo
         new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
         {
             b.UseEnvironment(environment);
+            // The platform socket refuses the development switch, so these hosts are configured with invented sign-in settings.
+            if (settings.Any(s => s.Key == "APP_SOCKET"))
+            {
+                foreach (var (key, value) in StubIdentityProvider.Settings) b.UseSetting(key, value);
+            }
             foreach (var (key, value) in settings) b.UseSetting(key, value);
         });
 
@@ -62,7 +67,7 @@ public sealed class UnionHostingTests(ApiFixture api) : ApiTestBase(api), IDispo
     [InlineData(false)]
     public async Task The_forwarded_proto_is_believed_only_behind_the_platform_socket(bool behindUnion)
     {
-        (string, string)[] settings = behindUnion ? [("APP_SOCKET", Path.Combine(_scratch, "app.sock"))] : [];
+        (string Key, string Value)[] settings = behindUnion ? [("APP_SOCKET", Path.Combine(_scratch, "app.sock"))] : [];
         await using var factory = Factory("Production", [("APP_PUBLIC_URL", PublicUrl), .. settings]);
         var client = factory.CreateClient();
 
