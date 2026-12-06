@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/WebApi/">
+    <Project Path="src/WebApi/YamStudio.Belfast.WebApi.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/WebApi.Tests/">
+    <Project Path="tests/WebApi.Tests/YamStudio.Belfast.WebApi.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/" />
+  <Folder Name="/tools/DataMove/">
+    <Project Path="tools/DataMove/DataMove.csproj" />
+  </Folder>
+</Solution>

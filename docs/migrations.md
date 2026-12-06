@@ -17,7 +17,7 @@ The SQL Server migration history is gone; one `Baseline` migration creates the w
 
 ## Creating a migration
 1. Change the model.
-2. With the local DB env loaded (`set -a; source ~/.config/budget-dev/db.env; set +a`): `dotnet tool restore` once, then `dotnet ef migrations add <Name> --project src/WebApi`.
+2. With the local DB env loaded (`set -a; source ~/.config/budget/db.env; set +a`): `dotnet tool restore` once, then `dotnet ef migrations add <Name> --project src/WebApi`.
 3. Start the API locally to confirm it applies cleanly, and commit the migration files with the PR.
 4. Destructive changes (drop/rename column, narrowing a type) go in two releases: expand (add new, dual-write), then contract (remove old) in a later release. The owner can decide on an exception for a small table: `BudgetMonthRows` rewrote the budget table in place (copy to a staging table, transform, drop it), with the rows exported first and the transformation tested on synthetic data. An exception needs the owner's explicit decision and a pre-release export, because the restore window is only 7 days.
 

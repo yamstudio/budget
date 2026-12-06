@@ -18,7 +18,7 @@ updates:
         update-types: [minor, patch]
 
   # NuGet, through Directory.Packages.props. The EF Core, ASP.NET Core and SqlClient families must move together: a major
-  # bump of one of them alone fails the build (NU1608). SqlClient and its Azure extension are named in WebApi.csproj and Directory.Packages.props: move
+  # bump of one of them alone fails the build (NU1608). SqlClient and its Azure extension are versioned in Directory.Packages.props: move
   # both together, in one PR of your own.
   - package-ecosystem: nuget
     directory: /

@@ -35,10 +35,10 @@ public class OpenApiSpecTests(ApiFixture api) : ApiTestBase(api)
     private static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Budget.sln")))
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "Belfast.slnx")))
         {
             dir = dir.Parent;
         }
-        return dir?.FullName ?? throw new InvalidOperationException("Budget.sln not found above the test output folder.");
+        return dir?.FullName ?? throw new InvalidOperationException("Belfast.slnx not found above the test output folder.");
     }
 }

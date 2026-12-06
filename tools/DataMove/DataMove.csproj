@@ -15,7 +15,7 @@
 
   <ItemGroup>
     <!-- The import goes through the app's own context, so the target schema and rules are the app's. -->
-    <ProjectReference Include="..\..\src\WebApi\WebApi.csproj" />
+    <ProjectReference Include="..\..\src\WebApi\YamStudio.Belfast.WebApi.csproj" />
   </ItemGroup>
 
 </Project>

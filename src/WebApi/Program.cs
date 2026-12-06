@@ -18,6 +18,8 @@ builder.Services.AddOpenApi(options =>
     options.AddDocumentTransformer((document, _, _) =>
     {
         document.Servers = [];
+        // Named after the product, not after the assembly.
+        document.Info.Title = "Budget | v1";
         return Task.CompletedTask;
     });
 });
