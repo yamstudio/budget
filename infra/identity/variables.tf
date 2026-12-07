@@ -8,12 +8,22 @@ variable "tenant_id" {
   description = "Entra tenant id."
 }
 
-variable "github_repo_immutable" {
+variable "state_resource_group" {
+  type        = string
+  description = "Resource group (created by hand) holding the Terraform state account."
+}
+
+variable "tfstate_storage_account" {
+  type        = string
+  description = "Name of the storage account holding this layer's Terraform state (in state_resource_group). Kept out of the repo: the repo is public."
+}
+
+variable "github_repo" {
   type        = string
   description = "The repository whose workflows may use the deploy identity, in the immutable-id form of the OIDC subject: <owner>@<owner id>/<repo>@<repo id>. The ids go only in the gitignored terraform.tfvars."
 
   validation {
-    condition     = can(regex("^[^/@]+@[0-9]+/[^/@]+@[0-9]+$", var.github_repo_immutable))
+    condition     = can(regex("^[^/@]+@[0-9]+/[^/@]+@[0-9]+$", var.github_repo))
     error_message = "Expected <owner>@<owner id>/<repo>@<repo id>, for example acme@123/widgets@456."
   }
 }
@@ -28,7 +38,6 @@ variable "app_owner_object_id" {
 variable "union_label" {
   type        = string
   description = "The app's host name label on union (also the unix user and the database name). Must match the image's union.label (the Containerfile's UNION_LABEL)."
-  default     = "budget"
 
   validation {
     condition     = can(regex("^[a-z][a-z0-9-]{1,23}$", var.union_label))

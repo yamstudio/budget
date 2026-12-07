@@ -31,7 +31,7 @@ public sealed class ApiFixture : IAsyncLifetime
             Database = $"BudgetTest_{Guid.NewGuid():N}",
         };
         var testConnection = builder.ConnectionString;
-        LocalDatabaseGuard.EnsureSafe(testConnection);
+        LocalDatabaseGuard.EnsureLocal(testConnection);
 
         _previousValue = baseConnection;
         Environment.SetEnvironmentVariable(ConnectionVariable, testConnection);

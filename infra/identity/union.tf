@@ -56,7 +56,7 @@ resource "azuread_application_federated_identity_credential" "union_deploy" {
   display_name   = "github-union-deploy"
   description    = "environment:production"
   issuer         = "https://token.actions.githubusercontent.com"
-  subject        = "repo:${var.github_repo_immutable}:environment:production"
+  subject        = "repo:${var.github_repo}:environment:production"
   audiences      = ["api://AzureADTokenExchange"]
 }
 

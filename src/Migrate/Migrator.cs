@@ -15,7 +15,7 @@ public static class Migrator
         try
         {
             connection = DatabaseConnection.Resolve(configuration);
-            LocalDatabaseGuard.EnsureSafe(connection);
+            LocalDatabaseGuard.EnsureLocal(connection);
         }
         catch (InvalidOperationException e)
         {

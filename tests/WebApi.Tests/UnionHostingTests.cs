@@ -133,10 +133,9 @@ public sealed class UnionHostingTests(ApiFixture api) : ApiTestBase(api), IDispo
     }
 
     [Theory]
-    [InlineData(true, true, false, true)]
-    [InlineData(true, true, true, false)] // the host's database is a local socket: never seed it
-    [InlineData(true, false, false, false)]
-    [InlineData(false, true, false, false)]
-    public void Invented_data_is_seeded_only_in_local_development(bool development, bool local, bool behindUnion, bool expected) =>
-        Assert.Equal(expected, DevSeeder.ShouldRun(development, local, behindUnion));
+    [InlineData(true, false, true)]
+    [InlineData(true, true, false)] // the host's database is a local socket: never seed it
+    [InlineData(false, false, false)]
+    public void Invented_data_is_seeded_only_in_local_development(bool development, bool behindUnion, bool expected) =>
+        Assert.Equal(expected, DevSeeder.ShouldRun(development, behindUnion));
 }

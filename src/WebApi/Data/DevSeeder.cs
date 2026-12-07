@@ -7,10 +7,10 @@ namespace YamStudio.Belfast.WebApi.Data;
 public static class DevSeeder
 {
     /// <summary>
-    /// Only in development, against a local database, and never on the host: its database is a unix socket, which counts as local,
-    /// and invented rows must not reach it even if the environment name is set wrong.
+    /// Only in development, and never on the host: its database is a unix socket, which counts as local to the guard, and
+    /// invented rows must not reach it even if the environment name is set wrong.
     /// </summary>
-    public static bool ShouldRun(bool isDevelopment, bool isLocalDatabase, bool isBehindUnion) => isDevelopment && isLocalDatabase && !isBehindUnion;
+    public static bool ShouldRun(bool isDevelopment, bool isBehindUnion) => isDevelopment && !isBehindUnion;
 
     public static void MigrateAndSeed(BudgetDbContext db)
     {

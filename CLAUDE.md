@@ -41,7 +41,7 @@ Budget improvements wait for the owner (`docs/budgets.md`, "Next slices").
 - `src/Migrate/`: the image's migrate executable. `Containerfile` and `.dockerignore` (a whitelist): the arm64 image union runs. How the app meets union's contract: `docs/hosting.md`.
 - `tests/WebApi.Tests/`: API integration tests.
 - `.github/workflows/`: `ci.yml` (PR and master checks, reused by the release), `deploy.yml` (release: checks, migration SQL for review, approval, deploy to union), `union-ops.yml` (status and rollback), `dependency-audit.yml`; the composite action `.github/actions/union-mask`.
-- `infra/identity/`: Terraform for the deploy identity and the sign-in app registration, **applied only by the owner from a laptop**. Read `docs/identities.md` before touching it or any Azure role. Never run `terraform apply` (or `destroy`, `import`, `state`) without the owner's explicit say-so; `plan` is fine.
+- `infra/identity/`: Terraform for the deploy identity, the sign-in app registration and the state storage, **applied only by the owner from a laptop**. Read `docs/identities.md` before touching it or any Azure role. `fmt`, `init -backend=false` and `validate` need no asking; `plan`, `output` or anything else using the owner's login only when the owner asks; never `apply`, `destroy`, `import` or `state`.
 - `docs/`: hosting, releasing, migrations, identities, budgets, vendor places. `scripts/`: dev database and API, API tests, UI screenshots. Root config: `Directory.Packages.props` (every NuGet package version, once: change versions there, never in a `.csproj`), `Directory.Build.props` (target framework, nullable, implicit usings for all projects), `global.json` (SDK pin; keep it in the same band as the target framework), `dotnet-tools.json` (EF tool), `.editorconfig`, `.gitattributes` (LF), `src/UI/.node-version`.
 - `Belfast.slnx` at root.
 
@@ -52,7 +52,7 @@ Budget improvements wait for the owner (`docs/budgets.md`, "Next slices").
 - GitHub holds **no cloud credentials**: the union workflows sign in with GitHub OIDC, and every tenant value is a secret of the `production` environment (`docs/identities.md`).
 
 ## Data safety rules (read first)
-- Never run the API, tests, `dotnet ef`, or any script against a non-local database. `LocalDatabaseGuard` enforces this at startup (local means a unix socket or loopback; only `BUDGET_ALLOW_REMOTE_DB=1` bypasses it). Never set that variable yourself.
+- Never run the API, tests, `dotnet ef`, or any script against a non-local database. `LocalDatabaseGuard` enforces this at startup (local means a unix socket or loopback; there is no override, and do not add one).
 - Never touch production data, the host or any cloud resource, approve the `production` environment, run the deploy or union-ops workflow, merge to `master`, or change CI/infra/secrets without the owner's explicit say-so. Creating a tag/release also needs the owner's explicit request in that session (see Git workflow).
 - Never print or commit connection strings, even the local one. Never commit real financial data.
 - This repo is public. Never write into a committed file, workflow, PR title/body or commit message anything that identifies the data or the production environment (ids, resource, server and account names, host names, the domain, the owner's login), or anything outside this app. Those values live only in gitignored files and GitHub secrets.

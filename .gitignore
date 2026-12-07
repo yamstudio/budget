@@ -1,16 +1,29 @@
-artifact/
 *.lscache
 
 # build output (any project)
 **/bin/
 **/obj/
 
-# Terraform
-infra/**/.terraform/
-infra/**/*.tfstate*
-infra/**/*.tfvars
-infra/**/crash.log
-infra/**/backend.hcl
+# Terraform: state and environment-specific values are never committed (the repo is public).
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+backend.hcl
+crash.log
+# Used only for a first apply with local state (docs/identities.md, "From nothing").
+override.tf
+*_override.tf
+
+# Secrets and keys
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.p12
+*.key
 
 # test output
 TestResults/

@@ -5,7 +5,7 @@ Never put connection strings, host names or credentials in this repo.
 ## Local development
 - `scripts/dev-db.zsh up` starts a throwaway Postgres 17 container (Podman). `scripts/dev-api.zsh` starts it if needed and runs the API against it.
 - In Development against a local DB, the API applies pending migrations and seeds synthetic data into an empty DB on startup (`Data/DevSeeder.cs`). `scripts/dev-db.zsh reset` wipes it.
-- The API refuses to start against a non-local DB unless `BUDGET_ALLOW_REMOTE_DB=1` is set (`Data/LocalDatabaseGuard.cs`). Local means a unix-socket directory (a host starting with `/`, how production connects, with no password), `localhost` or a loopback address. This also blocks `dotnet ef` commands, because the EF tools start the app.
+- The API refuses to start against a non-local DB, with no override (`Data/LocalDatabaseGuard.cs`). Local means a unix-socket directory (a host starting with `/`, how production connects, with no password), `localhost` or a loopback address. This also blocks `dotnet ef` commands, because the EF tools start the app.
 
 ## Schema
 Money is `numeric(18,2)`, dates are `date`, coordinates `numeric(9,6)`. Foreign keys are `RESTRICT`: the database refuses to delete a row that is still used.
@@ -22,4 +22,4 @@ Money is `numeric(18,2)`, dates are `date`, coordinates `numeric(9,6)`. Foreign 
 ## Applying to production
 union applies migrations during a deploy (`docs/releasing.md`): after the owner approves the `production` environment it dumps the database, then runs the image's migrate executable (`src/Migrate`) with no network, before the new version starts. The release run's summary shows the idempotent SQL for review. Tests and CI's `image` job run the executable twice on a fresh database.
 
-A failed migration fails the deploy and leaves the running version in place. union's dump from before the migration, and its daily offsite backup, are the ways back for the data; restoring is the owner's step (union's `docs/RUNBOOK.md`). Claude never approves the environment or sets `BUDGET_ALLOW_REMOTE_DB`.
+A failed migration fails the deploy and leaves the running version in place. union's dump from before the migration, and its daily offsite backup, are the ways back for the data; restoring is the owner's step (union's `docs/RUNBOOK.md`). Claude never approves the environment.

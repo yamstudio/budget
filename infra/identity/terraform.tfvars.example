@@ -1,9 +1,12 @@
-# Copy to terraform.tfvars (gitignored) and fill in. Placeholders only here: the repository is public.
-subscription_id       = "00000000-0000-0000-0000-000000000000"
-tenant_id             = "00000000-0000-0000-0000-000000000000"
-github_repo_immutable = "<owner>@<owner id>/<repo>@<repo id>"
-app_owner_object_id   = "00000000-0000-0000-0000-000000000000"
+# Copy to terraform.tfvars (gitignored) and fill in. Names only here; the repository is public.
+subscription_id         = "00000000-0000-0000-0000-000000000000"
+tenant_id               = "00000000-0000-0000-0000-000000000000"
+state_resource_group    = "<resource group holding the state account>"
+tfstate_storage_account = "<state storage account>"
+app_owner_object_id     = "00000000-0000-0000-0000-000000000000"
+github_repo             = "<owner>@<owner id>/<repo>@<repo id>" # the immutable OIDC subject form
 
+union_label                  = "budget" # the same as the image's UNION_LABEL
 union_public_host            = "budget.<union's domain>"
 union_api_client_id          = "<union identity layer output: api_client_id>"
 union_images_container_id    = "<union platform layer output: images_container_id>"
