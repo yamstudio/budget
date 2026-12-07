@@ -1,4 +1,4 @@
-# Whitelist: the build context holds only what the image needs. Everything else (infra, tfvars, exports, tests, tools, docs, git
+# Whitelist: the build context holds only what the image needs. Everything else (infra, tfvars, exports, tests, docs, git
 # history, local state) never reaches a build, so it cannot end up in a layer.
 *
 !global.json

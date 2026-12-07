@@ -1,6 +1,6 @@
 # Hosting
 
-Budget is built to run on **union** (public repo `yamstudio/union`), a shared single-VM host. Union's `docs/APP-CONTRACT.md` is the authority on what an app must be and what it gets; this file says how Budget meets it.
+Budget runs on **union** (public repo `yamstudio/union`), a shared single-VM host. Union's `docs/APP-CONTRACT.md` is the authority on what an app must be and what it gets; this file says how Budget meets it.
 
 **This repo is public.** Tenant, subscription and object ids, host names, the domain and union's own values never appear in a tracked file, log, comment or PR.
 
@@ -23,6 +23,7 @@ CI's `image` job builds it on an Arm runner and checks it with union's contract 
 - `LocalDatabaseGuard` accepts a unix socket or loopback only. Invented data is never seeded when `APP_SOCKET` is set.
 - `GET /health` answers 200 only when the database answers. It needs no sign-in and carries no detail.
 - A CDN sits in front: API answers are `no-store`, and the built UI is `private`.
+- Response headers can only be fully checked on the hosted site (save an entry, open the vendor map and use the address lookup).
 - Settings passed at deploy can only be `APP_*`, `ASPNETCORE_*` or `DOTNET_*`, never `BUDGET_*`.
 
 ## Sign-in

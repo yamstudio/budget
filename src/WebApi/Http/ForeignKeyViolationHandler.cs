@@ -10,8 +10,8 @@ namespace YamStudio.Belfast.WebApi.Http;
 /// message; this covers the window between their check and the write, and any path that forgot to check.
 /// </summary>
 /// <remarks>
-/// <c>IExceptionHandler</c> (ASP.NET Core 8+) replaces what used to be a try/catch in every action or a hand-written
-/// middleware: handlers are registered once, tried in order, and the first to return true ends the request.
+/// An <c>IExceptionHandler</c>, so no action needs a try/catch: handlers are registered once, tried in order, and the first to
+/// return true ends the request.
 /// </remarks>
 public sealed class ForeignKeyViolationHandler(IProblemDetailsService problems) : IExceptionHandler
 {

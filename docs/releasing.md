@@ -25,12 +25,14 @@ Actions, **Budget on union - status and rollback**, run from `master` or a `v*` 
 - `status`: which archive runs and which is kept as the previous one.
 - `rollback`: swaps the two; running it again swaps back. The schema is not rolled back, which is why migrations are additive.
 
-To put an older release back, run **Deploy Budget to union** by hand from that tag. A tag from before union carries the earlier Azure workflow and deploys to the old site, if it still exists.
+To put an older release back (`v1.0.0` or later), run **Deploy Budget to union** by hand from that tag.
 
-## One-time setup (owner)
-1. Apply the identity layer (`docs/identities.md`, "Union").
-2. GitHub environment `production`: add yourself as **required reviewer**; allow the `v*` tags and the `master` branch (for status and rollback).
-3. Set these as **secrets of that environment**. Pipe each value on standard input (`... | gh secret set NAME --env production`); `--body -` would store a literal `-`.
+## Configuration (owner)
+Needed again only when the repository, the identities or union's values change.
+
+1. Apply the identity layer (`docs/identities.md`).
+2. GitHub environment `production`: the owner as **required reviewer**; allowed refs are the `v*` tags and the `master` branch (for status and rollback).
+3. **Secrets of that environment.** Pipe each value on standard input (`... | gh secret set NAME --env production`); `--body -` would store a literal `-`.
 
    | Secret | Value |
    |---|---|
@@ -42,8 +44,9 @@ To put an older release back, run **Deploy Budget to union** by hand from that t
    | `UNION_IMAGES_URL` | union's `images_url` platform output |
    | `UNION_APP_ENV` | one line of JSON with `APP_ENTRA_TENANT_ID`, `APP_ENTRA_CLIENT_ID` (output `union_signin_client_id`) and `APP_ENTRA_OWNER_OBJECT_ID` |
 
-4. Branch protection of `master`: add `image` to the required checks.
-5. Run `status` before the first release. A 404 means the host runs an older union than the pinned client.
+4. Branch protection of `master` requires `api`, `ui` and `image`.
+
+A `status` call that answers 404 means the host runs an older union than the pinned client.
 
 ## Updating union's pin
 `ci.yml` (contract check), `deploy.yml` and `union-ops.yml` pin union's actions to one commit sha. Move all three together; Dependabot ignores them.

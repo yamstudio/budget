@@ -26,14 +26,12 @@ public class LocalDatabaseGuardTests
     public void Everything_else_is_not_local(string? connection) => Assert.False(LocalDatabaseGuard.IsLocal(connection));
 
     [Fact]
-    public void A_remote_host_is_refused_unless_overridden_and_no_app_service_exemption_exists()
+    public void A_remote_host_is_refused_unless_overridden()
     {
         var previous = Environment.GetEnvironmentVariable("BUDGET_ALLOW_REMOTE_DB");
-        var site = Environment.GetEnvironmentVariable("WEBSITE_SITE_NAME");
         try
         {
             Environment.SetEnvironmentVariable("BUDGET_ALLOW_REMOTE_DB", null);
-            Environment.SetEnvironmentVariable("WEBSITE_SITE_NAME", "anything"); // used to exempt App Service; must do nothing now
             Assert.Throws<InvalidOperationException>(() => LocalDatabaseGuard.EnsureSafe("Host=db.example.com;Database=b"));
 
             Environment.SetEnvironmentVariable("BUDGET_ALLOW_REMOTE_DB", "1");
@@ -42,7 +40,6 @@ public class LocalDatabaseGuardTests
         finally
         {
             Environment.SetEnvironmentVariable("BUDGET_ALLOW_REMOTE_DB", previous);
-            Environment.SetEnvironmentVariable("WEBSITE_SITE_NAME", site);
         }
     }
 

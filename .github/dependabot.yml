@@ -4,7 +4,7 @@ version: 2
 # bump is always its own PR. A red PR is usually an ecosystem that is not ready (a package family that must move together,
 # a peer dependency that has not caught up, a Terraform provider that renamed an attribute), not a bug: close it, or add an
 # ignore rule for that package's major below and revisit on purpose. Never loosen a check to get one green.
-# Infra changes (Terraform) are still approval-gated at release time.
+# Terraform is applied by the owner from a laptop, never by a release.
 updates:
   # Pinned GitHub Actions, in the workflows and in the composite actions. Keeps the SHA and the version comment current.
   - package-ecosystem: github-actions
@@ -20,9 +20,8 @@ updates:
       # Union's actions are pinned to the commit the app was checked against; move them by hand, with the host's version in mind.
       - dependency-name: yamstudio/union*
 
-  # NuGet, through Directory.Packages.props. The EF Core, ASP.NET Core and SqlClient families must move together: a major
-  # bump of one of them alone fails the build (NU1608). SqlClient and its Azure extension are versioned in Directory.Packages.props: move
-  # both together, in one PR of your own.
+  # NuGet, through Directory.Packages.props. The EF Core and ASP.NET Core families must move together: a major bump of one
+  # of them alone fails the build (NU1608).
   - package-ecosystem: nuget
     directory: /
     schedule:
@@ -44,9 +43,7 @@ updates:
         update-types: [version-update:semver-major]
 
   - package-ecosystem: terraform
-    directories:
-      - /infra
-      - /infra/identity
+    directory: /infra/identity
     schedule:
       interval: weekly
     groups:
