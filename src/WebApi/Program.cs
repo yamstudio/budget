@@ -27,7 +27,7 @@ builder.Services.AddOpenApi(options =>
     });
 });
 var connectionString = DatabaseConnection.Resolve(builder.Configuration);
-var isLocalDatabase = LocalDatabaseGuard.EnsureSafe(connectionString);
+LocalDatabaseGuard.EnsureLocal(connectionString);
 // Retry transient database errors (a restart of the server, a dropped connection). Safe here because no code opens its own
 // transaction: every write is a single SaveChanges, which EF runs as one atomic unit and can repeat. If a manual transaction is ever added,
 // wrap it in db.Database.CreateExecutionStrategy().ExecuteAsync(...).
@@ -47,7 +47,7 @@ app.Lifetime.ApplicationStarted.Register(() =>
     _ = scope.ServiceProvider.GetRequiredService<BudgetDbContext>().Model;
 });
 
-if (DevSeeder.ShouldRun(app.Environment.IsDevelopment(), isLocalDatabase, app.Configuration.IsBehindUnion()))
+if (DevSeeder.ShouldRun(app.Environment.IsDevelopment(), app.Configuration.IsBehindUnion()))
 {
     using var scope = app.Services.CreateScope();
     DevSeeder.MigrateAndSeed(scope.ServiceProvider.GetRequiredService<BudgetDbContext>());

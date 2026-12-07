@@ -12,9 +12,8 @@ terraform {
     }
   }
 
-  # Own state, in its OWN container (tfstate-identity), separate from ../ (container tfstate): this layer is applied
-  # by the owner from a laptop, never by CI, and no CI identity may have any right on this container.
-  # Names come from -backend-config=backend.hcl.
+  # State is in a private, Entra-only blob container that no workflow identity has any right on: this is applied by the owner
+  # from a laptop, never by CI. Names come from -backend-config=backend.hcl.
   backend "azurerm" {
     use_azuread_auth = true
   }

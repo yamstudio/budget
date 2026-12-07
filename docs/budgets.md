@@ -19,8 +19,8 @@ Table `Budget`, class `src/WebApi/Models/Budget.cs`. One row is **one category i
 
 | Field | Type | Meaning |
 |---|---|---|
-| `BudgetID` | int | Identity, as today. |
-| `ExpenseCategoryID` | int | The expense category (foreign key, as today). |
+| `BudgetID` | int | Identity. |
+| `ExpenseCategoryID` | int | The expense category (foreign key). |
 | `Month` | date | The first day of the month the budget is for. |
 | `Amount` | decimal(18,2) | The budget for that category in that month. Not negative. |
 
@@ -46,13 +46,11 @@ Examples (invented), as a grid:
 
 - `GET /api/budgets?from=&to=`: rows whose `Month` falls in the range (`from` and `to` are dates; the range is widened to whole months). **Both are required**; a missing one returns 400.
 - `PUT /api/budgets`: **bulk upsert**. The body is a list of `{ expenseCategoryID, month, amount }`; a null `amount` deletes that cell. One transaction: all cells are applied or none. Returns the stored rows for the cells sent. The same cell twice in one request is a 400.
-- The single-row `POST`, `PUT` and `DELETE` are removed; the bulk endpoint covers them. There is no other write path.
-
-`openapi.json` and the generated client change with this (`CLAUDE.md`, "After an API change").
+- The bulk endpoint is the only write path: there is no single-row `POST`, `PUT` or `DELETE`.
 
 ## Insights semantics
 
-For a chosen date range, **every month the range touches counts in full**: a range that starts or ends mid-month still counts that whole month's budget, and the range's spending is the range as chosen. So "year to date" on 15 June compares January to June's budgets with spending up to 15 June ("what is left of this month's budget"). Budgets are never cut by days: spending is lumpy (a bill paid on the first of the month), so a share of the days would mislead. Per category the result is the sum over its rows. Category and necessity filters apply as today; budget and spending are compared per category. A range that is not whole months overstates the budget side; the UI should say which months are counted.
+For a chosen date range, **every month the range touches counts in full**: a range that starts or ends mid-month still counts that whole month's budget, and the range's spending is the range as chosen. So "year to date" on 15 June compares January to June's budgets with spending up to 15 June ("what is left of this month's budget"). Budgets are never cut by days: spending is lumpy (a bill paid on the first of the month), so a share of the days would mislead. Per category the result is the sum over its rows. Category and necessity filters apply; budget and spending are compared per category. A range that is not whole months overstates the budget side; the UI should say which months are counted.
 
 ## Derived hints (nothing stored)
 
@@ -60,10 +58,6 @@ Computed from the rows when read:
 
 - **Running out:** a category whose budget has **fewer than 30 days left**: the end of its latest budgeted month is less than 30 days after today, and no later month has a row. A budget whose last month is before last month is taken as stopped on purpose and is not flagged, so a retired category does not nag forever. The UI shows "next period is not set yet" with a way to open the grid and fill it. Today's date is passed in, never read during render (lint rule).
 - **Gaps** (not built): months between a category's first and last budgeted month with no row. Informational only, since a gap is a valid state; nothing needs it yet.
-
-## How the old shape was replaced
-
-Budgets used to be `FromDate`..`ToDate` ranges with a total amount. Migration `BudgetMonthRows` expanded each row in place into one row per month it touched (the total split evenly in cents, leftover cents to the first months; rows of one category touching the same month are added; a row ending before it starts was dropped) and removed the range columns. It was a deliberately destructive exception to the additive-migrations rule (`docs/migrations.md`), tested on synthetic old-shape rows in `BudgetMigrationTests`, and `Down` is not supported.
 
 ## UI
 
@@ -84,6 +78,3 @@ Route `/budgets` (`src/UI/src/budgets/`), following the Lists and Activity shape
 - Budget progress next to Activity entries (needs the owner's input first).
 - Other periods (quarterly), only if needed.
 
-## Open questions for the owner
-
-None at the moment.

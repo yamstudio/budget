@@ -27,8 +27,7 @@ const cachedRanges = <T>(queryClient: QueryClient, key: EntryKey): CachedRange<T
 
 /**
  * Puts a created or updated entry where it belongs in every cached range: replaced in place (or appended) in the ranges that
- * cover its date, and removed from the ranges that do not. The last case is an entry moved to another date, which used to
- * leave a stale copy in the range of its old date.
+ * cover its date, and removed from the ranges that do not, so an entry moved to another date leaves no stale copy behind.
  */
 export const saveInRanges = <T extends Dated>(queryClient: QueryClient, key: EntryKey, row: T, idOf: (row: T) => number | undefined) => {
   const id = idOf(row)

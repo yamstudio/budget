@@ -26,26 +26,9 @@ public class LocalDatabaseGuardTests
     public void Everything_else_is_not_local(string? connection) => Assert.False(LocalDatabaseGuard.IsLocal(connection));
 
     [Fact]
-    public void A_remote_host_is_refused_unless_overridden_and_no_app_service_exemption_exists()
-    {
-        var previous = Environment.GetEnvironmentVariable("BUDGET_ALLOW_REMOTE_DB");
-        var site = Environment.GetEnvironmentVariable("WEBSITE_SITE_NAME");
-        try
-        {
-            Environment.SetEnvironmentVariable("BUDGET_ALLOW_REMOTE_DB", null);
-            Environment.SetEnvironmentVariable("WEBSITE_SITE_NAME", "anything"); // used to exempt App Service; must do nothing now
-            Assert.Throws<InvalidOperationException>(() => LocalDatabaseGuard.EnsureSafe("Host=db.example.com;Database=b"));
-
-            Environment.SetEnvironmentVariable("BUDGET_ALLOW_REMOTE_DB", "1");
-            Assert.False(LocalDatabaseGuard.EnsureSafe("Host=db.example.com;Database=b"));
-        }
-        finally
-        {
-            Environment.SetEnvironmentVariable("BUDGET_ALLOW_REMOTE_DB", previous);
-            Environment.SetEnvironmentVariable("WEBSITE_SITE_NAME", site);
-        }
-    }
+    public void A_remote_database_is_refused() =>
+        Assert.Throws<InvalidOperationException>(() => LocalDatabaseGuard.EnsureLocal("Host=db.example.com;Database=b"));
 
     [Fact]
-    public void A_local_database_passes_without_any_override() => Assert.True(LocalDatabaseGuard.EnsureSafe("Host=/run/postgresql;Database=b"));
+    public void A_local_database_passes() => LocalDatabaseGuard.EnsureLocal("Host=/run/postgresql;Database=b");
 }
