@@ -1,6 +1,8 @@
 using System.Net;
+
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc.Testing;
+
 using YamStudio.Belfast.WebApi.Data;
 
 namespace YamStudio.Belfast.WebApi.Tests;

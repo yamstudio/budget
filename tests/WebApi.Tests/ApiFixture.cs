@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+
 using Npgsql;
+
 using YamStudio.Belfast.WebApi.Data;
 
 namespace YamStudio.Belfast.WebApi.Tests;
@@ -59,7 +61,7 @@ public sealed class ApiFixture : IAsyncLifetime
 }
 
 [CollectionDefinition(Name)]
-public sealed class ApiCollection : ICollectionFixture<ApiFixture>
+public sealed class ApiTests : ICollectionFixture<ApiFixture>
 {
     public const string Name = "api";
 }

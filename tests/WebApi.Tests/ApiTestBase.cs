@@ -1,10 +1,11 @@
 using System.Net.Http.Json;
+
 using YamStudio.Belfast.WebApi.Models;
 
 namespace YamStudio.Belfast.WebApi.Tests;
 
 /// <summary>Shared helpers. Tests own their data: each uses its own date range and fresh lookup rows.</summary>
-[Collection(ApiCollection.Name)]
+[Collection(ApiTests.Name)]
 public abstract class ApiTestBase(ApiFixture api)
 {
     protected HttpClient Client => api.Client;

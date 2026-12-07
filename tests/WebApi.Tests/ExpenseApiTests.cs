@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+
 using YamStudio.Belfast.WebApi.Models;
 
 namespace YamStudio.Belfast.WebApi.Tests;

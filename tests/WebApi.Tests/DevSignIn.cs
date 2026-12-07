@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+
 using YamStudio.Belfast.WebApi.Auth;
 
 namespace YamStudio.Belfast.WebApi.Tests;

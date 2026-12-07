@@ -1,12 +1,14 @@
 using System.Security.Claims;
 using System.Text.Encodings.Web;
 using System.Text.RegularExpressions;
+
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Microsoft.IdentityModel.Tokens;
+
 using YamStudio.Belfast.WebApi.Hosting;
 
 namespace YamStudio.Belfast.WebApi.Auth;
@@ -38,7 +40,7 @@ public static partial class SignIn
 
     /// <summary>The icons and the manifest: a phone fetches them before anyone signs in. The image's <c>union.public-paths</c> label lists the same files.</summary>
     public static readonly string[] PublicAssetPaths =
-        ["/manifest.webmanifest", "/favicon.svg", "/favicon.ico", "/apple-touch-icon.png", "/logo192.png", "/logo512.png"];
+        ["/manifest.webmanifest", "/favicon.svg", "/favicon.ico", "/apple-touch-icon.png", "/logo192.png", "/logo512.png", "/logo-maskable512.png"];
 
     /// <summary>Served without a session: the health path (the platform probes it), the sign-in start and the public files.</summary>
     public static readonly string[] AnonymousPaths = [Health.Path, SigninPath, .. PublicAssetPaths];
@@ -237,7 +239,7 @@ public static partial class SignIn
         string.Equals(principal.FindFirstValue("tid"), expected.TenantId, StringComparison.OrdinalIgnoreCase)
         && string.Equals(principal.FindFirstValue("oid"), expected.OwnerObjectId, StringComparison.OrdinalIgnoreCase);
 
-    private static string RequireGuid(IConfiguration config, string key) =>
+    private static string RequireGuid(ConfigurationManager config, string key) =>
         Guid.TryParse(config[key], out var value) && value != Guid.Empty
             ? value.ToString()
             : throw new InvalidOperationException($"{key} must be set to a GUID (or set {DevFlagKey}=1 for local development).");

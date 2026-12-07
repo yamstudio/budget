@@ -1,0 +1,5 @@
+# Test names use underscores (Method_condition_result).
+[*.cs]
+dotnet_diagnostic.CA1707.severity = none
+# Cancellation tokens add noise to short integration tests; not worth it here.
+dotnet_diagnostic.xUnit1051.severity = none

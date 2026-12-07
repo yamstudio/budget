@@ -1,8 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
+
 using YamStudio.Belfast.WebApi.Data;
 using YamStudio.Belfast.WebApi.Models;
 
@@ -14,6 +16,7 @@ namespace YamStudio.Belfast.WebApi.Tests;
 public class ThrowingController : ControllerBase
 {
     [HttpGet]
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822", Justification = "A controller action is an instance method.")]
     public IActionResult Get() => throw new InvalidOperationException("secret-detail-that-must-not-leak");
 }
 
@@ -52,7 +55,11 @@ public class ErrorPipelineTests(ApiFixture api) : ApiTestBase(api), IDisposable
         b.UseEnvironment("Testing").ConfigureServices(s => s.AddControllers().AddApplicationPart(typeof(ThrowingController).Assembly))
     );
 
-    public void Dispose() => _factory.Dispose();
+    public void Dispose()
+    {
+        _factory.Dispose();
+        GC.SuppressFinalize(this);
+    }
 
     [Fact]
     public async Task An_unhandled_exception_is_a_500_problem_without_the_exception_text()
@@ -64,7 +71,7 @@ public class ErrorPipelineTests(ApiFixture api) : ApiTestBase(api), IDisposable
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         var body = await response.Content.ReadAsStringAsync();
         Assert.DoesNotContain("secret-detail", body);
-        Assert.Equal(500, JsonDocument.Parse(body).RootElement.GetProperty("status").GetInt32());
+        Assert.Equal(500, JsonElement.Parse(body).GetProperty("status").GetInt32());
         Assert.Contains("frame-ancestors 'none'", response.Headers.GetValues("Content-Security-Policy").Single());
     }
 

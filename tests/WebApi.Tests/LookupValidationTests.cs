@@ -148,7 +148,7 @@ public class LookupValidationTests(ApiFixture api) : ApiTestBase(api)
     [Fact]
     public async Task A_vendor_refuses_a_lone_or_out_of_range_coordinate_and_an_unknown_kind()
     {
-        string Body(string extra) => $$"""{"displayName":"{{Name()}}","description":"d",{{extra}}}""";
+        static string Body(string extra) => $$"""{"displayName":"{{Name()}}","description":"d",{{extra}}}""";
 
         Assert.Equal(HttpStatusCode.BadRequest, (await PostRawAsync("/api/vendors", Body("\"latitude\":1.5"))).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await PostRawAsync("/api/vendors", Body("\"longitude\":1.5"))).StatusCode);

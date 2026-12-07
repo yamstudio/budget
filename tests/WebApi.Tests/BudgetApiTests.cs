@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
+
 using YamStudio.Belfast.WebApi.Models;
 
 namespace YamStudio.Belfast.WebApi.Tests;
@@ -7,7 +9,7 @@ namespace YamStudio.Belfast.WebApi.Tests;
 /// <summary>Monthly budgets: one row per category and month, saved in bulk (docs/budgets.md).</summary>
 public class BudgetApiTests(ApiFixture api) : ApiTestBase(api)
 {
-    private record Cell(int ExpenseCategoryID, string Month, decimal? Amount);
+    private sealed record Cell(int ExpenseCategoryID, string Month, decimal? Amount);
 
     private Task<HttpResponseMessage> SaveAsync(params Cell[] cells) => Client.PutAsJsonAsync("/api/budgets", cells);
 
@@ -29,10 +31,10 @@ public class BudgetApiTests(ApiFixture api) : ApiTestBase(api)
         var changed = await SaveAsync(new(category, "2031-02-01", 115m), new(category, "2031-03-01", null), new(category, "2031-04-01", 130m));
         changed.EnsureSuccessStatusCode();
         var stored = (await changed.Content.ReadFromJsonAsync<List<Budget>>())!;
-        Assert.Equal(["2031-02-01", "2031-04-01"], stored.Select(b => b.Month.ToString("yyyy-MM-dd")));
+        Assert.Equal(["2031-02-01", "2031-04-01"], stored.Select(b => b.Month.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)));
 
         var rows = (await GetAsync("2031-01-01", "2031-12-31")).Where(b => b.ExpenseCategoryID == category).ToList();
-        Assert.Equal([("2031-01-01", 100m), ("2031-02-01", 115m), ("2031-04-01", 130m)], rows.Select(b => (b.Month.ToString("yyyy-MM-dd"), b.Amount)));
+        Assert.Equal([("2031-01-01", 100m), ("2031-02-01", 115m), ("2031-04-01", 130m)], rows.Select(b => (b.Month.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), b.Amount)));
         Assert.Equal(createdRows[0].BudgetID, rows[0].BudgetID); // an update keeps the row
     }
 
@@ -57,7 +59,7 @@ public class BudgetApiTests(ApiFixture api) : ApiTestBase(api)
         (await SaveAsync(new(category, "2032-05-01", null), new(category, "2032-06-01", 0m))).EnsureSuccessStatusCode();
 
         var rows = (await GetAsync("2032-01-01", "2032-12-31")).Where(b => b.ExpenseCategoryID == category).ToList();
-        Assert.Equal(("2032-06-01", 0m), (rows.Single().Month.ToString("yyyy-MM-dd"), rows.Single().Amount));
+        Assert.Equal(("2032-06-01", 0m), (rows.Single().Month.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), rows.Single().Amount));
     }
 
     [Fact]

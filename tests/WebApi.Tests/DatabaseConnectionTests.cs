@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Configuration;
+
 using YamStudio.Belfast.WebApi.Data;
 
 namespace YamStudio.Belfast.WebApi.Tests;
