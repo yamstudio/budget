@@ -3,7 +3,8 @@ import { chromium } from 'playwright'
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const svg = readFileSync('public/favicon.svg', 'utf8')
-// iOS masks the home-screen icon itself, so that one is a full-bleed square.
+// iOS and Android mask a home-screen icon themselves, so those are full-bleed squares. The mark already lies inside the middle
+// 80% that a maskable icon is guaranteed to keep.
 const fullBleed = svg.replace(/ rx="116"/, '')
 
 const browser = await chromium.launch()
@@ -19,6 +20,7 @@ const render = async (source, size) => {
 writeFileSync('public/logo192.png', await render(svg, 192))
 writeFileSync('public/logo512.png', await render(svg, 512))
 writeFileSync('public/apple-touch-icon.png', await render(fullBleed, 180))
+writeFileSync('public/logo-maskable512.png', await render(fullBleed, 512))
 
 // An ICO can hold PNG images directly.
 const sizes = [16, 32, 48]

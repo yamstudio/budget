@@ -17,10 +17,35 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  DOTNET_VERSION: '11.0.x'
   NODE_VERSION: '26.x'
 
 jobs:
+  shell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - name: Make sure zsh is available
+        shell: bash
+        run: |
+          if ! command -v zsh >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq zsh
+          fi
+          zsh --version
+      - name: Syntax check every script
+        shell: bash
+        run: |
+          shopt -s nullglob
+          for f in scripts/*.zsh tests/*.zsh .githooks/*; do
+            echo "zsh -n $f"
+            zsh -n "$f"
+          done
+      - name: Data guard over every tracked file
+        run: scripts/check-no-data.zsh -a
+      - name: Shell tests
+        run: scripts/test.zsh
+
   api:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -28,7 +53,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          global-json-file: global.json
       - name: Build (warnings are errors, includes NuGet vulnerability audit)
         run: dotnet build --configuration Release -warnaserror
       - name: Check formatting

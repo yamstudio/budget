@@ -45,7 +45,7 @@ LABEL union.label="$UNION_LABEL" \
       union.database="postgres" \
       union.health-path="/health" \
       union.migrate='["/migrate/YamStudio.Belfast.Migrate"]' \
-      union.public-paths="/manifest.webmanifest,/favicon.svg,/favicon.ico,/apple-touch-icon.png,/logo192.png,/logo512.png"
+      union.public-paths="/manifest.webmanifest,/favicon.svg,/favicon.ico,/apple-touch-icon.png,/logo192.png,/logo512.png,/logo-maskable512.png"
 
 # No USER line on purpose: the platform runs the container with --userns=keep-id, which makes the process the app's own unix
 # user. An image USER can override that, and the socket and /data would then belong to a uid the host cannot use.

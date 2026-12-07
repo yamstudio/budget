@@ -80,7 +80,7 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73  # v6
         if: steps.diff.outputs.has_migrations == 'true'
         with:
-          dotnet-version: '11.0.x'
+          global-json-file: global.json
 
       - name: Generate the idempotent migration script for review
         if: steps.diff.outputs.has_migrations == 'true'

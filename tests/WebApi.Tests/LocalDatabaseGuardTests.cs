@@ -7,7 +7,7 @@ public class LocalDatabaseGuardTests
     [Theory]
     [InlineData("Host=localhost;Database=b")]
     [InlineData("Host=LOCALHOST;Database=b")]
-    [InlineData("Host=127.0.0.1;Port=5432;Database=b;Username=u;Password=p")]
+    [InlineData("Host=127.0.0.1;Port=5432;Database=b;Username=u")]
     [InlineData("Host=::1;Database=b")]
     [InlineData("Host=/run/postgresql;Database=b;Username=u")]
     [InlineData("Host=/var/run/some-app;Username=u;Database=b")]

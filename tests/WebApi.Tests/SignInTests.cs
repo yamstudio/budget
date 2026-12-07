@@ -1,11 +1,13 @@
 using System.Net;
 using System.Net.Http.Json;
+
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.IdentityModel.Protocols;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+
 using YamStudio.Belfast.WebApi.Auth;
 
 namespace YamStudio.Belfast.WebApi.Tests;

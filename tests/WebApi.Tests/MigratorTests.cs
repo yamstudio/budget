@@ -1,13 +1,15 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+
 using Npgsql;
+
 using YamStudio.Belfast.Migrate;
 using YamStudio.Belfast.WebApi.Data;
 
 namespace YamStudio.Belfast.WebApi.Tests;
 
 /// <summary>The image's migrate executable: what union runs before a new version starts.</summary>
-[Collection(ApiCollection.Name)] // the collection's fixture has pointed the connection variable at a local server
+[Collection(ApiTests.Name)] // the collection's fixture has pointed the connection variable at a local server
 public class MigratorTests
 {
     private static async Task<(int Code, string Out, string Error)> RunAsync(string connection)

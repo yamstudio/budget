@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+
 using YamStudio.Belfast.WebApi.Auth;
 using YamStudio.Belfast.WebApi.Data;
 using YamStudio.Belfast.WebApi.Hosting;
@@ -63,6 +65,7 @@ if (app.Configuration.IsBehindUnion())
 app.UseSecurityHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseRequestLimits();
 if (app.Environment.IsProduction())
 {
     app.UseHsts();

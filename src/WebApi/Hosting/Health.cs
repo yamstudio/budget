@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+
 using YamStudio.Belfast.WebApi.Data;
 
 namespace YamStudio.Belfast.WebApi.Hosting;

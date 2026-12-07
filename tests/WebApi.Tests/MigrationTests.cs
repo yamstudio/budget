@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+
 using YamStudio.Belfast.WebApi.Data;
 
 namespace YamStudio.Belfast.WebApi.Tests;
 
-[Collection(ApiCollection.Name)]
+[Collection(ApiTests.Name)]
 public class MigrationTests(ApiFixture api)
 {
     [Fact]

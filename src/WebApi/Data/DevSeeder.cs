@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+
 using YamStudio.Belfast.WebApi.Models;
 
 namespace YamStudio.Belfast.WebApi.Data;
@@ -6,6 +7,12 @@ namespace YamStudio.Belfast.WebApi.Data;
 /// <summary>Applies migrations and inserts synthetic data into an empty LOCAL dev database.</summary>
 public static class DevSeeder
 {
+    private static readonly string[] CategoryNames = ["Groceries", "Rent", "Dining", "Transport", "Utilities"];
+    private static readonly string[] VendorNames = ["Corner Market", "Landlord LLC", "Noodle House", "Metro", "Power Co"];
+    private static readonly string[] MethodNames = ["Credit Card", "Debit Card", "Cash"];
+    private static readonly string[] IncomeCategoryNames = ["Salary", "Interest"];
+    private static readonly string[] IncomeSourceNames = ["Employer Inc", "Savings Bank"];
+
     /// <summary>
     /// Only in development, and never on the host: its database is a unix socket, which counts as local to the guard, and
     /// invented rows must not reach it even if the environment name is set wrong.
@@ -17,20 +24,20 @@ public static class DevSeeder
         db.Database.Migrate();
         if (db.ExpenseCategories.Any()) return;
 
-        var categories = new[] { "Groceries", "Rent", "Dining", "Transport", "Utilities" }
+        var categories = CategoryNames
             .Select(n => new ExpenseCategory
             {
                 DisplayName = n,
                 Description = $"Fake {n}",
                 Necessity = n == "Dining" ? ExpenseNecessity.Discretionary : ExpenseNecessity.Essential,
             }).ToList();
-        var vendors = new[] { "Corner Market", "Landlord LLC", "Noodle House", "Metro", "Power Co" }
+        var vendors = VendorNames
             .Select(n => new Vendor { DisplayName = n, Description = $"Fake {n}" }).ToList();
-        var methods = new[] { "Credit Card", "Debit Card", "Cash" }
+        var methods = MethodNames
             .Select(n => new PaymentMethod { DisplayName = n, Description = $"Fake {n}" }).ToList();
-        var incomeCategories = new[] { "Salary", "Interest" }
+        var incomeCategories = IncomeCategoryNames
             .Select(n => new IncomeCategory { DisplayName = n, Description = $"Fake {n}" }).ToList();
-        var incomeSources = new[] { "Employer Inc", "Savings Bank" }
+        var incomeSources = IncomeSourceNames
             .Select(n => new IncomeSource { DisplayName = n, Description = $"Fake {n}" }).ToList();
         db.AddRange(categories); db.AddRange(vendors); db.AddRange(methods);
         db.AddRange(incomeCategories); db.AddRange(incomeSources);
