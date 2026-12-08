@@ -49,9 +49,9 @@ A published release deploys, after approval, through union's pinned deploy actio
 
 `union.migrate` names the migrate executable. For each deploy union dumps the database, then runs it with no network before the new version starts. It must be safe to repeat, and migrations stay additive. A failure leaves the running version in place.
 
-## Logs are public on failure
+## Logs are public
 
-When a deploy fails, what the migration and the app printed is shown in the deploy job's log, and this repository's logs are public. The app must never log amounts, names, notes or places: EF logging stays at `Warning` outside development, sensitive data logging is never enabled, and the migrate executable prints only the SQLSTATE of a Postgres data error.
+This repository's logs are public, so the deploy action's `show-log` is `never`: what the migration and the app printed is not copied into the job log. As a second guard, the app must never log amounts, names, notes or places: EF logging stays at `Warning` outside development, sensitive data logging is never enabled, and the migrate executable prints only the SQLSTATE of a Postgres data error.
 
 ## Constraints from the platform
 
