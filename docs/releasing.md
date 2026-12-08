@@ -18,7 +18,7 @@ Merging to `master` does **not** deploy. `master` is kept releasable by CI (PR c
 - **changes:** lists the commits since the previous release and prints the idempotent migration SQL if migrations changed.
 - **deploy:** after approval, signs in as `belfast-union-deploy` (GitHub OIDC), uploads the archive and asks union to deploy it. union dumps the database, runs the image's migrate executable with no network, switches versions and probes health. A new version that does not become healthy is replaced by the previous one.
 
-When a deploy fails, the output of the migration and the app is printed in the job log, which is public (`docs/hosting.md`, "Logs are public on failure"). Read it, and delete the run's logs if anything private is in it.
+A failed deploy reports only its state and reason: the output of the migration and the app is not copied into the public job log (`docs/hosting.md`, "Logs are public"). The app's output is in the journal on the host.
 
 ## Status and rollback
 Actions, **Budget on union - status and rollback**, run from `master` or a `v*` tag, and approve.
@@ -63,4 +63,4 @@ A `status` call that answers 404 means the host runs an older union than the pin
   2. Pick the version from the latest tag (`git tag --sort=-v:refname`).
   3. Say beforehand whether migrations changed (`git diff --stat <last-tag>..master -- src/WebApi/Migrations`).
   4. `gh release create vX.Y.Z --target master --title vX.Y.Z --generate-notes`, watch the run to the approval, and after the owner approves, to the end; report each job.
-  5. Read the deploy log for anything private, and remind the owner to open the site.
+  5. Remind the owner to open the site.

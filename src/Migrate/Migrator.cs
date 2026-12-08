@@ -41,7 +41,7 @@ public static class Migrator
     }
 
     /// <summary>
-    /// What a failed deploy shows, and the deploy's log is public. Postgres "data exception" messages (SQLSTATE class 22) quote
+    /// What the migration prints, which must be safe to show in a public log. Postgres "data exception" messages (SQLSTATE class 22) quote
     /// the value they choked on, so only their code is printed.
     /// </summary>
     public static string Describe(Exception e) =>

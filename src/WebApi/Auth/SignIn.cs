@@ -223,8 +223,8 @@ public static partial class SignIn
         returnUrl is ['/', ..] && returnUrl is not ['/', '/' or '\\', ..] && !returnUrl.Any(char.IsControl) ? returnUrl : "/";
 
     /// <summary>
-    /// The error codes in a sign-in failure. The full message can name the tenant or a claim value, and a failed deploy shows the
-    /// app's output in a public log.
+    /// The error codes in a sign-in failure. The full message can name the tenant or a claim value, which has
+    /// no place in a log.
     /// </summary>
     public static string ErrorCodes(string? message) =>
         string.Join(' ', ErrorCode().Matches(message ?? "").Select(m => m.Value).Distinct());
