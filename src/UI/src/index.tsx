@@ -4,15 +4,20 @@ import { ConfigProvider } from 'antd'
 import { BrowserRouter } from 'react-router'
 import './index.css'
 import App from './App'
-import { theme } from './theme'
+import { theme, withMotion } from './theme'
+import { useReducedMotion } from './useReducedMotion'
+
+const Root = () => (
+  <ConfigProvider theme={withMotion(theme, !useReducedMotion())}>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </ConfigProvider>
+)
 
 const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 root.render(
   <React.StrictMode>
-    <ConfigProvider theme={theme}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
-    </ConfigProvider>
+    <Root />
   </React.StrictMode>
 )

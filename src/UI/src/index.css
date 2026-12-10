@@ -28,14 +28,10 @@ html {
   }
 }
 
-/* Respect the system's "reduce motion" setting: no animated transitions or smooth scrolling. */
+/* Respect the system's "reduce motion" setting: no smooth scrolling. Ant Design's animations are turned off in theme.ts. Do not
+   force transition durations on every element: popups are then measured mid-move and stay off screen. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  * {
     scroll-behavior: auto !important;
   }
 }
