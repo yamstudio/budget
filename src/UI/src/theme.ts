@@ -30,3 +30,6 @@ export const theme: ThemeConfig = {
     Drawer: { colorBgElevated: '#ffffff' },
   },
 }
+
+/** The theme with Ant Design's animations on or off (off when the system asks for reduced motion). */
+export const withMotion = (base: ThemeConfig, motion: boolean): ThemeConfig => ({ ...base, token: { ...base.token, motion } })
