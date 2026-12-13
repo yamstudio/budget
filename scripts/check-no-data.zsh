@@ -7,6 +7,8 @@
 # Real names (resource, account and host names, the domain, ids) cannot be written here, so they are read from lists
 # outside the repository, one term per line, matched case-insensitively: ~/.config/budget/private-terms (this app's) and
 # ~/.config/union/private-terms (the platform's), when present. BUDGET_PRIVATE_TERMS names other files (colon separated).
+# A term matches anywhere, inside longer words too. Written as word:<term> it matches only as a whole word, for short
+# names that ordinary words contain.
 # CI has no such list, so the hook on this machine is the check that knows them.
 main() {
   emulate -L zsh
@@ -69,6 +71,7 @@ main() {
   )
 
   local f text i
+  typeset -a match
   for f in $files; do
     for (( i = 1; i <= $#path_rules; i += 2 )); do
       if [[ ${f:l} =~ ${path_rules[i]} && $f != *.example ]]; then
@@ -107,7 +110,9 @@ main() {
     fi
 
     for term in $terms; do
-      if print -r -- $text | grep -qiF -- $term; then
+      match=( -qiF )
+      [[ $term == word:?* ]] && match=( -qiwF )
+      if print -r -- $text | grep $match -- ${term#word:}; then
         bad+=( "$f: contains a term from a private-terms list" )
         break
       fi
