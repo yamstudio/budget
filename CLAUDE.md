@@ -29,7 +29,7 @@ Background reading: `docs/hosting.md`, `docs/releasing.md`, `docs/migrations.md`
 3. Small Lists gaps: merge two entries (duplicate vendors), show how many entries use each row. Insights by city or kind (`docs/vendor-places.md`).
 4. Proper model for income deductions (taxes, pre-tax benefits, insurance), as most budgeting and portfolio tools have: gross pay with itemized deductions and net pay. Today deductions are entered as negative income (the entry form allows it), which muddies income totals in Insights. Ask before designing; restating the existing entries is part of the work.
 5. Reconciliation against external data: bank/credit-card activity, brokerage, payroll stubs, pre-tax benefit accounts. Import formats, auth and how to avoid storing credentials are undecided. Ask before designing; never commit real financial data or sample files containing it.
-6. Long term: investment portfolio tracking.
+6. Long term: investment portfolio tracking and planning. The problem statement is in `docs/portfolio.md`; design it with the owner before building.
 
 Budget improvements wait for the owner (`docs/budgets.md`, "Next slices").
 
