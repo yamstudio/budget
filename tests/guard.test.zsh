@@ -129,6 +129,11 @@ if [[ ${out:l} == *secretstorename* || ${out:l} == *othersecretname* ]]; then
 else
   print -- "ok   output never prints a private term"
 fi
+printf 'word:Acme\n' > $terms
+fresh_repo; stage a.md "paid at ACME, then left"
+check fail "word term as a whole word, case-insensitive"
+fresh_repo; stage a.md "the acmeism movement"
+check pass "word term inside a longer word"
 printf 'Belfast\nbudget\n' > $terms
 fresh_repo; stage a.md "Belfast and Budget"
 check pass "the repository's own public names are not private"
