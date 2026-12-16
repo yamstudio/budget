@@ -1,6 +1,9 @@
 #!/usr/bin/env zsh
 # Blocks commits that look like they contain real financial data or secrets.
-# Default: checks what is staged. -a: checks every tracked file. -h: help.
+# Default: checks what is staged. -a: checks every tracked file. -t: checks the text on standard input (a commit message, a pull
+# request title or body, a branch name) against the same rules and lists. -h: help.
+# Files under the encrypted paths (git-crypt) are not read here: when the clone is unlocked git would show their plaintext, which
+# legitimately holds real names. scripts/check-crypt.zsh checks those instead (ciphertext only, allowed file names). Their NAMES are checked.
 # It never prints matched content, only the file and the reason. It cannot recognise a real vendor name or amount unless
 # listed: fixtures and examples are still invented by hand.
 #
@@ -14,11 +17,11 @@ main() {
   emulate -L zsh
   setopt err_exit no_unset pipe_fail extended_glob
 
-  typeset -a opt_h opt_a files bad
-  zparseopts -D -E -- h=opt_h a=opt_a
+  typeset -a opt_h opt_a opt_t files bad
+  zparseopts -D -E -- h=opt_h a=opt_a t=opt_t
   if (( $#opt_h )); then
-    print -u2 -- "usage: ${0:t} [-a] [-h]"
-    print -u2 -- "  checks staged changes (or all tracked files with -a) for data and secret patterns"
+    print -u2 -- "usage: ${0:t} [-a | -t] [-h]"
+    print -u2 -- "  checks staged changes (or all tracked files with -a, or the text on standard input with -t) for data and secret patterns"
     return 0
   fi
   if ! git rev-parse --git-dir >/dev/null 2>&1; then
@@ -27,7 +30,9 @@ main() {
   fi
   cd "$(git rev-parse --show-toplevel)"
 
-  if (( $#opt_a )); then
+  if (( $#opt_t )); then
+    files=( '(text)' )
+  elif (( $#opt_a )); then
     files=( ${(f)"$(git -c core.quotepath=off ls-files)"} )
   else
     files=( ${(f)"$(git -c core.quotepath=off diff --cached --name-only --diff-filter=ACMR)"} )
@@ -79,11 +84,28 @@ main() {
       fi
     done
 
+    # A file name that holds a private term (names are public even when the content is encrypted).
+    for term in $terms; do
+      match=( -qiF )
+      [[ $term == word:?* ]] && match=( -qiwF )
+      if print -r -- $f | grep $match -- ${term#word:}; then
+        bad+=( "$f: the file name contains a term from a private-terms list" )
+        break
+      fi
+    done
+
+    # Encrypted paths: the content is not read here (see the header); scripts/check-crypt.zsh checks them.
+    if [[ $f != '(text)' && "$(git check-attr filter -- $f 2>/dev/null)" == *': filter: git-crypt' ]]; then
+      continue
+    fi
+
     # The guard and its tests necessarily contain the patterns.
     if [[ $f == scripts/check-no-data.zsh || $f == tests/guard.test.zsh ]]; then
       continue
     fi
-    if (( $#opt_a )); then
+    if (( $#opt_t )); then
+      text="$(cat)"
+    elif (( $#opt_a )); then
       text="$(grep -I '' -- $f 2>/dev/null || true)"
     else
       text="$(git diff --cached -U0 --no-color -- $f | grep '^+' | grep -v '^+++ ' || true)"

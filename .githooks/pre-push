@@ -1,0 +1,17 @@
+#!/usr/bin/env zsh
+# Last stop before anything leaves the machine, whatever happened at commit time (a merge, a cherry-pick, a rebase and a commit made
+# with the hooks off do not run pre-commit). For every pushed commit: the encrypted part is ciphertext with allowed names, and the
+# message holds no private term. The pushed ref names (branches and tags) are checked as text too.
+emulate -L zsh
+setopt err_exit no_unset pipe_fail
+root=${0:A:h:h}
+zero=0000000000000000000000000000000000000000
+while read -r lref lsha rref rsha; do
+  [[ $lsha == $zero ]] && continue                              # a deletion pushes no content
+  print -r -- $rref | $root/scripts/check-no-data.zsh -t
+  if [[ $rsha == $zero ]]; then range="$lsha --not --remotes"; else range="$rsha..$lsha"; fi
+  $root/scripts/check-crypt.zsh -r "$range"
+  for c in ${(f)"$(git rev-list ${=range})"}; do
+    git log -1 --format=%B $c | $root/scripts/check-no-data.zsh -t
+  done
+done

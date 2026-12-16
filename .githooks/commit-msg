@@ -1,0 +1,5 @@
+#!/usr/bin/env zsh
+# Runs the private-terms check over the commit message (the pre-commit hook only sees files). Comment lines are not part of a message.
+emulate -L zsh
+setopt err_exit no_unset pipe_fail
+{ grep -v '^#' -- $1 || true } | ${0:A:h:h}/scripts/check-no-data.zsh -t

@@ -1,4 +1,7 @@
 #!/usr/bin/env zsh
+# Runs both guards on what is staged: real data and secrets, then the encrypted part (ciphertext only, allowed names).
 emulate -L zsh
 setopt err_exit no_unset pipe_fail
-exec ${0:A:h:h}/scripts/check-no-data.zsh
+root=${0:A:h:h}
+$root/scripts/check-no-data.zsh
+$root/scripts/check-crypt.zsh
