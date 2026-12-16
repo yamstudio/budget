@@ -20,6 +20,7 @@
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
     <!-- Tests -->
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
+    <PackageVersion Include="JsonSchema.Net" Version="9.7.3" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
   </ItemGroup>
 

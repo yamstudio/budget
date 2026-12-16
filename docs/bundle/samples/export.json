@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "source": {
+    "sha256": "d12dc351fe76c30e462b9105a06062d15daf4ff743ad5f9c60451eafd218801b",
+    "reader_version": "sample-1",
+    "period": null
+  },
+  "accounts": [
+    {
+      "account": {
+        "institution": "institution3",
+        "last4": "all",
+        "folder": null
+      },
+      "activity": [
+        {
+          "date": "2021-05-06",
+          "action": "Buy",
+          "symbol": "XYZ",
+          "name": null,
+          "quantity": "0.5",
+          "price": "10.00",
+          "amount": "5.10",
+          "raw": "2021-05-06T01:02:03Z|Buy|XYZ",
+          "location": {
+            "page": null,
+            "line": 2
+          }
+        }
+      ]
+    }
+  ]
+}

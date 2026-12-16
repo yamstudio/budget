@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "source": {
+    "sha256": "c626697c453170d99b5cb4c0109e37ac8f93b2b47a8a1715e0347faa8250a001",
+    "reader_version": "sample-1",
+    "period": {
+      "start": null,
+      "end": "2020-03-31"
+    }
+  },
+  "accounts": [
+    {
+      "account": {
+        "institution": "institution2",
+        "last4": "0042",
+        "folder": "example-folder"
+      },
+      "as_of": "2020-03-31",
+      "cash": {
+        "opening": "1000.00",
+        "closing": "979.00",
+        "rows": [
+          {
+            "date": "2020-03-04",
+            "amount": "-21.00",
+            "balance_after": null,
+            "description": "BOUGHT 2 EXAMPLE FUND",
+            "location": {
+              "page": 2,
+              "line": 9
+            }
+          }
+        ]
+      },
+      "activity": [
+        {
+          "date": "2020-03-04",
+          "action": "Buy",
+          "symbol": "EXF",
+          "name": "Example Fund",
+          "quantity": "2",
+          "price": "10.50",
+          "amount": "-21.00",
+          "raw": "BOUGHT 2 EXAMPLE FUND 10.50",
+          "location": {
+            "page": 2,
+            "line": 9
+          },
+          "detail": {
+            "settle_date": "2020-03-06",
+            "fees": "0.00"
+          }
+        }
+      ],
+      "holdings": [
+        {
+          "symbol": "EXF",
+          "name": "Example Fund",
+          "quantity": "2",
+          "price": "10.50",
+          "value": "21.00",
+          "cost": "21.00",
+          "verified": true,
+          "location": {
+            "page": 3,
+            "line": 12
+          }
+        }
+      ],
+      "lots": [
+        {
+          "symbol": "EXF",
+          "acquired": "2020-03-04",
+          "quantity": "2",
+          "cost": "21.00",
+          "value": "21.00",
+          "location": {
+            "page": 4,
+            "line": 3
+          },
+          "detail": {
+            "term": "short"
+          }
+        }
+      ],
+      "checks": [
+        {
+          "what": "total holdings",
+          "printed": "21.00",
+          "parsed": "21.00",
+          "tolerance": "0.02"
+        }
+      ]
+    }
+  ]
+}
