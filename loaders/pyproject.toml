@@ -1,0 +1,20 @@
+[project]
+name = "loaders"
+version = "0.0.0"
+description = "Loaders that turn downloaded files into import bundles"
+requires-python = ">=3.14"
+dependencies = [
+    "click>=8.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[tool.pdm]
+distribution = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

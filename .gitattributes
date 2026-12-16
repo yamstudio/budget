@@ -9,3 +9,8 @@
 package-lock.json linguist-generated
 src/WebApi/Migrations/*.Designer.cs linguist-generated
 src/WebApi/Migrations/BudgetDbContextModelSnapshot.cs linguist-generated
+
+# Encrypted loaders (git-crypt, key file mode). See "Encrypted loaders" in CLAUDE.md.
+loaders/src/** filter=git-crypt diff=git-crypt
+loaders/tests/** filter=git-crypt diff=git-crypt
+loaders/docs/** filter=git-crypt diff=git-crypt

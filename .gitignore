@@ -30,3 +30,9 @@ TestResults/
 
 # per-user Claude Code settings
 .claude/settings.local.json
+
+# Python (loaders)
+.venv/
+__pycache__/
+.pytest_cache/
+.pdm-python
