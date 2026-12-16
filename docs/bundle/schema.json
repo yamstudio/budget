@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/bundle/schema.json",
+  "title": "Import bundle document",
+  "description": "What a loader hands to the app: one document per source file. Dates are ISO strings, amounts are strings holding the exact decimal, a missing value is null. Anything specific to one institution goes in `detail`; the app side validates it, this contract does not.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "source", "accounts"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "source": { "$ref": "#/$defs/source" },
+    "accounts": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/accountBlock" } }
+  },
+  "$defs": {
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "money": { "type": "string", "pattern": "^-?\\d+(\\.\\d+)?$" },
+    "text": { "type": "string" },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "oneOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] },
+        "end": { "oneOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256", "reader_version", "period"],
+      "properties": {
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "reader_version": { "type": "string", "minLength": 1 },
+        "period": { "oneOf": [{ "$ref": "#/$defs/period" }, { "type": "null" }] }
+      }
+    },
+    "location": {
+      "description": "Where in the source file the record was read: a page (null for a table) and a line or row number.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["page", "line"],
+      "properties": {
+        "page": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }] },
+        "line": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "detail": {
+      "description": "Institution-specific values, free-form here.",
+      "type": "object",
+      "additionalProperties": { "type": ["string", "number", "boolean", "null"] }
+    },
+    "account": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["institution", "last4", "folder"],
+      "properties": {
+        "institution": { "type": "string", "minLength": 1 },
+        "last4": { "type": "string", "minLength": 1 },
+        "folder": { "oneOf": [{ "type": "string" }, { "type": "null" }] }
+      }
+    },
+    "accountBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["account"],
+      "properties": {
+        "account": { "$ref": "#/$defs/account" },
+        "as_of": { "oneOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] },
+        "cash": { "$ref": "#/$defs/cashLedger" },
+        "activity": { "type": "array", "items": { "$ref": "#/$defs/activity" } },
+        "holdings": { "type": "array", "items": { "$ref": "#/$defs/holding" } },
+        "lots": { "type": "array", "items": { "$ref": "#/$defs/lot" } },
+        "checks": { "type": "array", "items": { "$ref": "#/$defs/check" } }
+      }
+    },
+    "cashLedger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["opening", "closing", "rows"],
+      "properties": {
+        "opening": { "oneOf": [{ "$ref": "#/$defs/money" }, { "type": "null" }] },
+        "closing": { "oneOf": [{ "$ref": "#/$defs/money" }, { "type": "null" }] },
+        "rows": { "type": "array", "items": { "$ref": "#/$defs/cashRow" } }
+      }
+    },
+    "cashRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "amount", "balance_after", "description", "location"],
+      "properties": {
+        "date": { "oneOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] },
+        "amount": { "$ref": "#/$defs/money" },
+        "balance_after": { "oneOf": [{ "$ref": "#/$defs/money" }, { "type": "null" }] },
+        "description": { "$ref": "#/$defs/text" },
+        "location": { "$ref": "#/$defs/location" },
+        "detail": { "$ref": "#/$defs/detail" }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "action", "symbol", "name", "quantity", "price", "amount", "raw", "location"],
+      "properties": {
+        "date": { "oneOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] },
+        "action": { "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
+        "symbol": { "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
+        "name": { "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
+        "quantity": { "oneOf": [{ "$ref": "#/$defs/money" }, { "type": "null" }] },
+        "price": { "oneOf": [{ "$ref": "#/$defs/money" }, { "type": "null" }] },
+        "amount": { "oneOf": [{ "$ref": "#/$defs/money" }, { "type": "null" }] },
+        "raw": { "$ref": "#/$defs/text" },
+        "location": { "$ref": "#/$defs/location" },
+        "detail": { "$ref": "#/$defs/detail" }
+      }
+    },
+    "holding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["symbol", "name", "quantity", "price", "value", "cost", "verified", "location"],
+      "properties": {
+        "symbol": { "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
+        "name": { "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
+        "quantity": { "$ref": "#/$defs/money" },
+        "price": { "oneOf": [{ "$ref": "#/$defs/money" }, { "type": "null" }] },
+        "value": { "$ref": "#/$defs/money" },
+        "cost": { "oneOf": [{ "$ref": "#/$defs/money" }, { "type": "null" }] },
+        "verified": { "type": "boolean" },
+        "location": { "$ref": "#/$defs/location" },
+        "detail": { "$ref": "#/$defs/detail" }
+      }
+    },
+    "lot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["symbol", "acquired", "quantity", "cost", "value", "location"],
+      "properties": {
+        "symbol": { "$ref": "#/$defs/text" },
+        "acquired": { "$ref": "#/$defs/date" },
+        "quantity": { "$ref": "#/$defs/money" },
+        "cost": { "$ref": "#/$defs/money" },
+        "value": { "oneOf": [{ "$ref": "#/$defs/money" }, { "type": "null" }] },
+        "location": { "$ref": "#/$defs/location" },
+        "detail": { "$ref": "#/$defs/detail" }
+      }
+    },
+    "check": {
+      "description": "A figure the source prints next to the figure computed from its rows; ok when they differ by no more than the tolerance.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["what", "printed", "parsed", "tolerance"],
+      "properties": {
+        "what": { "type": "string", "minLength": 1 },
+        "printed": { "$ref": "#/$defs/money" },
+        "parsed": { "$ref": "#/$defs/money" },
+        "tolerance": { "$ref": "#/$defs/money" }
+      }
+    }
+  }
+}

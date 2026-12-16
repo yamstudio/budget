@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "source": {
+    "sha256": "d902c7743bba99b0a2d8a630818de20514541f9bab74b09ff8273b388ab8b5f7",
+    "reader_version": "sample-1",
+    "period": {
+      "start": "2020-03-01",
+      "end": "2020-03-31"
+    }
+  },
+  "accounts": [
+    {
+      "account": {
+        "institution": "institution1",
+        "last4": "1234",
+        "folder": null
+      },
+      "cash": {
+        "opening": "100.00",
+        "closing": "125.00",
+        "rows": [
+          {
+            "date": "2020-03-05",
+            "amount": "-25.00",
+            "balance_after": "75.00",
+            "description": "Example payee / transfer to account 5678",
+            "location": {
+              "page": 1,
+              "line": 4
+            },
+            "detail": {
+              "counterparty_last4": "5678",
+              "verified": true
+            }
+          },
+          {
+            "date": "2020-03-09",
+            "amount": "50.00",
+            "balance_after": "125.00",
+            "description": "Example deposit",
+            "location": {
+              "page": 1,
+              "line": 5
+            }
+          }
+        ]
+      },
+      "checks": [
+        {
+          "what": "opening plus rows equals closing",
+          "printed": "125.00",
+          "parsed": "125.00",
+          "tolerance": "0.00"
+        }
+      ]
+    }
+  ]
+}
