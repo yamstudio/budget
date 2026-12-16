@@ -4,7 +4,7 @@
 #
 # Under loaders/src/, loaders/tests/ and loaders/docs/ (the encrypted paths) every file must be:
 #   - ciphertext (one plaintext blob in a public repository stays public for good, in every later clone),
-#   - a .py file (a .md file under docs/) whose directory and file names come from an allowlist (file names are NOT encrypted: vendor<N> and
+#   - a .py file (a .md file under docs/) whose directory and file names come from an allowlist (file names are NOT encrypted: institution<N> and
 #     a few generic words, never an institution's name).
 # Also required: .gitattributes marks both paths for git-crypt (the protected set cannot shrink silently); only a few plain files may sit
 # directly under loaders/ (pyproject.toml, pdm.lock, README.md); and no .git-crypt/ directory is tracked: that directory holds a key
@@ -30,10 +30,10 @@ main() {
   cd "$(git rev-parse --show-toplevel)"
 
   local magic='00 47 49 54 43 52 59 50 54 00'
-  local vendor='vendor[0-9]+(_(parser|layout|helpers|rows|text|csv|pdf|[0-9]+))*'
+  local institution='institution[0-9]+(_(parser|layout|helpers|rows|text|csv|pdf|[0-9]+))*'
   local generic='(__init__|conftest|common|bundle|schema|reader|checks|cli|registry)'
-  local name_re="^(${vendor}|test_${vendor}|${generic}|test_${generic})\$"
-  local docs_re="^(${vendor}|findings|notes|layouts)\$"
+  local name_re="^(${institution}|test_${institution}|${generic}|test_${generic})\$"
+  local docs_re="^(${institution}|findings|notes|layouts)\$"
   typeset -a plain_ok=( pyproject.toml pdm.lock README.md )
   typeset -a required=(
     'loaders/src/** filter=git-crypt diff=git-crypt'
@@ -69,7 +69,7 @@ main() {
           parts=( ${(s:/:)rest} )
           for part in $parts; do
             stem=${part%.md}
-            [[ $stem =~ $docs_re ]] || { bad+=( "$entry: the name '$stem' is not on the allowlist (vendor<N>, findings, notes or layouts; names are not encrypted)" ); break }
+            [[ $stem =~ $docs_re ]] || { bad+=( "$entry: the name '$stem' is not on the allowlist (institution<N>, findings, notes or layouts; names are not encrypted)" ); break }
           done ;;
         loaders/src/*|loaders/tests/*)
           any=1
@@ -81,7 +81,7 @@ main() {
           parts=( ${(s:/:)rest} )
           for part in $parts; do
             stem=${part%.py}
-            [[ $stem =~ $name_re ]] || { bad+=( "$entry: the name '$stem' is not on the allowlist (vendor<N> or a generic word; names are not encrypted)" ); break }
+            [[ $stem =~ $name_re ]] || { bad+=( "$entry: the name '$stem' is not on the allowlist (institution<N> or a generic word; names are not encrypted)" ); break }
           done ;;
         loaders/*)
           (( ${plain_ok[(Ie)${entry#loaders/}]} )) || bad+=( "$entry: under loaders/ but outside src/ and tests/ (only ${(j:, :)plain_ok} may be plain)" ) ;;

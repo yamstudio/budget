@@ -48,8 +48,8 @@ print -r -- '* text=auto eol=lf' > .gitattributes
 print -r -- 'loaders/src/** filter=git-crypt diff=git-crypt' >> .gitattributes
 print -r -- 'loaders/tests/** filter=git-crypt diff=git-crypt' >> .gitattributes
 print -r -- 'loaders/docs/** filter=git-crypt diff=git-crypt' >> .gitattributes
-print -r -- 'invented parser line' > loaders/src/vendor1.py
-print -r -- 'invented test line' > loaders/tests/test_vendor1.py
+print -r -- 'invented parser line' > loaders/src/institution1.py
+print -r -- 'invented test line' > loaders/tests/test_institution1.py
 print -r -- 'invented note' > loaders/docs/findings.md
 print -r -- 'invented readme' > README.md
 git add -A
@@ -78,13 +78,13 @@ builtin cd $origin
 check pass "ciphertext with allowed names (-a)" guard -a
 check pass "ciphertext with allowed names (every commit)" guard -r HEAD
 c=$(clone unlocked); builtin cd $c
-check pass "unlocked clone: the files read as plaintext" test "$(<loaders/src/vendor1.py)" = 'invented parser line'
+check pass "unlocked clone: the files read as plaintext" test "$(<loaders/src/institution1.py)" = 'invented parser line'
 check pass "unlocked clone: still ciphertext in the commit" guard -a
 
 # --- plaintext under an encrypted path (a clone that was never unlocked, default settings)
 c=$(clone locked); builtin cd $c
-print -r -- 'invented plaintext edit' > loaders/src/vendor1.py
-git add loaders/src/vendor1.py
+print -r -- 'invented plaintext edit' > loaders/src/institution1.py
+git add loaders/src/institution1.py
 check fail "plaintext staged under an encrypted path" guard
 git commit -q --no-verify -m 'invented'
 check fail "plaintext in a commit (range)" guard -r 'HEAD~1..HEAD'
@@ -95,14 +95,14 @@ check fail "plaintext in a commit: the pre-push hook refuses" zsh -c "print -r -
 # --- the same clone with the fail-closed settings: the add itself fails
 c=$(clone locked); builtin cd $c
 $root/scripts/setup-hooks.zsh >/dev/null
-print -r -- 'invented plaintext edit' > loaders/src/vendor1.py
-check fail "locked clone with fail-closed settings: staging plaintext is refused" git add loaders/src/vendor1.py
+print -r -- 'invented plaintext edit' > loaders/src/institution1.py
+check fail "locked clone with fail-closed settings: staging plaintext is refused" git add loaders/src/institution1.py
 check pass "locked clone: nothing was staged" test -z "$(git diff --cached --name-only)"
-git checkout -q -- loaders/src/vendor1.py 2>/dev/null || true
+git checkout -q -- loaders/src/institution1.py 2>/dev/null || true
 check pass "unlock script: removes the fail-closed settings and unlocks" $c/scripts/crypt-unlock.zsh $key
-check pass "after the unlock the file reads as plaintext" test "$(<loaders/src/vendor1.py)" = 'invented parser line'
-print -r -- 'invented change' > loaders/src/vendor1.py
-check pass "unlocked clone, hooks on: an edit commits (ciphertext, allowed name)" zsh -c 'git add loaders/src/vendor1.py && git commit -q -m "invented change"'
+check pass "after the unlock the file reads as plaintext" test "$(<loaders/src/institution1.py)" = 'invented parser line'
+print -r -- 'invented change' > loaders/src/institution1.py
+check pass "unlocked clone, hooks on: an edit commits (ciphertext, allowed name)" zsh -c 'git add loaders/src/institution1.py && git commit -q -m "invented change"'
 check pass "the committed blob is ciphertext" guard -r 'HEAD~1..HEAD'
 chmod 644 $key
 check fail "unlock script: a key file readable by others is refused" $c/scripts/crypt-unlock.zsh $key
@@ -113,27 +113,27 @@ c=$(clone unlocked); builtin cd $c
 print -r -- 'x' > loaders/src/example_bank.py; git add loaders/src/example_bank.py
 check fail "a name that is not on the allowlist" guard
 git reset -q; rm loaders/src/example_bank.py
-print -r -- 'x' > loaders/src/vendor2_notes.py; git add loaders/src/vendor2_notes.py
-check fail "a vendor name with a suffix that is not allowed" guard
-git reset -q; rm loaders/src/vendor2_notes.py
-print -r -- 'x' > loaders/src/vendor2_parser.py; git add loaders/src/vendor2_parser.py
-check pass "a vendor name with an allowed suffix" guard
-git reset -q; rm loaders/src/vendor2_parser.py
+print -r -- 'x' > loaders/src/institution2_notes.py; git add loaders/src/institution2_notes.py
+check fail "an institution name with a suffix that is not allowed" guard
+git reset -q; rm loaders/src/institution2_notes.py
+print -r -- 'x' > loaders/src/institution2_parser.py; git add loaders/src/institution2_parser.py
+check pass "an institution name with an allowed suffix" guard
+git reset -q; rm loaders/src/institution2_parser.py
 print -r -- 'x' > loaders/src/registry.py; git add loaders/src/registry.py
-check pass "the generic name registry (the vendor mapping file) is allowed" guard
+check pass "the generic name registry (the institution mapping file) is allowed" guard
 git reset -q; rm loaders/src/registry.py
-print -r -- 'x' > loaders/docs/vendor4.md; git add loaders/docs/vendor4.md
-check pass "a docs note named after a vendor number is allowed" guard
-git reset -q; rm loaders/docs/vendor4.md
+print -r -- 'x' > loaders/docs/institution4.md; git add loaders/docs/institution4.md
+check pass "a docs note named after an institution number is allowed" guard
+git reset -q; rm loaders/docs/institution4.md
 print -r -- 'x' > loaders/docs/example_bank.md; git add loaders/docs/example_bank.md
 check fail "a docs note with a name that is not on the allowlist" guard
 git reset -q; rm loaders/docs/example_bank.md
 print -r -- 'x' > loaders/docs/findings.py; git add loaders/docs/findings.py
 check fail "a .py file under docs" guard
 git reset -q; rm loaders/docs/findings.py
-print -r -- 'x' > loaders/src/vendor1.txt; git add loaders/src/vendor1.txt
+print -r -- 'x' > loaders/src/institution1.txt; git add loaders/src/institution1.txt
 check fail "a file that is not .py under the encrypted paths" guard
-git reset -q; rm loaders/src/vendor1.txt
+git reset -q; rm loaders/src/institution1.txt
 print -r -- 'x' > loaders/notes.py; git add loaders/notes.py
 check fail "a stray file under loaders/ outside src and tests" guard
 git reset -q; rm loaders/notes.py
@@ -155,15 +155,15 @@ check pass "a message without one (-t)" zsh -c "print -r -- 'add a parser' | $ro
 print -r -- 'x' > zebracorp.txt; git add zebracorp.txt
 check fail "a private term in a file name" data
 git reset -q; rm zebracorp.txt
-print -r -- 'a real name: zebracorp' > loaders/src/vendor1.py; git add loaders/src/vendor1.py
+print -r -- 'a real name: zebracorp' > loaders/src/institution1.py; git add loaders/src/institution1.py
 check pass "encrypted content may hold the term (the guard reads ciphertext, not the plaintext git would show)" data
 check pass "and it is stored as ciphertext" guard
-git reset -q; git checkout -q -- loaders/src/vendor1.py
+git reset -q; git checkout -q -- loaders/src/institution1.py
 print -r -- 'a real name: zebracorp' > README.md; git add README.md
 check fail "the same term in a plain file is blocked" data
 git reset -q; git checkout -q -- README.md
 git config --local core.hooksPath .githooks
-print -r -- 'invented' > loaders/src/vendor3.py; git add loaders/src/vendor3.py
+print -r -- 'invented' > loaders/src/institution3.py; git add loaders/src/institution3.py
 check fail "commit-msg hook: a private term in the message stops the commit" git commit -q -m 'add zebracorp parser'
 check pass "commit-msg hook: a clean message commits" git commit -q -m 'add a parser'
 sha=$(git rev-parse HEAD)
