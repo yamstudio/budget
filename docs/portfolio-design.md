@@ -1,6 +1,6 @@
 # Portfolio planning: design
 
-Status: **draft for owner review. Design only: no loader or app code exists yet.** The guards for the encrypted loaders (D1) are built. Input: [portfolio.md](portfolio.md), which is the contract. Where a choice has a real tradeoff it is written as **Decision Dn** with options and a recommendation. A decision marked decided is settled, the rest are open.
+Status: **draft for owner review.** The guards for the encrypted loaders (D1) are built, and so are the loaders' readers, the bundle builders and the registry (in `loaders/`, encrypted). Reading the source files, the loaders' command line and the app code are not. Input: [portfolio.md](portfolio.md), which is the contract. Where a choice has a real tradeoff it is written as **Decision Dn** with options and a recommendation. A decision marked decided is settled, the rest are open.
 
 This repo is public. Every name and number here is invented. No institution, holding, category or target of the owner's appears here or may be added. Nor does it say what the owner's files hold: this document states the design and the open questions. What the spikes found in real files goes in `loaders/docs/`, encrypted, never here.
 
@@ -29,7 +29,7 @@ No files from institutions and no bundles are ever committed, encrypted or not. 
 
 ## 3. The import bundle
 
-The format comes out of the spikes, so this is the shape so far, not a settled schema. A JSON document with a schema committed here and an invented example. A bundle describes **one document** (a statement or an export):
+The contract is committed in [bundle/](bundle/README.md): a JSON Schema, a README and invented samples, with tests (`BundleSchemaTests`). This section summarizes it and may drift from it: the schema wins. A bundle describes **one document** (a statement or an export):
 
 - **Source:** loader name and version, a hash of the input file, when it was downloaded.
 - **Covers:** the accounts and the date range it speaks for, so a merge knows what absence means. Accounts by a key the owner chooses. No account numbers.
@@ -162,7 +162,7 @@ A closed account with no statements gets only what other accounts' transfers imp
 - Whether downloading the same range again later changes rows already held. It decides how much the merge in 4.2 has to compare.
 - How to pair a transfer when neither side names the other account.
 - Whether every account can supply dated purchases for the wash sale check (5.4).
-- The bundle's shape (section 3), until the loaders produce one.
+- Whether the bundle's shape (section 3) survives the app's import and preview unchanged. The loaders already produce it.
 
 ## 9. Slices
 
