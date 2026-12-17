@@ -21,7 +21,8 @@
       "required": ["start", "end"],
       "properties": {
         "start": { "oneOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] },
-        "end": { "oneOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] }
+        "end": { "oneOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] },
+        "printed": { "description": "False when the end date was taken from the file's name because the document does not print its period.", "type": "boolean" }
       }
     },
     "source": {

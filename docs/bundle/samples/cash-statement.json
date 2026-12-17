@@ -5,7 +5,8 @@
     "reader_version": "sample-1",
     "period": {
       "start": "2020-03-01",
-      "end": "2020-03-31"
+      "end": "2020-03-31",
+      "printed": true
     }
   },
   "accounts": [

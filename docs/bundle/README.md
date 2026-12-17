@@ -6,6 +6,7 @@ The boundary between the loaders (`loaders/`, Python, encrypted) and the app: a 
 - A document holds one or more account blocks. A block may carry any of `cash` (a ledger with opening and closing balance), `activity` (securities events), `holdings`, `lots` and `checks`.
 - Dates are ISO strings, amounts are strings holding the exact decimal (never a JSON number), a missing value is `null`.
 - Every record says where it was read (`location`: page or null, and line or row), so a figure can be traced to its source.
+- `source.period.printed` is false when the end date was taken from the file's name because the document does not print its period; omitted means printed.
 - `checks` are figures the source prints next to the figure computed from its rows; a check passes when they differ by no more than `tolerance`.
 - Anything specific to one institution goes in a record's `detail` (flat, scalar values). This contract does not list those keys: the app validates them where it uses them.
 

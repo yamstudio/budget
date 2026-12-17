@@ -99,6 +99,22 @@ public class BundleSchemaTests
     }
 
     [Fact]
+    public void A_period_flag_that_is_not_a_boolean_is_refused()
+    {
+        var document = Sample("cash-statement");
+        document["source"]!["period"]!["printed"] = "yes";
+        Assert.False(IsValid(document));
+    }
+
+    [Fact]
+    public void A_period_without_the_printed_flag_is_valid()
+    {
+        var document = Sample("cash-statement");
+        document["source"]!["period"]!.AsObject().Remove("printed");
+        Assert.True(IsValid(document));
+    }
+
+    [Fact]
     public void A_document_with_no_accounts_is_refused()
     {
         var document = Sample("export");
