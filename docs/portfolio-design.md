@@ -1,6 +1,6 @@
 # Portfolio planning: design
 
-Status: **draft for owner review.** The guards for the encrypted loaders (D1) are built, and so are the loaders' readers, the bundle builders and the registry (in `loaders/`, encrypted). Reading the source files, the loaders' command line and the app code are not. Input: [portfolio.md](portfolio.md), which is the contract. Where a choice has a real tradeoff it is written as **Decision Dn** with options and a recommendation. A decision marked decided is settled, the rest are open.
+Status: **draft for owner review.** The guards for the encrypted loaders (D1) are built, and so are the loaders' readers, the bundle builders and the registry (in `loaders/`, encrypted). So are reading the source files, the validation against the bundle schema and the loaders' command line. The app code is not. Input: [portfolio.md](portfolio.md), which is the contract. Where a choice has a real tradeoff it is written as **Decision Dn** with options and a recommendation. A decision marked decided is settled, the rest are open.
 
 This repo is public. Every name and number here is invented. No institution, holding, category or target of the owner's appears here or may be added. Nor does it say what the owner's files hold: this document states the design and the open questions. What the spikes found in real files goes in `loaders/docs/`, encrypted, never here.
 
