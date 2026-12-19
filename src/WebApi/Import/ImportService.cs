@@ -22,6 +22,22 @@ public enum ImportOutcome
 
 public sealed record AccountKey(string Institution, string Last4);
 
+/// <summary>A holding whose quantity differs. A null side means it is not held there.</summary>
+public sealed record HoldingChange(string Holding, decimal? Before, decimal? After);
+
+/// <summary>
+/// What a document says of one account that its previous snapshot did not. Holdings and cash are each compared with the newest
+/// report of that part up to the document's day; the day is null for a part that was not compared. A null cash side means no change to show.
+/// </summary>
+public sealed record AccountChange(
+    int AccountID,
+    DateOnly AsOf,
+    DateOnly? HoldingsComparedWith,
+    IReadOnlyList<HoldingChange> Holdings,
+    decimal? CashBefore,
+    decimal? CashAfter
+);
+
 public sealed record ImportPreview(
     ImportOutcome Outcome,
     IReadOnlyList<string> Problems,
@@ -36,6 +52,9 @@ public sealed record ImportPreview(
 {
     /// <summary>A commit would write a batch: the outcome allows it and every account is mapped.</summary>
     public bool CanCommit => Outcome is ImportOutcome.New or ImportOutcome.Restate && UnmappedAccounts.Count == 0;
+
+    /// <summary>Accounts whose holdings or cash would differ from what they last reported. Only shown: it never blocks a commit.</summary>
+    public IReadOnlyList<AccountChange> Changes { get; init; } = [];
 }
 
 public sealed record ImportCommit(ImportPreview Preview, int? ImportBatchID);
@@ -171,7 +190,8 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
             .Distinct()
             .ToList();
 
-        var instruments = new InstrumentResolver(await db.Instruments.AsNoTracking().ToListAsync(ct));
+        var known = await db.Instruments.AsNoTracking().ToListAsync(ct);
+        var instruments = new InstrumentResolver(known);
         var built = Build(document, byKey, instruments, out var buildProblems);
         if (buildProblems.Count > 0)
         {
@@ -181,7 +201,10 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
         var (toAdd, held2) = await DropWhatIsHeldAsync(built.Entries, replaces?.ImportBatchID, ct);
         var removed = replaces is null ? 0 : await CountRemovedAsync(replaces.ImportBatchID, built.Entries, ct);
 
-        var preview = new ImportPreview(outcome, [], unmapped, toAdd.Count, held2, removed, built.Snapshots.Count, lotsNotStored, replaces?.ImportBatchID);
+        var preview = new ImportPreview(outcome, [], unmapped, toAdd.Count, held2, removed, built.Snapshots.Count, lotsNotStored, replaces?.ImportBatchID)
+        {
+            Changes = await ChangesAsync(built.Snapshots, known, ct),
+        };
         return new Plan(preview, contentHash, periodStart, periodEnd, replaces, toAdd, built.Snapshots);
     }
 
@@ -354,6 +377,52 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
             }
         }
         return removed;
+    }
+
+    /// <summary>
+    /// Compares each incoming snapshot with what its account reported last, up to the same day. A restatement is compared with
+    /// the reading it replaces, which is still current here. An account with nothing earlier has nothing to compare.
+    /// </summary>
+    private async Task<List<AccountChange>> ChangesAsync(List<Snapshot> incoming, List<Instrument> known, CancellationToken ct)
+    {
+        var ids = incoming.Where(s => s.AccountID != 0).Select(s => s.AccountID).Distinct().ToList();
+        var heads = await db.Snapshots.AsNoTracking().Current()
+            .Where(s => ids.Contains(s.AccountID))
+            .Select(s => new { s.SnapshotID, s.AccountID, s.AsOf, s.ImportBatchID, s.CashClosing, s.ReportsHoldings })
+            .ToListAsync(ct);
+        var names = known.ToDictionary(i => i.InstrumentID, i => i.Symbol ?? i.Name!);
+
+        var changes = new List<AccountChange>();
+        foreach (var snapshot in incoming.Where(s => s.AccountID != 0).OrderBy(s => s.AccountID).ThenBy(s => s.AsOf))
+        {
+            var earlier = heads.Where(h => h.AccountID == snapshot.AccountID && h.AsOf <= snapshot.AsOf)
+                .OrderByDescending(h => h.AsOf).ThenByDescending(h => h.ImportBatchID)
+                .ToList();
+
+            DateOnly? comparedWith = null;
+            var holdings = new List<HoldingChange>();
+            if (snapshot.ReportsHoldings && earlier.FirstOrDefault(h => h.ReportsHoldings) is { } held)
+            {
+                comparedWith = held.AsOf;
+                var before = (await db.Snapshots.AsNoTracking().Where(s => s.SnapshotID == held.SnapshotID).SelectMany(s => s.Lines).ToListAsync(ct))
+                    .GroupBy(l => names[l.InstrumentID])
+                    .ToDictionary(g => g.Key, g => g.Sum(l => l.Quantity));
+                var after = snapshot.Lines
+                    .GroupBy(l => l.Instrument is { } made ? made.Symbol ?? made.Name! : names[l.InstrumentID])
+                    .ToDictionary(g => g.Key, g => g.Sum(l => l.Quantity));
+                holdings.AddRange(before.Keys.Union(after.Keys).Order(StringComparer.Ordinal)
+                    .Select(k => new HoldingChange(k, before.TryGetValue(k, out var b) ? b : null, after.TryGetValue(k, out var a) ? a : null))
+                    .Where(c => c.Before != c.After));
+            }
+
+            var balance = snapshot.CashClosing is null ? null : earlier.FirstOrDefault(h => h.CashClosing is not null)?.CashClosing;
+            var cashMoved = balance is not null && balance != snapshot.CashClosing;
+            if (holdings.Count > 0 || cashMoved)
+            {
+                changes.Add(new AccountChange(snapshot.AccountID, snapshot.AsOf, comparedWith, holdings, cashMoved ? balance : null, cashMoved ? snapshot.CashClosing : null));
+            }
+        }
+        return changes;
     }
 
     // An instrument still to be created has no id yet: -1 keeps it from matching a held entry that has none (0).

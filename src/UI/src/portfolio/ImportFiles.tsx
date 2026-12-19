@@ -6,9 +6,9 @@ import { useKeepPage } from '../session'
 import AccountDialog from './AccountDialog'
 import type { AccountDraft } from './AccountDialog'
 import ImportHistory from './ImportHistory'
-import { countByStatus, inOrder, toItem, unmappedAccounts, withPreview } from './importQueue'
+import { changeLines, countByStatus, inOrder, queueChanges, toItem, unmappedAccounts, withPreview } from './importQueue'
 import type { ItemStatus, QueueItem } from './importQueue'
-import { useCommitImport, usePreviewImport, useRefreshPortfolio, useSaveAccount } from './portfolioQueries'
+import { useAccounts, useCommitImport, usePreviewImport, useRefreshPortfolio, useSaveAccount } from './portfolioQueries'
 
 const LABELS: Record<ItemStatus, string> = {
   waiting: 'not checked',
@@ -29,6 +29,7 @@ const ImportFiles = () => {
   const commit = useCommitImport()
   const refresh = useRefreshPortfolio()
   const save = useSaveAccount()
+  const accounts = useAccounts()
   const counts = countByStatus(items)
   useKeepPage(counts.ready + counts.unmapped + counts.waiting > 0)
 
@@ -89,6 +90,8 @@ const ImportFiles = () => {
   }
 
   const missing = unmappedAccounts(items)
+  const changes = queueChanges(items)
+  const names = new Map(accounts.data?.map((a) => [a.accountID, a.displayName]))
   const problems = items.filter((i) => i.status === 'refused')
   const restated = items.filter((i) => i.status === 'ready' && i.preview?.outcome === 'Restate')
 
@@ -160,6 +163,23 @@ const ImportFiles = () => {
                 Add
               </Button>
             </Flex>
+          ))}
+        </Card>
+      )}
+      {changes.length > 0 && (
+        <Card size="small" title="Changes since the previous snapshot">
+          {changes.map(({ file, change }) => (
+            <div key={`${file} ${change.accountID} ${change.asOf}`} style={{ marginBottom: 8 }}>
+              <Typography.Text strong>{names.get(change.accountID) ?? change.accountID}</Typography.Text>{' '}
+              <Typography.Text type="secondary">
+                {change.holdingsComparedWith ? `${change.holdingsComparedWith} to ${change.asOf}` : change.asOf}
+              </Typography.Text>
+              {changeLines(change).map((line) => (
+                <div key={line} style={{ overflowWrap: 'anywhere' }}>
+                  {line}
+                </div>
+              ))}
+            </div>
           ))}
         </Card>
       )}

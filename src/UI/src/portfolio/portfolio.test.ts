@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Account, AccountHoldings, ImportPreview } from '../lib/api/generated'
 import { summarizeHoldings } from './holdingsRows'
-import { countByStatus, inOrder, toItem, unmappedAccounts, withPreview } from './importQueue'
+import { changeLines, countByStatus, inOrder, queueChanges, toItem, unmappedAccounts, withPreview } from './importQueue'
 import { parsePortfolioTab, toPortfolioSearch } from './portfolioParams'
 
 const account = (accountID: number, extra: Partial<Account> = {}): Account => ({
@@ -25,6 +25,7 @@ const preview = (extra: Partial<ImportPreview> = {}): ImportPreview => ({
   outcome: 'New',
   problems: [],
   unmappedAccounts: [],
+  changes: [],
   entriesToAdd: 0,
   entriesAlreadyHeld: 0,
   entriesRemoved: 0,
@@ -63,6 +64,27 @@ describe('import queue', () => {
     const queue = inOrder([file('c', null), file('b', '2020-02-29'), file('a', '2020-03-31')])
     expect(queue.map((i) => i.name)).toEqual(['b', 'a', 'c'])
     expect(toItem('x', '{').status).toBe('refused')
+  })
+
+  it('words each change and keeps those of files that are or were to be imported', () => {
+    const change = {
+      accountID: 1,
+      asOf: '2020-04-30',
+      holdingsComparedWith: '2020-03-31',
+      holdings: [
+        { holding: 'AAA', before: 100, after: 120.5 },
+        { holding: 'BBB', before: null, after: 1000 },
+        { holding: 'CCC', before: 3, after: null },
+      ],
+      cashBefore: 5,
+      cashAfter: 0,
+    }
+    expect(changeLines(change)).toEqual(['AAA: 100 → 120.5', 'BBB: new, 1,000', 'CCC: 3 → gone', 'Cash: $5.00 → $0.00'])
+    const items = [
+      withPreview(file('a', null), preview({ changes: [change] })),
+      withPreview(file('b', null), preview({ outcome: 'Refused', changes: [change] })),
+    ]
+    expect(queueChanges(items).map((c) => c.file)).toEqual(['a'])
   })
 
   it('takes its status from the preview and lists each missing account once', () => {
