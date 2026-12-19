@@ -1,4 +1,4 @@
-import type { AccountKey, ImportPreview } from '../lib/api/generated'
+import type { AccountChange, AccountKey, ImportPreview } from '../lib/api/generated'
 
 export type ItemStatus = 'waiting' | 'ready' | 'unmapped' | 'imported' | 'held' | 'nothing' | 'refused'
 
@@ -66,3 +66,27 @@ export const unmappedAccounts = (items: QueueItem[]): AccountKey[] => {
   }
   return [...found.values()].sort((a, b) => a.institution.localeCompare(b.institution) || a.last4.localeCompare(b.last4))
 }
+
+const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+const shares = new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 })
+
+/** One line per thing that differs from the account's previous snapshot. */
+export const changeLines = (change: AccountChange) => {
+  const lines = change.holdings.map((h) => {
+    if (h.before === null) return `${h.holding}: new, ${shares.format(h.after!)}`
+    if (h.after === null) return `${h.holding}: ${shares.format(h.before)} → gone`
+    return `${h.holding}: ${shares.format(h.before)} → ${shares.format(h.after)}`
+  })
+  if (change.cashBefore !== null && change.cashAfter !== null) {
+    lines.push(`Cash: ${money.format(change.cashBefore)} → ${money.format(change.cashAfter)}`)
+  }
+  return lines
+}
+
+/** The changes of the files that will be or were just imported, in queue order. */
+export const queueChanges = (items: QueueItem[]) =>
+  items.flatMap((item) =>
+    item.status === 'ready' || item.status === 'imported'
+      ? (item.preview?.changes ?? []).map((change) => ({ file: item.name, change }))
+      : []
+  )

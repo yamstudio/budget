@@ -171,6 +171,40 @@ public class ImportServiceTests(ApiFixture api) : ApiTestBase(api)
         Assert.Equal(2, await db.LedgerEntries.Where(e => e.AccountID == account).KnownOn(clock.Now).CountAsync());
     }
 
+    private static BundleHolding Held(string symbol, string quantity, int line = 1) =>
+        new() { Symbol = symbol, Name = symbol + " fund", Quantity = quantity, Price = "1", Value = quantity, Cost = null, Verified = true, Location = new BundleLocation { Page = null, Line = line } };
+
+    [Fact]
+    public async Task A_preview_shows_what_moved_since_the_previous_snapshot()
+    {
+        var inst = await NewAccountAsync();
+        var (stays, grows, goes, comes) = (Guid.NewGuid().ToString("N")[..8], Guid.NewGuid().ToString("N")[..8], Guid.NewGuid().ToString("N")[..8], Guid.NewGuid().ToString("N")[..8]);
+        var first = Doc(inst, closing: "5.00", holdings: [Held(stays, "1"), Held(grows, "100"), Held(goes, "3", 2)], end: "2020-03-31");
+        Assert.Empty((await Service().PreviewAsync(first)).Changes);
+        await Service().CommitAsync(first);
+
+        var preview = await Service().PreviewAsync(Doc(inst, closing: "0", holdings: [Held(stays, "1.000"), Held(grows, "120"), Held(comes, "7", 2)], end: "2020-04-30"));
+
+        var change = Assert.Single(preview.Changes);
+        Assert.Equal((new DateOnly(2020, 4, 30), new DateOnly(2020, 3, 31)), (change.AsOf, change.HoldingsComparedWith));
+        Assert.Equal((5m, 0m), (change.CashBefore, change.CashAfter));
+        Assert.Equal(
+            new[] { new HoldingChange(comes, null, 7m), new HoldingChange(goes, 3m, null), new HoldingChange(grows, 100m, 120m) }.OrderBy(c => c.Holding, StringComparer.Ordinal),
+            change.Holdings);
+        Assert.True(preview.CanCommit);
+    }
+
+    [Fact]
+    public async Task A_preview_compares_with_no_later_snapshot_and_shows_nothing_when_nothing_moved()
+    {
+        var inst = await NewAccountAsync();
+        var symbol = Guid.NewGuid().ToString("N")[..8];
+        await Service().CommitAsync(Doc(inst, closing: "5.00", holdings: [Held(symbol, "2")], end: "2020-03-31"));
+
+        Assert.Empty((await Service().PreviewAsync(Doc(inst, closing: "5", holdings: [Held(symbol, "2")], end: "2020-04-30"))).Changes);
+        Assert.Empty((await Service().PreviewAsync(Doc(inst, closing: "9", holdings: [Held(symbol, "8")], end: "2020-02-29"))).Changes);
+    }
+
     [Fact]
     public async Task An_older_reader_does_not_replace_a_newer_one()
     {

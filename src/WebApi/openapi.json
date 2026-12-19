@@ -2316,6 +2316,54 @@
           }
         }
       },
+      "AccountChange": {
+        "required": [
+          "accountID",
+          "asOf",
+          "holdingsComparedWith",
+          "holdings",
+          "cashBefore",
+          "cashAfter"
+        ],
+        "type": "object",
+        "properties": {
+          "accountID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "holdingsComparedWith": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "holdings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HoldingChange"
+            }
+          },
+          "cashBefore": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "cashAfter": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "AccountHoldings": {
         "required": [
           "accountID",
@@ -2744,6 +2792,33 @@
           }
         }
       },
+      "HoldingChange": {
+        "required": [
+          "holding",
+          "before",
+          "after"
+        ],
+        "type": "object",
+        "properties": {
+          "holding": {
+            "type": "string"
+          },
+          "before": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "after": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "HoldingLine": {
         "required": [
           "symbol",
@@ -2877,6 +2952,12 @@
           },
           "canCommit": {
             "type": "boolean"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountChange"
+            }
           }
         }
       },
