@@ -16,16 +16,62 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205224816_Baseline";
+    public override string LastMigrationId => "20261219011120_AddPortfolioFacts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
-            .HasAnnotation("ProductVersion", "11.0.0")
+            .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.Account", b =>
+            {
+                var accountID = b.Property<int>("AccountID")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(accountID);
+
+                b.Property<DateOnly?>("Closed")
+                    .HasColumnType("date");
+
+                b.Property<string>("DisplayName")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("Institution")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<bool>("IsTraded")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Last4")
+                    .IsRequired()
+                    .HasMaxLength(16)
+                    .HasColumnType("character varying(16)");
+
+                b.Property<DateOnly?>("Opened")
+                    .HasColumnType("date");
+
+                b.Property<int>("TaxTreatment")
+                    .HasColumnType("integer");
+
+                b.HasKey("AccountID");
+
+                b.HasIndex("Institution", "Last4")
+                    .IsUnique();
+
+                b.ToTable("Account", t =>
+                    {
+                        t.HasCheckConstraint("CK_Account_Dates", "\"Closed\" IS NULL OR \"Opened\" IS NULL OR \"Closed\" >= \"Opened\"");
+                    });
+            });
 
         modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.Budget", b =>
             {
@@ -120,6 +166,57 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ExpenseCategory");
             });
 
+        modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.ImportBatch", b =>
+            {
+                var importBatchID = b.Property<int>("ImportBatchID")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(importBatchID);
+
+                b.Property<string>("ContentHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<int>("Kind")
+                    .HasColumnType("integer");
+
+                b.Property<DateOnly?>("PeriodEnd")
+                    .HasColumnType("date");
+
+                b.Property<DateOnly?>("PeriodStart")
+                    .HasColumnType("date");
+
+                b.Property<string>("ReaderVersion")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<DateTimeOffset>("RecordedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTimeOffset?>("RevertedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Sha256")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.HasKey("ImportBatchID");
+
+                b.HasIndex("RecordedAt");
+
+                b.HasIndex("Sha256")
+                    .IsUnique()
+                    .HasFilter("\"Sha256\" IS NOT NULL AND \"RevertedAt\" IS NULL");
+
+                b.ToTable("ImportBatch", t =>
+                    {
+                        t.HasCheckConstraint("CK_ImportBatch_Import", "\"Kind\" <> 0 OR (\"Sha256\" IS NOT NULL AND \"ReaderVersion\" IS NOT NULL AND \"ContentHash\" IS NOT NULL)");
+
+                        t.HasCheckConstraint("CK_ImportBatch_Reverted", "\"RevertedAt\" IS NULL OR \"RevertedAt\" >= \"RecordedAt\"");
+                    });
+            });
+
         modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.Income", b =>
             {
                 var incomeID = b.Property<int>("IncomeID")
@@ -202,6 +299,103 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("IncomeSource");
             });
 
+        modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.Instrument", b =>
+            {
+                var instrumentID = b.Property<int>("InstrumentID")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(instrumentID);
+
+                b.Property<string>("Name")
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
+
+                b.Property<string>("Symbol")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.HasKey("InstrumentID");
+
+                b.HasIndex("Symbol")
+                    .IsUnique()
+                    .HasDatabaseName("IX_Instrument_Symbol")
+                    .HasFilter("\"Symbol\" IS NOT NULL");
+
+                b.ToTable("Instrument", t =>
+                    {
+                        t.HasCheckConstraint("CK_Instrument_Named", "\"Symbol\" IS NOT NULL OR \"Name\" IS NOT NULL");
+                    });
+            });
+
+        modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.LedgerEntry", b =>
+            {
+                var ledgerEntryID = b.Property<long>("LedgerEntryID")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(ledgerEntryID);
+
+                b.Property<int>("AccountID")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Action")
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
+
+                b.Property<decimal?>("Amount")
+                    .HasPrecision(28, 10)
+                    .HasColumnType("numeric(28,10)");
+
+                b.Property<decimal?>("BalanceAfter")
+                    .HasPrecision(28, 10)
+                    .HasColumnType("numeric(28,10)");
+
+                b.Property<DateOnly>("Date")
+                    .HasColumnType("date");
+
+                b.Property<string>("Detail")
+                    .HasColumnType("jsonb");
+
+                b.Property<int>("ImportBatchID")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("InstrumentID")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("Line")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("Page")
+                    .HasColumnType("integer");
+
+                b.Property<decimal?>("Price")
+                    .HasPrecision(28, 10)
+                    .HasColumnType("numeric(28,10)");
+
+                b.Property<decimal?>("Quantity")
+                    .HasPrecision(28, 10)
+                    .HasColumnType("numeric(28,10)");
+
+                b.Property<int>("Source")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Text")
+                    .IsRequired()
+                    .HasMaxLength(1024)
+                    .HasColumnType("character varying(1024)");
+
+                b.HasKey("LedgerEntryID");
+
+                b.HasIndex("ImportBatchID");
+
+                b.HasIndex("InstrumentID");
+
+                b.HasIndex("AccountID", "Date");
+
+                b.ToTable("LedgerEntry");
+            });
+
         modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.PaymentMethod", b =>
             {
                 var paymentMethodID = b.Property<int>("PaymentMethodID")
@@ -223,6 +417,89 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("PaymentMethodID");
 
                 b.ToTable("PaymentMethod");
+            });
+
+        modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.Snapshot", b =>
+            {
+                var snapshotID = b.Property<int>("SnapshotID")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(snapshotID);
+
+                b.Property<int>("AccountID")
+                    .HasColumnType("integer");
+
+                b.Property<DateOnly>("AsOf")
+                    .HasColumnType("date");
+
+                b.Property<decimal?>("CashClosing")
+                    .HasPrecision(28, 10)
+                    .HasColumnType("numeric(28,10)");
+
+                b.Property<decimal?>("CashOpening")
+                    .HasPrecision(28, 10)
+                    .HasColumnType("numeric(28,10)");
+
+                b.Property<int>("ImportBatchID")
+                    .HasColumnType("integer");
+
+                b.HasKey("SnapshotID");
+
+                b.HasIndex("AccountID", "AsOf");
+
+                b.HasIndex("ImportBatchID", "AccountID", "AsOf")
+                    .IsUnique();
+
+                b.ToTable("Snapshot");
+            });
+
+        modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.SnapshotLine", b =>
+            {
+                var snapshotLineID = b.Property<long>("SnapshotLineID")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("bigint");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(snapshotLineID);
+
+                b.Property<decimal?>("Cost")
+                    .HasPrecision(28, 10)
+                    .HasColumnType("numeric(28,10)");
+
+                b.Property<int>("InstrumentID")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("Line")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("Page")
+                    .HasColumnType("integer");
+
+                b.Property<decimal?>("Price")
+                    .HasPrecision(28, 10)
+                    .HasColumnType("numeric(28,10)");
+
+                b.Property<decimal>("Quantity")
+                    .HasPrecision(28, 10)
+                    .HasColumnType("numeric(28,10)");
+
+                b.Property<int>("SnapshotID")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("Value")
+                    .HasPrecision(28, 10)
+                    .HasColumnType("numeric(28,10)");
+
+                b.Property<bool>("Verified")
+                    .HasColumnType("boolean");
+
+                b.HasKey("SnapshotLineID");
+
+                b.HasIndex("InstrumentID");
+
+                b.HasIndex("SnapshotID");
+
+                b.ToTable("SnapshotLine");
             });
 
         modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.Vendor", b =>
@@ -330,6 +607,75 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("IncomeCategory");
 
                 b.Navigation("IncomeSource");
+            });
+
+        modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.LedgerEntry", b =>
+            {
+                b.HasOne("YamStudio.Belfast.WebApi.Models.Account", "Account")
+                    .WithMany()
+                    .HasForeignKey("AccountID")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("YamStudio.Belfast.WebApi.Models.ImportBatch", "ImportBatch")
+                    .WithMany()
+                    .HasForeignKey("ImportBatchID")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("YamStudio.Belfast.WebApi.Models.Instrument", "Instrument")
+                    .WithMany()
+                    .HasForeignKey("InstrumentID")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("Account");
+
+                b.Navigation("ImportBatch");
+
+                b.Navigation("Instrument");
+            });
+
+        modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.Snapshot", b =>
+            {
+                b.HasOne("YamStudio.Belfast.WebApi.Models.Account", "Account")
+                    .WithMany()
+                    .HasForeignKey("AccountID")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("YamStudio.Belfast.WebApi.Models.ImportBatch", "ImportBatch")
+                    .WithMany()
+                    .HasForeignKey("ImportBatchID")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Account");
+
+                b.Navigation("ImportBatch");
+            });
+
+        modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.SnapshotLine", b =>
+            {
+                b.HasOne("YamStudio.Belfast.WebApi.Models.Instrument", "Instrument")
+                    .WithMany()
+                    .HasForeignKey("InstrumentID")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("YamStudio.Belfast.WebApi.Models.Snapshot", "Snapshot")
+                    .WithMany("Lines")
+                    .HasForeignKey("SnapshotID")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Instrument");
+
+                b.Navigation("Snapshot");
+            });
+
+        modelBuilder.Entity("YamStudio.Belfast.WebApi.Models.Snapshot", b =>
+            {
+                b.Navigation("Lines");
             });
 #pragma warning restore 612, 618
     }

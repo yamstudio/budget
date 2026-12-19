@@ -1,6 +1,6 @@
 # Portfolio planning: design
 
-Status: **draft for owner review.** The guards for the encrypted loaders (D1) are built, and so are the loaders' readers, the bundle builders and the registry (in `loaders/`, encrypted). So are reading the source files, the validation against the bundle schema and the loaders' command line. The app code is not. Input: [portfolio.md](portfolio.md), which is the contract. Where a choice has a real tradeoff it is written as **Decision Dn** with options and a recommendation. A decision marked decided is settled, the rest are open.
+Status: **draft for owner review.** The guards for the encrypted loaders (D1) are built, and so are the loaders' readers, the bundle builders and the registry (in `loaders/`, encrypted). So are reading the source files, the validation against the bundle schema and the loaders' command line. In the app, only the tables of section 4.1 exist so far (no API or UI uses them yet). Input: [portfolio.md](portfolio.md), which is the contract. Where a choice has a real tradeoff it is written as **Decision Dn** with options and a recommendation. A decision marked decided is settled, the rest are open.
 
 This repo is public. Every name and number here is invented. No institution, holding, category or target of the owner's appears here or may be added. Nor does it say what the owner's files hold: this document states the design and the open questions. What the spikes found in real files goes in `loaders/docs/`, encrypted, never here.
 
@@ -115,7 +115,7 @@ Order in a session, because later steps compare with earlier ones: accounts mapp
 | Account | name, tax treatment, whether it is traded | opened and closed days |
 | Instrument | identifiers, name, kind, maturity day if any | |
 | Snapshot, SnapshotLine | what an account held, as reported | the day |
-| Transaction | buy, sell, dividend, reinvestment, money or securities in or out, split, other | trade day |
+| LedgerEntry (the ledger's transaction) | buy, sell, dividend, reinvestment, money or securities in or out, split, other | trade day |
 | Lot, LotClosure | open lots, and which lots a sale closed | acquired day, closed day |
 | ImportBatch | one committed document: its hash, reader version, recorded time, and when it was reverted | |
 
