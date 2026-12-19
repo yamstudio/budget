@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.OpenApi;
 
 using YamStudio.Belfast.WebApi.Auth;
@@ -34,6 +35,8 @@ LocalDatabaseGuard.EnsureLocal(connectionString);
 // transaction: every write is a single SaveChanges, which EF runs as one atomic unit and can repeat. If a manual transaction is ever added,
 // wrap it in db.Database.CreateExecutionStrategy().ExecuteAsync(...).
 builder.Services.AddDbContext<BudgetDbContext>(options => options.UseNpgsql(connectionString, npgsql => npgsql.EnableRetryOnFailure()));
+builder.Services.TryAddSingleton(TimeProvider.System);
+builder.Services.AddScoped<YamStudio.Belfast.WebApi.Import.ImportService>();
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 // One shape for every error: RFC 9457 problem details, with no exception text outside Development.
 builder.Services.AddProblemDetails();
