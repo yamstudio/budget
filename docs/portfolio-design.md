@@ -15,6 +15,56 @@ This repo is public. Every name and number here is invented. No institution, hol
 
 The app knows nothing about any institution. It reads one format, the **import bundle**, defined and tested in this repo. Everything that knows how a particular file looks lives in the encrypted loaders.
 
+### 1.1 The whole design
+
+One file becomes one bundle locally; the app imports it as one batch, and every later step reads batches.
+
+```mermaid
+flowchart TB
+  subgraph LOCAL["Local machine (never leaves it)"]
+    F["Source files<br/>statements, exports"] --> R["registry: path to reader"]
+    R --> RD["readers institution1..N<br/>(encrypted)"]
+    RD --> CK["checks + schema validation"]
+    CK --> B[("bundle JSON<br/>one per file")]
+  end
+  subgraph APP["App (public code, signed-in session)"]
+    Q["Browser queue<br/>many files, one at a time"] --> PV["POST /imports/preview<br/>stores nothing"]
+    PV -->|"new / already imported /<br/>restate / unmapped / refused"| Q
+    Q --> CM["POST /imports<br/>one SaveChanges"]
+    CM --> BT[("ImportBatch<br/>seq, recordedAt, revertedAt")]
+    BT --> FX[("Facts, never updated<br/>transactions, snapshots, lots")]
+    FX --> RC["Reconcile<br/>once per session"]
+    RC --> LG["Ledger, holdings, gaps"]
+    LG --> SG["Targets and buy suggestions"]
+    RC -->|unexplained| AD["Adjustment<br/>(own batch, inferred)"]
+    AD --> BT
+  end
+  B -. "JSON only, never the source file" .-> Q
+```
+
+A file that is read again with a newer reader replaces its batch without losing the old one:
+
+```mermaid
+sequenceDiagram
+  participant U as Owner
+  participant A as App
+  participant D as Database
+  U->>A: preview file X (sha256, reader v1)
+  A->>D: batch for sha256?
+  D-->>A: none
+  A-->>U: new: 120 events
+  U->>A: commit
+  A->>D: batch 7 (recordedAt t1) + rows
+  Note over U,D: loader improved, reader v2
+  U->>A: preview file X again (sha256, v2)
+  A->>D: current batch for sha256?
+  D-->>A: batch 7, v1
+  A-->>U: restate: diff, references to confirm
+  U->>A: commit
+  A->>D: one SaveChanges: batch 7 revertedAt t2, batch 12 + rows
+  Note over D: as known on T = batches recorded by T and not reverted by T
+```
+
 ## 2. Where institution-specific code lives
 
 **Decision D1. Decided (2026-12-15): the loaders live in this repository, encrypted with git-crypt in key file mode.** A loader can be generic, but the set of formats supported is in effect a list of the owner's institutions, so the parsers, their tests and the notes about real files are not published in the clear. `loaders/src/`, `loaders/tests/` and `loaders/docs/` are ciphertext in the repository. File names, sizes, commit messages and history stay public, so they follow a naming allowlist (institutions are `institution1`, `institution2`) and a message style; the rules are in CLAUDE.md, the guards are `scripts/check-crypt.zsh`, the hooks and `tests/crypt.test.zsh`. The mapping to real names is `registry.py`, inside the encrypted tree.
@@ -29,17 +79,32 @@ No files from institutions and no bundles are ever committed, encrypted or not. 
 
 ## 3. The import bundle
 
-The contract is committed in [bundle/](bundle/README.md): a JSON Schema, a README and invented samples, with tests (`BundleSchemaTests`). This section summarizes it and may drift from it: the schema wins. A bundle describes **one document** (a statement or an export):
+The contract is committed in [bundle/](bundle/README.md): a JSON Schema, a README and invented samples, with tests (`BundleSchemaTests`). This section summarizes it and may drift from it: the schema wins. A bundle is **one document per source file** (a statement or an export):
 
-- **Source:** loader name and version, a hash of the input file, when it was downloaded.
-- **Covers:** the accounts and the date range it speaks for, so a merge knows what absence means. Accounts by a key the owner chooses. No account numbers.
-- **Asserts:** balances, positions and lots as printed, per account and day.
-- **Events:** each transaction with its kind, trade day and settlement day, instrument identifiers (a set: symbol or other identifier, name, kind), quantity and amount, and the line as printed with its file and page. The set of kinds is open: a kind a loader cannot map is reported, never dropped.
-- **Checks and skips:** the checks the loader ran (opening + transactions = closing) and what it could not read, per account and section.
+- **Source:** the hash of the input file (`sha256`), the reader's version and the period printed. The hash and the version together identify the document.
+- **Accounts:** one or more blocks, each with the institution, the last four digits and an optional cash ledger, activity, holdings, lots and checks.
+- **Locations:** every record says where it was read (page or null, line or row), so a figure traces to its source.
+- **Checks:** figures the source prints, next to the figure computed from its rows (opening + transactions = closing). A loader reports what it cannot read; it never drops it.
 
-Each fact says whether it was observed or inferred. The API binds the bundle to request records that validate it, as every write does. A large history import is split into several bundles to stay under the request size limit.
+Dates are ISO strings and amounts are exact decimal strings. Anything specific to one institution is in a flat `detail`.
 
-Upload is in the app, in the browser: it already has the sign-in, and a script would need its own.
+### 3.1 Upload and preview
+
+**Decision D8: what goes in. Decided: only the bundle's JSON.** The app never takes a source file: no upload of originals, no stored copies, no attachments. This is a non-goal, not a postponed feature. The import endpoint binds the bundle to request records (no file field), keeps the 1 MiB request limit, and needs the normal sign-in, with no extra transport protection. A document is well under the limit, so it is never split.
+
+- **Preview stores nothing.** `POST /api/imports/preview` returns what a commit would do; `POST /api/imports` sends the same document again, and the server recomputes. No staging table.
+- **Accounts.** A block names an account by institution and last four digits, which are only a hint for matching. A block with no matching account is shown in the preview and cannot be committed until it is mapped to one. The loader's local folder name is not uploaded. Matching by bank or alias stays in the loaders, locally.
+- **Same file again.** Same `sha256` and same version: "already imported", nothing happens, so sending a file twice is harmless. Only new files are uploaded after the first import.
+- **Restating.** Same `sha256`, newer version: the preview shows the difference from the current batch of that file. A commit reverts that batch and writes the new one in one `SaveChanges`. An older version is refused. The same hash and version with different content means the reader is not deterministic, and is an error.
+- **Recorded time** is the server's time at commit, never taken from the bundle.
+- **What the server refuses.** The import is the first place real financial data enters the app, so the server does not trust the loader. It rejects a document with a long run of digits in any text field (an account number), a field the schema does not list, or a body over the limit. A rejection says which field, never its value. The body is never logged and never echoed in an error, and the preview shows the data only to the signed-in session. Writes need the session and the JSON content type, like every other write.
+- **First import** is checked once, locally, against data audited outside the app. That is not a feature of the app.
+
+### 3.2 Many documents
+
+The first import is many documents; later ones are a few at a time. One interface serves both, in the browser (it already has the sign-in; a script would need its own): pick several files, a queue sends them one at a time, each a batch. The queue shows a summary (new, already imported, errors, accounts to map) and opens only what needs attention. If it stops, sending the queue again skips what was imported.
+
+Order in a session, because later steps compare with earlier ones: accounts mapped first; statements per account, oldest first, so each opening balance meets the previous closing; then exports that extend a ledger past its last statement; then holdings and lot lists, which are assertions to compare with the ledger. Events from sources with no statements can go alongside the statements. **Reconciliation runs once, when the session ends**, not after each document, or every step shows differences that a later file would remove. A test imports the same documents in different orders and expects the same ledger.
 
 ## 4. Data model
 
@@ -52,23 +117,23 @@ Upload is in the app, in the browser: it already has the sign-in, and a script w
 | Snapshot, SnapshotLine | what an account held, as reported | the day |
 | Transaction | buy, sell, dividend, reinvestment, money or securities in or out, split, other | trade day |
 | Lot, LotClosure | open lots, and which lots a sale closed | acquired day, closed day |
-| ImportBatch | one committed bundle | |
-| Coverage | account and date range a batch spoke for | |
+| ImportBatch | one committed document: its hash, reader version, recorded time, and when it was reverted | |
 
 Money and quantities are exact decimals, never floating point.
 
 ### 4.2 Two time axes
 
-**Decision D3: how record time is kept. Decided.**
+**Decision D3: how record time is kept. Decided: on the batch, not on each row.**
 
-- **Every fact row has `recordedFrom` and `recordedTo`** (empty while current) and the batch that wrote it. Nothing is updated in place or deleted. "As known on T" is a filter on those two columns.
-- Rejected: a history table per table filled by triggers. It records changes to rows, not what a file claimed, and hides the logic from the tests.
+- **Every fact row belongs to one batch and is never updated or deleted.** A batch has a sequence number (it orders batches, so equal clock times cannot confuse "as known on T"), `recordedAt` and, once reverted, `revertedAt`. "As known on T" is the rows of batches with `recordedAt <= T` that were not reverted by T. Nothing about the model blocks keeping `recordedFrom` and `recordedTo` per row later: they derive from the batch.
+- A correction is a revert of the batch and a new batch, so it works per document, not per row.
+- Rejected: per-row `recordedTo` closed by a merge over a covered date range. Documents from different sources overlap (a year-to-date export and a statement), and absence in one must not close rows from another. Also rejected: a history table per table filled by triggers, which records changes to rows, not what a file claimed, and hides the logic from the tests.
 
-**Loading is a merge.** A bundle says it covers account A from d1 to d2. Current rows in that range are compared with the bundle's: identical rows stay, missing ones are closed, new ones are added. This handles overlapping weekly downloads, history files without transaction ids, and a corrected loader rerun on old files. Two identical trades on one day are told apart by their count.
+**Overlap.** Several documents of one kind can repeat the same events (weekly year-to-date exports). An event's identity is its account, kind, trade day, content and its number among identical ones that day. A batch adds only the events not already current, and never closes one that is missing from the document.
 
-A transaction keeps its identity through a merge when it is unchanged, so lot choices made against it survive.
+**References survive a restatement only when safe.** A restatement replaces a batch's rows. A reference to an old row (a lot choice, an adjustment) moves to the new row only when the identity above matches and the date, quantity and amount are equal. Any other reference becomes **to confirm** and is listed in the preview. Nothing moves to a row whose content changed.
 
-A batch can be **reverted**, which closes what it added and restores what it closed, as a new record. That is the answer to a loader bug.
+A batch can be **reverted**, which sets `revertedAt`, as its own record. That is the answer to a loader bug. A manual entry (an adjustment, a corporate action) is a batch of its own, so it can be reverted the same way. Accounts, instruments and categories are not versioned: renaming one changes how old data reads, which is accepted. Targets are effective-dated already (5.2).
 
 One import is one `SaveChanges`, as the database retry strategy requires.
 
@@ -83,7 +148,7 @@ Reconciliation compares the two for every account, holding and day that has an a
 | Matched | The ledger says what the institution says | Nothing |
 | Unexplained | They differ | Shown in the preview and on the account until resolved |
 
-A difference is resolved by importing the missing transactions, by recording a corporate action, or by an **adjustment** entry that carries a reason and is marked inferred. Nothing adjusts silently. When the real transactions arrive later, the adjustment is closed, and the earlier view stays readable.
+A difference is resolved by importing the missing transactions, by recording a corporate action, or by an **adjustment** entry that carries a reason and is marked inferred. Nothing adjusts silently. When the real transactions arrive later, the adjustment is reverted, and the earlier view stays readable.
 
 Where history can't be had, the ledger starts with an **opening** entry taken from the oldest assertion, and a stretch with only month-end balances becomes adjustments marked inferred.
 
@@ -159,10 +224,12 @@ A closed account with no statements gets only what other accounts' transfers imp
 ## 8. Open questions
 
 - How far back each institution lets files be downloaded.
-- Whether downloading the same range again later changes rows already held. It decides how much the merge in 4.2 has to compare.
+- Whether downloading the same range again later changes rows already held. It decides how much the overlap rule in 4.2 has to compare.
 - How to pair a transfer when neither side names the other account.
 - Whether every account can supply dated purchases for the wash sale check (5.4).
-- Whether the bundle's shape (section 3) survives the app's import and preview unchanged. The loaders already produce it.
+- The contract change that follows from 3.1: `folder` leaves the uploaded account block and `last4` stays.
+- How a block is mapped to an account in the preview, and whether a mapping is remembered.
+- Whether the loaders remember which files they already read, so a new month does not read every file again.
 
 ## 9. Slices
 
@@ -177,4 +244,4 @@ Before slice 1 reaches production: a restore drill (CLAUDE.md, known gaps).
 
 ## 10. Open decisions
 
-D1 to D7 are decided. Open: the questions in section 8; the CI check of the encrypted paths (a workflow change, the owner's call); the real key, whose creation, backup and restore check come before the first encrypted commit.
+D1 to D8 are decided. Open: the questions in section 8; the CI check of the encrypted paths (a workflow change, the owner's call); the real key, whose creation, backup and restore check come before the first encrypted commit.
