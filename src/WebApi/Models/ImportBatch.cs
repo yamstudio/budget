@@ -16,6 +16,8 @@ public enum ImportBatchKind
 /// deleted; "as known on T" is the rows of batches recorded by T and not reverted by T. The id orders batches, so equal clock
 /// times cannot confuse it. A current import batch is unique per file hash (a partial unique index), so the same file cannot
 /// be current twice.
+/// A document a loader computes from several files (checks only, no ledger rows or holdings) has no source file and carries a
+/// placeholder hash. It does not become a batch: the import shows its checks and stores nothing.
 /// </summary>
 public class ImportBatch
 {
