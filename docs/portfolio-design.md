@@ -134,7 +134,7 @@ Money and quantities are exact decimals, never floating point.
 
 **References survive a restatement only when safe.** A restatement replaces a batch's rows. A reference to an old row (a lot choice, an adjustment) moves to the new row only when the identity above matches and the date, quantity and amount are equal. Any other reference becomes **to confirm** and is listed in the preview. Nothing moves to a row whose content changed.
 
-A batch can be **reverted**, which sets `revertedAt`, as its own record. That is the answer to a loader bug. A manual entry (an adjustment, a corporate action) is a batch of its own, so it can be reverted the same way. Accounts, instruments and categories are not versioned: renaming one changes how old data reads, which is accepted. Targets are effective-dated already (5.2).
+A batch can be **reverted**, which sets `revertedAt`, as its own record. That is the answer to a loader bug. A manual entry (an adjustment, a corporate action) is a batch of its own, so it can be reverted the same way. Accounts, instruments and categories are not versioned: renaming one changes how old data reads, which is accepted. Targets are effective-dated already (5.1).
 
 One import is one `SaveChanges`, as the database retry strategy requires.
 
@@ -167,39 +167,68 @@ For any day, each account is **known** (a snapshot near enough), **carried** (an
 
 ## 5. Categories, targets and suggestions
 
-### 5.1 Categories
+The first version computes from reported snapshots (the newest holdings and the newest cash of each account) and does not wait for reconciliation (4.3).
 
-A tree the owner edits, up to three levels. The names are data, so they are not in this repo; seeds use invented ones. Each instrument has **weights** over the leaves, effective-dated, so one fund can count toward several. Entered by hand, with a source note and date.
+### 5.1 Data
 
-Two more properties of an instrument:
+Everything here is what the owner sets by hand. No fact table changes, and the bundle does not change. The names and figures are data, so none are in this repo.
 
-- **Substitute group:** instruments that can replace each other when harvesting.
-- **Exposure tags**, with rules such as "nothing tagged X, except these instruments". Breaking a rule shows as a warning.
+| Table | Holds |
+|---|---|
+| Category | parent, name, order; a tree of up to three levels |
+| InstrumentWeight | instrument, effective day, leaf category, weight |
+| TargetSet | effective day, cash reserve amount |
+| TargetLine | target set, category, proportion, preferred instrument (leaves only) |
+| InstrumentPrice | instrument, day, price entered by hand |
+| Instrument (two new columns) | whether it is a cash equivalent; which instrument it is the same as |
 
-### 5.2 Targets
+```mermaid
+flowchart LR
+  SL["Snapshot lines<br/>what is held"] --> I[Instrument]
+  I --> W[InstrumentWeight] --> C[Category]
+  C --- TL["TargetLine<br/>what is wanted"] --- TS[TargetSet]
+```
 
-A target set has an effective day, a proportion for every node (siblings add to 100%), and the cash reserve amount. Changing the target adds a set; old ones stay.
+Rules:
 
-The reserve is taken from cash before anything is measured. Cash above it is part of the total, waiting to be invested.
+- One instrument's weights of one day add to 100%, so a fund can count toward several leaves. Siblings in a target set add to 100%.
+- History is by effective day. A change adds a set; one dated today may be overwritten, an earlier one may not. Weights work the same way.
+- Renaming or moving a category is not kept: an old set reads with today's names. A category can be deleted only if nothing uses it. Every foreign key is `RESTRICT`.
+- "Same as" covers one holding that arrived as two instruments. It is a pointer, rewrites no fact row and can be cleared. It does not chain.
+- A cash equivalent counts as cash and takes no weights. A holding meant to be kept in a proportion is not marked so, and is classified like any other.
 
-### 5.3 Suggestions
+### 5.2 Suggestions
 
-1. Total = everything in all accounts, less the reserve.
-2. Gap per leaf = target share of the total, less what all accounts hold there after look-through.
-3. Choose quantities to buy **in the traded account** that bring the gaps closest to zero. Each leaf has a preferred instrument there.
-4. Show the list, the mix before and after, and what cannot be closed and why.
+1. Cash = cash balances plus cash equivalents, across all accounts. The reserve comes out of it.
+2. Total = everything in all accounts, less the reserve, plus any new money the owner types in.
+3. Gap per leaf = target share of the total, less what all accounts hold there after look-through. A leaf's share is the product of the proportions above it.
+4. Choose whole quantities to buy **in the traded account** that make the sum of squared dollar gaps over the leaves as small as the cash allows. Each leaf has a preferred instrument there.
+5. Show the list, the mix before and after, and what cannot be closed and why. The suggestion is computed on request and not stored.
 
-**Decision D5: may a suggestion sell? Decided:** **buy only** by default, matching how trading happens today. A switch allows sales and lists the gain each would realize. Without sales an overweight category can stay overweight; step 4 shows it.
+A holding with no weights is shown as unclassified, and **no purchase is suggested** until it has them. A price is the newest one reported or entered for the instrument; hand entry is for a preferred instrument that no account has held. The view shows each account's day and warns when the traded account is stale. There is no price feed.
+
+**Decision D5: may a suggestion sell? Decided:** **buy only** by default, matching how trading happens today. A switch that allows sales and lists the gain each would realize comes with lots (5.3). Without sales an overweight category can stay overweight; step 5 shows it.
 
 **Decision D6: whole shares. Decided:** suggestions are whole shares. What is held is a decimal (reinvested distributions).
 
-A fund spread over several leaves makes step 3 a small optimization, not a subtraction. It runs on the server so it can be tested there.
+A fund spread over several leaves makes step 4 a small optimization, not a subtraction. It runs on the server so it can be tested there.
 
-### 5.4 Loss harvesting
+### 5.3 Later: loss harvesting and exposure rules
 
-A list of lots at a loss in the traded account, each with its substitute. It warns when the wash sale window is touched: a recent purchase in any account, or a scheduled reinvestment the owner has marked. Suggestions never buy something sold at a loss within the window. Whether two instruments are substantially identical is the owner's call, not the app's.
+Neither is in the first version.
 
-Prices come from the latest positions file. No price feed in this design, so nothing is noticed unless a file is imported.
+- A list of lots at a loss in the traded account, each with its substitute, from a **substitute group** of instruments that can replace each other. It warns when the wash sale window is touched: a recent purchase in any account, or a scheduled reinvestment the owner has marked. Suggestions never buy something sold at a loss within the window. Whether two instruments are substantially identical is the owner's call, not the app's.
+- **Exposure tags** on instruments, with rules such as "nothing tagged X, except these instruments". Breaking a rule shows as a warning.
+
+### 5.4 Positions downloads
+
+Holdings are only as fresh as the newest file, so a reader for positions downloads comes first. It needs no change to the bundle or the tables, with two rules:
+
+- It always states the cash balance: what the file shows as cash, money in transit included, and zero when it shows none. Holdings and cash carry their own days, so newer holdings beside an older balance would count money spent on a purchase twice. A fund that serves as cash is a holding like any other, marked a cash equivalent (5.1).
+- A row it cannot place refuses the file.
+- It states `holdings` only when the file lists everything held.
+
+The preview shows what changed from the account's previous snapshot: quantities and cash that moved, holdings that appeared or went. It does not block the commit; without reconciliation the app cannot tell a trade from a misread file, and the owner can.
 
 ## 6. The weekly routine
 
@@ -227,7 +256,7 @@ A closed account with no statements gets only what other accounts' transfers imp
 - How far back each institution lets files be downloaded.
 - Whether downloading the same range again later changes rows already held. It decides how much the overlap rule in 4.2 has to compare.
 - How to pair a transfer when neither side names the other account.
-- Whether every account can supply dated purchases for the wash sale check (5.4).
+- Whether every account can supply dated purchases for the wash sale check (5.3).
 - How a block is mapped to an account in the preview, and whether a mapping is remembered.
 - Whether the loaders remember which files they already read, so a new month does not read every file again.
 - An export and a statement can report the same event in different words, which the overlap rule (4.2) counts twice. Telling the two apart needs something like a document kind in the bundle. To settle before reconciliation.
@@ -236,8 +265,8 @@ A closed account with no statements gets only what other accounts' transfers imp
 ## 9. Slices
 
 1. Accounts, instruments, the ledger and reconciliation, the bundle, import with preview, the current mix.
-2. Categories, targets and buy suggestions. This replaces the spreadsheet.
-3. Lots and loss harvesting.
+2. The positions reader, then categories and targets, then buy suggestions. This replaces the spreadsheet.
+3. Lots, loss harvesting and exposure rules.
 4. History import and the views over time.
 
 The ledger is in the first slice, so history is added to the model rather than changing it.
