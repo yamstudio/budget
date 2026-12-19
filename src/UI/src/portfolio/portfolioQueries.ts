@@ -3,7 +3,8 @@ import * as api from '../lib/api/generated'
 import type {
   AccountInput,
   AssetCategoryInput,
-  InstrumentSettingsInput,
+  InstrumentAliasInput,
+  InstrumentInput,
   InstrumentWeightsInput,
   TargetSetInput,
 } from '../lib/api/generated'
@@ -14,6 +15,8 @@ const IMPORTS = ['imports']
 const CATEGORIES = ['asset-categories']
 const INSTRUMENTS = ['instruments']
 const TARGETS = ['targets']
+const PENDING = ['pending-securities']
+const ALIASES = ['instrument-aliases']
 
 export const useAccounts = () => useQuery({ queryKey: ACCOUNTS, queryFn: () => api.getAccounts() })
 export const useHoldings = () => useQuery({ queryKey: HOLDINGS, queryFn: () => api.getHoldings() })
@@ -22,7 +25,8 @@ export const useImports = () => useQuery({ queryKey: IMPORTS, queryFn: () => api
 /** Everything on the page follows from accounts and imports, so a write refreshes all three. */
 export const useRefreshPortfolio = () => {
   const queryClient = useQueryClient()
-  return () => Promise.all([ACCOUNTS, HOLDINGS, IMPORTS, INSTRUMENTS].map((queryKey) => queryClient.invalidateQueries({ queryKey })))
+  return () =>
+    Promise.all([ACCOUNTS, HOLDINGS, IMPORTS, INSTRUMENTS, PENDING].map((queryKey) => queryClient.invalidateQueries({ queryKey })))
 }
 
 export const useSaveAccount = () => {
@@ -78,12 +82,49 @@ export const useSaveInstrument = () => {
   const refresh = useRefreshPlan()
   return useMutation({
     // Settings first: they decide whether the instrument may have weights.
-    mutationFn: async ({ id, settings, weights }: { id: number; settings: InstrumentSettingsInput; weights?: InstrumentWeightsInput }) => {
-      await api.updateInstrumentSettings(id, settings)
+    mutationFn: async ({ id, settings, weights }: { id: number; settings?: InstrumentInput; weights?: InstrumentWeightsInput }) => {
+      if (settings) await api.updateInstrument(id, settings)
       if (weights) await api.saveInstrumentWeights(id, weights)
     },
     onSettled: refresh,
   })
+}
+
+export const usePendingValues = () => useQuery({ queryKey: PENDING, queryFn: () => api.getPendingValues() })
+export const useAliases = () => useQuery({ queryKey: ALIASES, queryFn: () => api.getInstrumentAliases() })
+
+/** What a printed value means shapes holdings, what is held and what waits. */
+const useRefreshSecurities = () => {
+  const queryClient = useQueryClient()
+  return () =>
+    Promise.all([INSTRUMENTS, PENDING, ALIASES, HOLDINGS, TARGETS].map((queryKey) => queryClient.invalidateQueries({ queryKey })))
+}
+
+/** Creates or updates a security; with `alias`, the printed value then points to it. */
+export const useSaveSecurity = () => {
+  const refresh = useRefreshSecurities()
+  return useMutation({
+    mutationFn: async ({ id, input, alias }: { id?: number; input: InstrumentInput; alias?: InstrumentAliasInput }) => {
+      const saved = await (id === undefined ? api.createInstrument(input) : api.updateInstrument(id, input))
+      if (alias) await api.saveInstrumentAlias({ ...alias, instrumentID: saved.instrumentID })
+    },
+    onSettled: refresh,
+  })
+}
+
+export const useDeleteSecurity = () => {
+  const refresh = useRefreshSecurities()
+  return useMutation({ mutationFn: (id: number) => api.deleteInstrument(id), onSuccess: refresh })
+}
+
+export const useSaveAlias = () => {
+  const refresh = useRefreshSecurities()
+  return useMutation({ mutationFn: (input: InstrumentAliasInput) => api.saveInstrumentAlias(input), onSuccess: refresh })
+}
+
+export const useSeedSecurities = () => {
+  const refresh = useRefreshSecurities()
+  return useMutation({ mutationFn: (list: api.SeedSecurity[]) => api.seedInstruments(list), onSuccess: refresh })
 }
 
 export const useSaveTargets = () => {

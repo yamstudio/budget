@@ -104,10 +104,10 @@ export const toTargetInput = (rows: CategoryRow[], draft: TargetDraft, effective
   }),
 })
 
-export const instrumentLabel = (i: InstrumentRow) => i.symbol ?? i.name ?? 'Unnamed'
+export const instrumentLabel = (i: InstrumentRow) => i.symbol ?? i.name
 
 /** An instrument weights or a preference can name. */
-export const takesWeights = (i: InstrumentRow) => !i.isCashEquivalent && i.sameAsInstrumentID === null
+export const takesWeights = (i: InstrumentRow) => !i.isCashEquivalent
 
 /** What needs doing first: held and unclassified, then the other held ones, then those no account holds now. */
 export const sortInstruments = (instruments: InstrumentRow[]) => {
@@ -115,11 +115,7 @@ export const sortInstruments = (instruments: InstrumentRow[]) => {
   return [...instruments].sort((a, b) => rank(a) - rank(b) || instrumentLabel(a).localeCompare(instrumentLabel(b)))
 }
 
-export const describeInstrument = (i: InstrumentRow, instruments: InstrumentRow[], paths: Map<number, string>) => {
-  if (i.sameAsInstrumentID !== null) {
-    const other = instruments.find((x) => x.instrumentID === i.sameAsInstrumentID)
-    return `Same as ${other ? instrumentLabel(other) : 'another'}`
-  }
+export const describeInstrument = (i: InstrumentRow, paths: Map<number, string>) => {
   if (i.isCashEquivalent) return 'Cash equivalent'
   if (i.weights.length === 0) return 'Unclassified'
   return i.weights.map((w) => `${paths.get(w.assetCategoryID) ?? '?'}${w.percent === 100 ? '' : ` ${w.percent}%`}`).join(', ')

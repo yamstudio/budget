@@ -62,6 +62,10 @@ public static partial class BundleReader
         {
             Bad("source.sha256", "must be 64 lowercase hex digits");
         }
+        if (document.Source.Kind is not (null or "statement" or "export"))
+        {
+            Bad("source.kind", "must be statement or export");
+        }
         Text("source.reader_version", document.Source.ReaderVersion, 32, Bad, required: true);
         Day("source.period.start", document.Source.Period?.Start, Bad);
         Day("source.period.end", document.Source.Period?.End, Bad);

@@ -37,7 +37,7 @@ const preview = (extra: Partial<ImportPreview> = {}): ImportPreview => ({
 
 describe('summarizeHoldings', () => {
   it('totals what was reported, names what was not, and leaves closed accounts out', () => {
-    const line = { symbol: 'EXF', name: null, quantity: 1, price: null, value: 0.1, cost: null }
+    const line = { instrumentID: null, symbol: 'EXF', name: null, quantity: 1, price: null, value: 0.1, cost: null }
     const summary = summarizeHoldings(
       [account(1), account(2), account(3, { closed: '2020-01-01' }), account(4)],
       [

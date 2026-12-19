@@ -83,6 +83,7 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
             Sha256 = document.Source.Sha256,
             ReaderVersion = document.Source.ReaderVersion,
             ContentHash = plan.ContentHash,
+            DocumentKind = document.Source.Kind,
             PeriodStart = plan.PeriodStart,
             PeriodEnd = plan.PeriodEnd,
             RecordedAt = now,
@@ -190,9 +191,7 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
             .Distinct()
             .ToList();
 
-        var known = await db.Instruments.AsNoTracking().ToListAsync(ct);
-        var instruments = new InstrumentResolver(known);
-        var built = Build(document, byKey, instruments, out var buildProblems);
+        var built = Build(document, byKey, out var buildProblems);
         if (buildProblems.Count > 0)
         {
             return Stop(ImportOutcome.Refused, [.. buildProblems]);
@@ -203,14 +202,14 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
 
         var preview = new ImportPreview(outcome, [], unmapped, toAdd.Count, held2, removed, built.Snapshots.Count, lotsNotStored, replaces?.ImportBatchID)
         {
-            Changes = await ChangesAsync(built.Snapshots, known, ct),
+            Changes = await ChangesAsync(built.Snapshots, accounts.ToDictionary(a => a.AccountID, a => a.Institution), ct),
         };
         return new Plan(preview, contentHash, periodStart, periodEnd, replaces, toAdd, built.Snapshots);
     }
 
     private sealed record Built(List<LedgerEntry> Entries, List<Snapshot> Snapshots);
 
-    private static Built Build(BundleDocument document, Dictionary<(string, string), int> accountIds, InstrumentResolver instruments, out List<string> problems)
+    private static Built Build(BundleDocument document, Dictionary<(string, string), int> accountIds, out List<string> problems)
     {
         problems = [];
         var entries = new List<LedgerEntry>();
@@ -262,6 +261,8 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
                     Date = BundleReader.ToDay(x.Date),
                     Action = x.Action,
                     Text = x.Raw,
+                    Symbol = Printed(x.Symbol),
+                    Name = Printed(x.Name),
                     Quantity = Decimal(x.Quantity),
                     Price = Decimal(x.Price),
                     Amount = Decimal(x.Amount),
@@ -269,7 +270,6 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
                     Line = x.Location.Line,
                     Detail = Detail(x.Detail),
                 };
-                instruments.Assign(x.Symbol, x.Name, id => entry.InstrumentID = id, created => entry.Instrument = created);
                 entries.Add(entry);
             }
 
@@ -299,13 +299,15 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
                 for (var i = 0; i < (block.Holdings?.Count ?? 0); i++)
                 {
                     var h = block.Holdings![i];
-                    if (h.Symbol is null && h.Name is null)
+                    if (Printed(h.Symbol) is null && Printed(h.Name) is null)
                     {
                         problems.Add($"accounts[{a}].holdings[{i}]: needs a symbol or a name");
                         continue;
                     }
                     var line = new SnapshotLine
                     {
+                        Symbol = Printed(h.Symbol),
+                        Name = Printed(h.Name),
                         Quantity = BundleReader.ToDecimal(h.Quantity),
                         Price = Decimal(h.Price),
                         Value = BundleReader.ToDecimal(h.Value),
@@ -314,7 +316,6 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
                         Page = h.Location.Page,
                         Line = h.Location.Line,
                     };
-                    instruments.Assign(h.Symbol, h.Name, id => line.InstrumentID = id, created => line.Instrument = created);
                     snapshot.Lines.Add(line);
                 }
                 snapshots.Add(snapshot);
@@ -325,7 +326,7 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
 
     /// <summary>
     /// Overlap (design 4.2): documents of one kind can repeat the same events. An entry's identity is its account, source, day,
-    /// action, instrument, text and numbers; of identical entries the batch adds only as many as are not already current, and
+    /// action, printed identifier and name, text and numbers; of identical entries the batch adds only as many as are not already current, and
     /// never closes one that is missing from the document. The batch being replaced does not count as held.
     /// </summary>
     private async Task<(List<LedgerEntry> ToAdd, int Held)> DropWhatIsHeldAsync(List<LedgerEntry> incoming, int? replacingBatchId, CancellationToken ct)
@@ -383,14 +384,19 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
     /// Compares each incoming snapshot with what its account reported last, up to the same day. A restatement is compared with
     /// the reading it replaces, which is still current here. An account with nothing earlier has nothing to compare.
     /// </summary>
-    private async Task<List<AccountChange>> ChangesAsync(List<Snapshot> incoming, List<Instrument> known, CancellationToken ct)
+    private async Task<List<AccountChange>> ChangesAsync(List<Snapshot> incoming, Dictionary<int, string> institutions, CancellationToken ct)
     {
         var ids = incoming.Where(s => s.AccountID != 0).Select(s => s.AccountID).Distinct().ToList();
         var heads = await db.Snapshots.AsNoTracking().Current()
             .Where(s => ids.Contains(s.AccountID))
             .Select(s => new { s.SnapshotID, s.AccountID, s.AsOf, s.ImportBatchID, s.CashClosing, s.ReportsHoldings })
             .ToListAsync(ct);
-        var names = known.ToDictionary(i => i.InstrumentID, i => i.Symbol ?? i.Name!);
+        var securities = await SecurityResolver.LoadAsync(db, ct);
+        // A security is compared as one holding however each file names it; anything unknown by what is printed.
+        string Label(int account, SnapshotLine line) =>
+            securities.Resolve(institutions[account], line.Symbol, line.Name).Instrument is { } found
+                ? found.Symbol ?? found.Name
+                : line.Symbol ?? line.Name!;
 
         var changes = new List<AccountChange>();
         foreach (var snapshot in incoming.Where(s => s.AccountID != 0).OrderBy(s => s.AccountID).ThenBy(s => s.AsOf))
@@ -405,10 +411,10 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
             {
                 comparedWith = held.AsOf;
                 var before = (await db.Snapshots.AsNoTracking().Where(s => s.SnapshotID == held.SnapshotID).SelectMany(s => s.Lines).ToListAsync(ct))
-                    .GroupBy(l => names[l.InstrumentID])
+                    .GroupBy(l => Label(snapshot.AccountID, l))
                     .ToDictionary(g => g.Key, g => g.Sum(l => l.Quantity));
                 var after = snapshot.Lines
-                    .GroupBy(l => l.Instrument is { } made ? made.Symbol ?? made.Name! : names[l.InstrumentID])
+                    .GroupBy(l => Label(snapshot.AccountID, l))
                     .ToDictionary(g => g.Key, g => g.Sum(l => l.Quantity));
                 holdings.AddRange(before.Keys.Union(after.Keys).Order(StringComparer.Ordinal)
                     .Select(k => new HoldingChange(k, before.TryGetValue(k, out var b) ? b : null, after.TryGetValue(k, out var a) ? a : null))
@@ -425,46 +431,13 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
         return changes;
     }
 
-    // An instrument still to be created has no id yet: -1 keeps it from matching a held entry that has none (0).
-    private static (int, LedgerEntrySource, DateOnly, string?, int, string, decimal?, decimal?, decimal?) Identity(LedgerEntry e) =>
-        (e.AccountID, e.Source, e.Date, e.Action, e.InstrumentID ?? (e.Instrument is null ? 0 : -1), e.Text, e.Quantity, e.Price, e.Amount);
+    private static (int, LedgerEntrySource, DateOnly, string?, string?, string?, string, decimal?, decimal?, decimal?) Identity(LedgerEntry e) =>
+        (e.AccountID, e.Source, e.Date, e.Action, e.Symbol, e.Name, e.Text, e.Quantity, e.Price, e.Amount);
+
+    private static string? Printed(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static decimal? Decimal(string? value) => value is null ? null : BundleReader.ToDecimal(value);
 
     private static string? Detail(Dictionary<string, System.Text.Json.JsonElement>? detail) =>
         detail is { Count: > 0 } ? System.Text.Json.JsonSerializer.Serialize(detail) : null;
-
-    /// <summary>Finds an instrument by symbol (or by name when it has none), or makes one object per new instrument so a document names it once.</summary>
-    private sealed class InstrumentResolver(List<Instrument> known)
-    {
-        private readonly Dictionary<string, Instrument> bySymbol = known.Where(i => i.Symbol is not null).ToDictionary(i => i.Symbol!);
-        private readonly Dictionary<string, Instrument> byName = known.Where(i => i.Symbol is null && i.Name is not null).ToDictionary(i => i.Name!);
-        private readonly Dictionary<string, Instrument> created = [];
-
-        public void Assign(string? symbol, string? name, Action<int> existing, Action<Instrument> made)
-        {
-            symbol = symbol?.Trim();
-            name = name?.Trim();
-            if (string.IsNullOrEmpty(symbol) && string.IsNullOrEmpty(name))
-            {
-                return;
-            }
-            var key = string.IsNullOrEmpty(symbol) ? "n:" + name : "s:" + symbol;
-            var map = string.IsNullOrEmpty(symbol) ? byName : bySymbol;
-            var lookup = string.IsNullOrEmpty(symbol) ? name! : symbol;
-            if (map.TryGetValue(lookup, out var found))
-            {
-                existing(found.InstrumentID);
-            }
-            else
-            {
-                if (!created.TryGetValue(key, out var instrument))
-                {
-                    instrument = new Instrument { Symbol = string.IsNullOrEmpty(symbol) ? null : symbol, Name = string.IsNullOrEmpty(name) ? null : name };
-                    created[key] = instrument;
-                }
-                made(instrument);
-            }
-        }
-    }
 }

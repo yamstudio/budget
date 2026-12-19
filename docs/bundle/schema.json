@@ -30,6 +30,7 @@
       "required": ["sha256", "reader_version", "period"],
       "properties": {
         "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "kind": { "description": "What sort of file it was, for the overlap rule.", "enum": ["statement", "export"] },
         "reader_version": { "type": "string", "minLength": 1 },
         "period": { "oneOf": [{ "$ref": "#/$defs/period" }, { "type": "null" }] }
       }
@@ -102,8 +103,8 @@
       "properties": {
         "date": { "oneOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] },
         "action": { "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
-        "symbol": { "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
-        "name": { "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
+        "symbol": { "description": "A public identifier or contract code of a security, never an institution's own reference number.", "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
+        "name": { "description": "What the file calls the security; null on a line that is about none.", "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
         "quantity": { "oneOf": [{ "$ref": "#/$defs/money" }, { "type": "null" }] },
         "price": { "oneOf": [{ "$ref": "#/$defs/money" }, { "type": "null" }] },
         "amount": { "oneOf": [{ "$ref": "#/$defs/money" }, { "type": "null" }] },
@@ -117,8 +118,8 @@
       "additionalProperties": false,
       "required": ["symbol", "name", "quantity", "price", "value", "cost", "verified", "location"],
       "properties": {
-        "symbol": { "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
-        "name": { "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
+        "symbol": { "description": "A public identifier or contract code of a security, never an institution's own reference number.", "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
+        "name": { "description": "What the file calls the security; null on a line that is about none.", "oneOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
         "quantity": { "$ref": "#/$defs/money" },
         "price": { "oneOf": [{ "$ref": "#/$defs/money" }, { "type": "null" }] },
         "value": { "$ref": "#/$defs/money" },

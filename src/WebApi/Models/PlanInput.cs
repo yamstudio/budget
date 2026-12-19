@@ -31,11 +31,103 @@ public sealed record AssetCategoryInput : IValidatableObject
     }
 }
 
-public sealed record InstrumentSettingsInput
+public sealed partial record InstrumentInput : IValidatableObject
 {
+    [StringLength(32)]
+    public string? Symbol { get; init; }
+
+    public string? Cusip { get; init; }
+
+    public string? Isin { get; init; }
+
+    [StringLength(256)]
+    public required string Name { get; init; }
+
     public required bool IsCashEquivalent { get; init; }
 
-    public int? SameAsInstrumentID { get; init; }
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (string.IsNullOrWhiteSpace(Name))
+        {
+            yield return new ValidationResult("name must not be blank.", [nameof(Name)]);
+        }
+        if (!string.IsNullOrWhiteSpace(Cusip) && !IsCusip(Cusip.Trim()))
+        {
+            yield return new ValidationResult("not a CUSIP (9 characters with a correct check digit).", [nameof(Cusip)]);
+        }
+        if (!string.IsNullOrWhiteSpace(Isin) && !IsinShape().IsMatch(Isin.Trim()))
+        {
+            yield return new ValidationResult("not an ISIN (2 letters, 9 characters, a digit).", [nameof(Isin)]);
+        }
+    }
+
+    public void ApplyTo(Instrument instrument)
+    {
+        static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        instrument.Symbol = Clean(Symbol);
+        instrument.Cusip = Clean(Cusip);
+        instrument.Isin = Clean(Isin);
+        instrument.Name = Name.Trim();
+        instrument.IsCashEquivalent = IsCashEquivalent;
+    }
+
+    private static bool IsCusip(string value)
+    {
+        if (value.Length != 9 || !char.IsAsciiDigit(value[8]) || !value.All(c => char.IsAsciiDigit(c) || char.IsAsciiLetterUpper(c)))
+        {
+            return false;
+        }
+        var sum = 0;
+        for (var i = 0; i < 8; i++)
+        {
+            var n = char.IsAsciiDigit(value[i]) ? value[i] - '0' : value[i] - 'A' + 10;
+            n *= i % 2 == 0 ? 1 : 2;
+            sum += n / 10 + n % 10;
+        }
+        return (10 - sum % 10) % 10 == value[8] - '0';
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex("^[A-Z]{2}[0-9A-Z]{9}[0-9]$")]
+    private static partial System.Text.RegularExpressions.Regex IsinShape();
+}
+
+/// <summary>A new version of what a printed value means. No instrument and not removed: it is not a security.</summary>
+public sealed record InstrumentAliasInput : IValidatableObject
+{
+    [StringLength(32)]
+    public string? Institution { get; init; }
+
+    public required AliasKind Kind { get; init; }
+
+    [StringLength(256)]
+    public required string Value { get; init; }
+
+    public int? InstrumentID { get; init; }
+
+    public bool Removed { get; init; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (string.IsNullOrWhiteSpace(Value) || !Enum.IsDefined(Kind))
+        {
+            yield return new ValidationResult("an alias needs a kind and a value.", [nameof(Value)]);
+        }
+        if (Removed && InstrumentID is not null)
+        {
+            yield return new ValidationResult("a removal names no instrument.", [nameof(InstrumentID)]);
+        }
+    }
+}
+
+/// <summary>One security of the reviewed list the master is first filled from, with the other ways files name it.</summary>
+public sealed record SeedAlias(AliasKind Kind, string Value, string? Institution = null);
+
+public sealed record SeedSecurity
+{
+    [System.ComponentModel.DataAnnotations.Required]
+    public required InstrumentInput Instrument { get; init; }
+
+    public IReadOnlyList<SeedAlias> Aliases { get; init; } = [];
 }
 
 public sealed record CategoryWeight(int AssetCategoryID, decimal Percent);

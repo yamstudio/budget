@@ -21,6 +21,9 @@ public sealed record BundleSource
 {
     [JsonPropertyName("sha256")]
     public required string Sha256 { get; init; }
+    /// <summary><c>statement</c> or <c>export</c>.</summary>
+    [JsonPropertyName("kind")]
+    public string? Kind { get; init; }
     [JsonPropertyName("reader_version")]
     public required string ReaderVersion { get; init; }
     [JsonPropertyName("period")]

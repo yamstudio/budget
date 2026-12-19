@@ -107,18 +107,24 @@ public class PortfolioSchemaTests(ApiFixture api) : ApiTestBase(api)
     }
 
     [Fact]
-    public async Task An_instrument_needs_a_symbol_or_a_name_and_a_symbol_is_unique()
+    public async Task A_holding_line_needs_a_symbol_or_a_name_and_a_symbol_is_unique_in_the_master()
     {
         var db = NewDb();
-        db.Instruments.Add(new Instrument());
+        db.Snapshots.Add(new Snapshot
+        {
+            ImportBatch = NewBatch(),
+            Account = new Account { Institution = "inst" + Guid.NewGuid().ToString("N")[..8], Last4 = "0005", DisplayName = "a" },
+            AsOf = new DateOnly(2020, 1, 31),
+            Lines = [new SnapshotLine { Quantity = 1, Value = 1 }],
+        });
         await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
 
         var db2 = NewDb();
         var symbol = "S" + Guid.NewGuid().ToString("N")[..8];
-        db2.Instruments.AddRange(new Instrument { Name = "no symbol one" }, new Instrument { Name = "no symbol two" }, new Instrument { Symbol = symbol });
+        db2.Instruments.AddRange(new Instrument { Name = "no symbol one" }, new Instrument { Name = "no symbol two" }, new Instrument { Name = "with symbol", Symbol = symbol });
         await db2.SaveChangesAsync();
 
-        db2.Instruments.Add(new Instrument { Symbol = symbol });
+        db2.Instruments.Add(new Instrument { Name = "same symbol", Symbol = symbol });
         await Assert.ThrowsAsync<DbUpdateException>(() => db2.SaveChangesAsync());
     }
 
@@ -157,14 +163,13 @@ public class PortfolioSchemaTests(ApiFixture api) : ApiTestBase(api)
         var db = NewDb();
         var batch = NewBatch();
         var account = new Account { Institution = "inst" + Guid.NewGuid().ToString("N")[..8], Last4 = "0004", DisplayName = "a" };
-        var instrument = new Instrument { Symbol = "S" + Guid.NewGuid().ToString("N")[..8] };
         var snapshot = new Snapshot
         {
             ImportBatch = batch,
             Account = account,
             AsOf = new DateOnly(2020, 1, 31),
             CashClosing = 12.5m,
-            Lines = [new SnapshotLine { Instrument = instrument, Quantity = 2.5m, Price = 4m, Value = 10m, Verified = true }],
+            Lines = [new SnapshotLine { Symbol = "S" + Guid.NewGuid().ToString("N")[..8], Quantity = 2.5m, Price = 4m, Value = 10m, Verified = true }],
         };
         db.Snapshots.Add(snapshot);
         await db.SaveChangesAsync();

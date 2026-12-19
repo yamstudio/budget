@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router'
 import Accounts from './Accounts'
 import Holdings from './Holdings'
 import ImportFiles from './ImportFiles'
+import Securities from './Securities'
 import Targets from './Targets'
 import { parsePortfolioTab, toPortfolioSearch } from './portfolioParams'
 import type { PortfolioTab } from './portfolioParams'
@@ -22,6 +23,7 @@ const Portfolio = () => {
           items={[
             { key: 'holdings', label: 'Holdings', children: <Holdings /> },
             { key: 'targets', label: 'Targets', children: <Targets /> },
+            { key: 'securities', label: 'Securities', children: <Securities /> },
             { key: 'import', label: 'Import', children: <ImportFiles /> },
             { key: 'accounts', label: 'Accounts', children: <Accounts /> },
           ]}

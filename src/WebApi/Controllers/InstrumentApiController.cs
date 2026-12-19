@@ -8,26 +8,28 @@ using YamStudio.Belfast.WebApi.Models;
 namespace YamStudio.Belfast.WebApi.Controllers;
 
 /// <summary>
-/// An instrument with what the owner set for it on a day. <paramref name="Held"/>: some account was last reported to hold it,
-/// under this name or one marked the same. <paramref name="NeedsWeights"/>: it counts toward categories and cannot yet.
+/// A security with what the owner set for it on a day. <paramref name="Held"/>: some account was last reported to hold it.
+/// <paramref name="NeedsWeights"/>: it counts toward categories and cannot yet.
 /// </summary>
 public sealed record InstrumentRow(
     int InstrumentID,
     string? Symbol,
-    string? Name,
+    string? Cusip,
+    string? Isin,
+    string Name,
     bool IsCashEquivalent,
-    int? SameAsInstrumentID,
     bool Held,
     bool NeedsWeights,
     DateOnly? WeightsFrom,
     IReadOnlyList<CategoryWeight> Weights
 );
 
+/// <summary>The security master (docs/portfolio-design.md, 4.5): only the owner adds to it.</summary>
 [Route("api/instruments", Name = "Instrument API")]
 [ApiController]
 public class InstrumentApiController(BudgetDbContext context, TimeProvider clock) : ControllerBase
 {
-    /// <summary>Every instrument, with the weights in effect on <paramref name="asOf"/> (the caller's today).</summary>
+    /// <summary>Every security, with the weights in effect on <paramref name="asOf"/> (the caller's today).</summary>
     [HttpGet(Name = "Get Instruments")]
     public async Task<ICollection<InstrumentRow>> GetInstruments([FromQuery] DateOnly asOf)
     {
@@ -37,7 +39,6 @@ public class InstrumentApiController(BudgetDbContext context, TimeProvider clock
             .ToDictionary(g => g.Key, g => g.OrderByDescending(s => s.EffectiveFrom).ThenByDescending(s => s.InstrumentWeightSetID).First());
         var parents = (await context.AssetCategories.Where(c => c.ParentID != null).Select(c => c.ParentID!.Value).ToListAsync()).ToHashSet();
         var held = await HeldAsync();
-        held.UnionWith(instruments.Where(i => held.Contains(i.InstrumentID)).Select(i => i.SameAsInstrumentID ?? i.InstrumentID).ToList());
 
         return
         [
@@ -46,41 +47,96 @@ public class InstrumentApiController(BudgetDbContext context, TimeProvider clock
                 var set = weights.GetValueOrDefault(i.InstrumentID);
                 List<CategoryWeight> lines = set is null ? [] : [.. set.Weights.OrderBy(w => w.AssetCategoryID).Select(w => new CategoryWeight(w.AssetCategoryID, w.Percent))];
                 // A category that has gained children since no longer says where the money counts.
-                var needs = !i.IsCashEquivalent && i.SameAsInstrumentID is null && (lines.Count == 0 || lines.Any(l => parents.Contains(l.AssetCategoryID)));
-                return new InstrumentRow(i.InstrumentID, i.Symbol, i.Name, i.IsCashEquivalent, i.SameAsInstrumentID, held.Contains(i.InstrumentID), needs, set?.EffectiveFrom, lines);
+                var needs = !i.IsCashEquivalent && (lines.Count == 0 || lines.Any(l => parents.Contains(l.AssetCategoryID)));
+                return new InstrumentRow(i.InstrumentID, i.Symbol, i.Cusip, i.Isin, i.Name, i.IsCashEquivalent, held.Contains(i.InstrumentID), needs, set?.EffectiveFrom, lines);
             }),
         ];
     }
 
-    /// <summary>Weights saved earlier are kept, and ignored while the instrument is cash or marked the same as another.</summary>
-    [HttpPut("{instrumentId}/settings", Name = "Update Instrument Settings")]
-    public async Task<ActionResult> UpdateInstrumentSettings(int instrumentId, InstrumentSettingsInput input)
+    [HttpPost(Name = "Create Instrument")]
+    public async Task<ActionResult<Instrument>> CreateInstrument(InstrumentInput input)
+    {
+        var instrument = new Instrument { Name = "" };
+        input.ApplyTo(instrument);
+        if (await TakenAsync(instrument))
+        {
+            return Conflict(TakenMessage);
+        }
+        context.Add(instrument);
+        await context.SaveChangesAsync();
+        return instrument;
+    }
+
+    /// <summary>Weights saved earlier are kept, and ignored while the security is a cash equivalent.</summary>
+    [HttpPut("{instrumentId}", Name = "Update Instrument")]
+    public async Task<ActionResult<Instrument>> UpdateInstrument(int instrumentId, InstrumentInput input)
     {
         var instrument = await context.Instruments.FindAsync(instrumentId);
         if (instrument is null)
         {
             return NotFound();
         }
-        if (input.SameAsInstrumentID is { } same)
+        input.ApplyTo(instrument);
+        if (await TakenAsync(instrument))
         {
-            var target = await context.Instruments.AsNoTracking().SingleOrDefaultAsync(i => i.InstrumentID == same);
-            if (target is null || same == instrumentId)
-            {
-                return Problem("Choose another instrument.", statusCode: StatusCodes.Status400BadRequest);
-            }
-            if (target.SameAsInstrumentID is not null || await context.Instruments.AnyAsync(i => i.SameAsInstrumentID == instrumentId))
-            {
-                return Conflict("Point to the instrument the others already point to; marks do not chain.");
-            }
-            if (input.IsCashEquivalent)
-            {
-                return Conflict("Mark the instrument it is the same as.");
-            }
+            return Conflict(TakenMessage);
         }
-        instrument.IsCashEquivalent = input.IsCashEquivalent;
-        instrument.SameAsInstrumentID = input.SameAsInstrumentID;
+        await context.SaveChangesAsync();
+        return instrument;
+    }
+
+    [HttpDelete("{instrumentId}", Name = "Delete Instrument")]
+    public async Task<ActionResult> DeleteInstrument(int instrumentId)
+    {
+        var instrument = await context.Instruments.FindAsync(instrumentId);
+        if (instrument is null)
+        {
+            return NotFound();
+        }
+        if (await context.InstrumentWeightSets.AnyAsync(s => s.InstrumentID == instrumentId)
+            || await context.TargetLines.AnyAsync(l => l.PreferredInstrumentID == instrumentId)
+            || await context.InstrumentAliases.AnyAsync(a => a.InstrumentID == instrumentId))
+        {
+            return Conflict("Weights, targets or aliases name this security, so it cannot be deleted.");
+        }
+        context.Remove(instrument);
         await context.SaveChangesAsync();
         return NoContent();
+    }
+
+    /// <summary>Fills an empty master from a reviewed list, all or nothing. After that it is edited one by one.</summary>
+    [HttpPost("seed", Name = "Seed Instruments")]
+    public async Task<ActionResult<int>> SeedInstruments(List<SeedSecurity> securities)
+    {
+        if (await context.Instruments.AnyAsync())
+        {
+            return Conflict("The list is not empty; edit it instead.");
+        }
+        var identifiers = new HashSet<string>(StringComparer.Ordinal);
+        var aliases = new HashSet<(string?, AliasKind, string)>();
+        var now = clock.GetUtcNow();
+        for (var i = 0; i < securities.Count; i++)
+        {
+            var instrument = new Instrument { Name = "" };
+            securities[i].Instrument.ApplyTo(instrument);
+            if (new[] { instrument.Symbol, instrument.Cusip, instrument.Isin }.OfType<string>().Distinct().Any(id => !identifiers.Add(id)))
+            {
+                return Problem($"Entry {i}: an identifier is used by an earlier entry.", statusCode: StatusCodes.Status400BadRequest);
+            }
+            context.Add(instrument);
+            foreach (var alias in securities[i].Aliases)
+            {
+                var value = alias.Value?.Trim();
+                if (string.IsNullOrEmpty(value) || value.Length > 256 || alias.Institution?.Length > 32 || !Enum.IsDefined(alias.Kind)
+                    || !aliases.Add((alias.Institution, alias.Kind, value)))
+                {
+                    return Problem($"Entry {i}: an alias is blank, too long or given twice.", statusCode: StatusCodes.Status400BadRequest);
+                }
+                context.Add(new InstrumentAlias { Institution = alias.Institution, Kind = alias.Kind, Value = value, Instrument = instrument, RecordedAt = now });
+            }
+        }
+        await context.SaveChangesAsync();
+        return securities.Count;
     }
 
     /// <summary>Saves a new version of the weights from a day; what was saved before is kept.</summary>
@@ -92,9 +148,9 @@ public class InstrumentApiController(BudgetDbContext context, TimeProvider clock
         {
             return NotFound();
         }
-        if (input.Weights.Count > 0 && (instrument.IsCashEquivalent || instrument.SameAsInstrumentID is not null))
+        if (input.Weights.Count > 0 && instrument.IsCashEquivalent)
         {
-            return Conflict("A cash equivalent, or an instrument marked the same as another, takes no weights.");
+            return Conflict("A cash equivalent takes no weights.");
         }
         var ids = input.Weights.Select(w => w.AssetCategoryID).ToList();
         if (await context.AssetCategories.CountAsync(c => ids.Contains(c.AssetCategoryID)) != ids.Count
@@ -113,6 +169,15 @@ public class InstrumentApiController(BudgetDbContext context, TimeProvider clock
         return NoContent();
     }
 
+    private const string TakenMessage = "Another security already has one of these identifiers.";
+
+    private async Task<bool> TakenAsync(Instrument instrument)
+    {
+        var ids = new[] { instrument.Symbol, instrument.Cusip, instrument.Isin }.OfType<string>().ToList();
+        return await context.Instruments.AnyAsync(i => i.InstrumentID != instrument.InstrumentID
+            && (ids.Contains(i.Symbol!) || ids.Contains(i.Cusip!) || ids.Contains(i.Isin!)));
+    }
+
     /// <summary>What the newest holdings report of each account lists.</summary>
     private async Task<HashSet<int>> HeldAsync()
     {
@@ -120,6 +185,10 @@ public class InstrumentApiController(BudgetDbContext context, TimeProvider clock
             .GroupBy(s => s.AccountID)
             .Select(g => g.OrderByDescending(s => s.AsOf).ThenByDescending(s => s.ImportBatchID).First().SnapshotID)
             .ToList();
-        return [.. await context.SnapshotLines.Where(l => latest.Contains(l.SnapshotID)).Select(l => l.InstrumentID).Distinct().ToListAsync()];
+        var lines = await context.SnapshotLines.Where(l => latest.Contains(l.SnapshotID))
+            .Select(l => new { l.Snapshot!.Account!.Institution, l.Symbol, l.Name })
+            .Distinct().ToListAsync();
+        var securities = await SecurityResolver.LoadAsync(context);
+        return [.. lines.Select(l => securities.Resolve(l.Institution, l.Symbol, l.Name).Instrument?.InstrumentID).OfType<int>()];
     }
 }

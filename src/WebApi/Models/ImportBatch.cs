@@ -32,6 +32,9 @@ public class ImportBatch
     /// <summary>A hash of the document as received: the same file and version with another content means a reader that is not deterministic.</summary>
     [StringLength(64)]
     public string? ContentHash { get; set; }
+    /// <summary>What sort of file it was, as the bundle says (<c>statement</c>, <c>export</c>), for the overlap rule (4.2).</summary>
+    [StringLength(16)]
+    public string? DocumentKind { get; set; }
     public DateOnly? PeriodStart { get; set; }
     public DateOnly? PeriodEnd { get; set; }
     /// <summary>The server's time at commit, never taken from the bundle.</summary>

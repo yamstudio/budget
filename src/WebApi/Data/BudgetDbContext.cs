@@ -20,6 +20,7 @@ public class BudgetDbContext : DbContext
     public DbSet<Models.Budget> Budgets => Set<Models.Budget>();
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<Instrument> Instruments => Set<Instrument>();
+    public DbSet<InstrumentAlias> InstrumentAliases => Set<InstrumentAlias>();
     public DbSet<ImportBatch> ImportBatches => Set<ImportBatch>();
     public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
     public DbSet<Snapshot> Snapshots => Set<Snapshot>();
@@ -46,7 +47,10 @@ public class BudgetDbContext : DbContext
 
         // Portfolio facts (docs/portfolio-design.md, section 4). Rows are never updated or deleted; a batch is reverted instead.
         modelBuilder.Entity<Account>().ToTable("Account", t => t.HasCheckConstraint("CK_Account_Dates", "\"Closed\" IS NULL OR \"Opened\" IS NULL OR \"Closed\" >= \"Opened\""));
-        modelBuilder.Entity<Instrument>().ToTable("Instrument", t => t.HasCheckConstraint("CK_Instrument_Named", "\"Symbol\" IS NOT NULL OR \"Name\" IS NOT NULL"));
+        modelBuilder.Entity<Instrument>().ToTable("Instrument");
+        modelBuilder.Entity<Instrument>().HasIndex(i => i.Cusip).HasFilter("\"Cusip\" IS NOT NULL").IsUnique();
+        modelBuilder.Entity<Instrument>().HasIndex(i => i.Isin).HasFilter("\"Isin\" IS NOT NULL").IsUnique();
+        modelBuilder.Entity<InstrumentAlias>().ToTable("InstrumentAlias");
         modelBuilder.Entity<Instrument>().HasIndex(i => i.Symbol).HasFilter("\"Symbol\" IS NOT NULL").IsUnique().HasDatabaseName("IX_Instrument_Symbol");
         modelBuilder.Entity<ImportBatch>().ToTable("ImportBatch", t =>
         {
@@ -58,7 +62,7 @@ public class BudgetDbContext : DbContext
         modelBuilder.Entity<ImportBatch>().HasIndex(b => b.RecordedAt);
         modelBuilder.Entity<LedgerEntry>().ToTable("LedgerEntry");
         modelBuilder.Entity<Snapshot>().ToTable("Snapshot");
-        modelBuilder.Entity<SnapshotLine>().ToTable("SnapshotLine");
+        modelBuilder.Entity<SnapshotLine>().ToTable("SnapshotLine", t => t.HasCheckConstraint("CK_SnapshotLine_Named", "\"Symbol\" IS NOT NULL OR \"Name\" IS NOT NULL"));
 
         // What the owner sets for the portfolio (section 5). Weight and target rows are versions: added, never changed.
         modelBuilder.Entity<AssetCategory>().ToTable("AssetCategory");
