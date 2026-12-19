@@ -192,6 +192,193 @@
         }
       }
     },
+    "/api/asset-categories": {
+      "get": {
+        "tags": [
+          "AssetCategoryApi"
+        ],
+        "operationId": "Get Asset Categories",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssetCategory"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssetCategory"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssetCategory"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AssetCategoryApi"
+        ],
+        "operationId": "Create Asset Category",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetCategoryInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetCategoryInput"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetCategoryInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetCategory"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetCategory"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetCategory"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/asset-categories/{assetCategoryId}": {
+      "put": {
+        "tags": [
+          "AssetCategoryApi"
+        ],
+        "operationId": "Update Asset Category",
+        "parameters": [
+          {
+            "name": "assetCategoryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetCategoryInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetCategoryInput"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/AssetCategoryInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetCategory"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetCategory"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetCategory"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AssetCategoryApi"
+        ],
+        "operationId": "Delete Asset Category",
+        "parameters": [
+          {
+            "name": "assetCategoryId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetCategory"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetCategory"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssetCategory"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/budgets": {
       "get": {
         "tags": [
@@ -1890,6 +2077,143 @@
         }
       }
     },
+    "/api/instruments": {
+      "get": {
+        "tags": [
+          "InstrumentApi"
+        ],
+        "operationId": "Get Instruments",
+        "parameters": [
+          {
+            "name": "asOf",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InstrumentRow"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InstrumentRow"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InstrumentRow"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/instruments/{instrumentId}/settings": {
+      "put": {
+        "tags": [
+          "InstrumentApi"
+        ],
+        "operationId": "Update Instrument Settings",
+        "parameters": [
+          {
+            "name": "instrumentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstrumentSettingsInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstrumentSettingsInput"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/InstrumentSettingsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/instruments/{instrumentId}/weights": {
+      "post": {
+        "tags": [
+          "InstrumentApi"
+        ],
+        "operationId": "Save Instrument Weights",
+        "parameters": [
+          {
+            "name": "instrumentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstrumentWeightsInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstrumentWeightsInput"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/InstrumentWeightsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/payment-methods": {
       "get": {
         "tags": [
@@ -2073,6 +2397,117 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/targets": {
+      "get": {
+        "tags": [
+          "TargetApi"
+        ],
+        "operationId": "Get Targets",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TargetSetRow"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TargetSetRow"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TargetSetRow"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "TargetApi"
+        ],
+        "operationId": "Save Targets",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TargetSetInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TargetSetInput"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/TargetSetInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetSetRow"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetSetRow"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TargetSetRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/targets/{effectiveFrom}": {
+      "delete": {
+        "tags": [
+          "TargetApi"
+        ],
+        "operationId": "Remove Targets",
+        "parameters": [
+          {
+            "name": "effectiveFrom",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         }
       }
@@ -2477,6 +2912,59 @@
           "TaxFree"
         ]
       },
+      "AssetCategory": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "assetCategoryID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "parentID": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "name": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "AssetCategoryInput": {
+        "required": [
+          "name",
+          "sortOrder"
+        ],
+        "type": "object",
+        "properties": {
+          "parentID": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "name": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "BreakdownRow": {
         "required": [
           "key",
@@ -2584,6 +3072,23 @@
             "format": "double"
           },
           "actual": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "CategoryWeight": {
+        "required": [
+          "assetCategoryID",
+          "percent"
+        ],
+        "type": "object",
+        "properties": {
+          "assetCategoryID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "percent": {
             "type": "number",
             "format": "double"
           }
@@ -3150,6 +3655,105 @@
           }
         }
       },
+      "InstrumentRow": {
+        "required": [
+          "instrumentID",
+          "symbol",
+          "name",
+          "isCashEquivalent",
+          "sameAsInstrumentID",
+          "held",
+          "needsWeights",
+          "weightsFrom",
+          "weights"
+        ],
+        "type": "object",
+        "properties": {
+          "instrumentID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "symbol": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isCashEquivalent": {
+            "type": "boolean"
+          },
+          "sameAsInstrumentID": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "held": {
+            "type": "boolean"
+          },
+          "needsWeights": {
+            "type": "boolean"
+          },
+          "weightsFrom": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "weights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryWeight"
+            }
+          }
+        }
+      },
+      "InstrumentSettingsInput": {
+        "required": [
+          "isCashEquivalent"
+        ],
+        "type": "object",
+        "properties": {
+          "isCashEquivalent": {
+            "type": "boolean"
+          },
+          "sameAsInstrumentID": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "InstrumentWeightsInput": {
+        "required": [
+          "effectiveFrom",
+          "weights"
+        ],
+        "type": "object",
+        "properties": {
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "weights": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryWeight"
+            }
+          }
+        }
+      },
       "JsonElement": {},
       "NamedInput": {
         "required": [
@@ -3190,6 +3794,84 @@
             "maxLength": 256,
             "minLength": 0,
             "type": "string"
+          }
+        }
+      },
+      "TargetLineRow": {
+        "required": [
+          "assetCategoryID",
+          "percent"
+        ],
+        "type": "object",
+        "properties": {
+          "assetCategoryID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "percent": {
+            "type": "number",
+            "format": "double"
+          },
+          "preferredInstrumentID": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "TargetSetInput": {
+        "required": [
+          "effectiveFrom",
+          "cashReserve",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "cashReserve": {
+            "type": "number",
+            "format": "double"
+          },
+          "lines": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TargetLineRow"
+            }
+          }
+        }
+      },
+      "TargetSetRow": {
+        "required": [
+          "effectiveFrom",
+          "recordedAt",
+          "cashReserve",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cashReserve": {
+            "type": "number",
+            "format": "double"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TargetLineRow"
+            }
           }
         }
       },
@@ -3356,6 +4038,9 @@
       "name": "AccountApi"
     },
     {
+      "name": "AssetCategoryApi"
+    },
+    {
       "name": "BudgetApi"
     },
     {
@@ -3383,7 +4068,13 @@
       "name": "InsightsApi"
     },
     {
+      "name": "InstrumentApi"
+    },
+    {
       "name": "PaymentMethodApi"
+    },
+    {
+      "name": "TargetApi"
     },
     {
       "name": "VendorApi"
