@@ -24,6 +24,11 @@ public class BudgetDbContext : DbContext
     public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
     public DbSet<Snapshot> Snapshots => Set<Snapshot>();
     public DbSet<SnapshotLine> SnapshotLines => Set<SnapshotLine>();
+    public DbSet<AssetCategory> AssetCategories => Set<AssetCategory>();
+    public DbSet<InstrumentWeightSet> InstrumentWeightSets => Set<InstrumentWeightSet>();
+    public DbSet<InstrumentWeight> InstrumentWeights => Set<InstrumentWeight>();
+    public DbSet<TargetSet> TargetSets => Set<TargetSet>();
+    public DbSet<TargetLine> TargetLines => Set<TargetLine>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -54,6 +59,14 @@ public class BudgetDbContext : DbContext
         modelBuilder.Entity<LedgerEntry>().ToTable("LedgerEntry");
         modelBuilder.Entity<Snapshot>().ToTable("Snapshot");
         modelBuilder.Entity<SnapshotLine>().ToTable("SnapshotLine");
+
+        // What the owner sets for the portfolio (section 5). Weight and target rows are versions: added, never changed.
+        modelBuilder.Entity<AssetCategory>().ToTable("AssetCategory");
+        modelBuilder.Entity<AssetCategory>().HasOne<AssetCategory>().WithMany().HasForeignKey(a => a.ParentID);
+        modelBuilder.Entity<InstrumentWeightSet>().ToTable("InstrumentWeightSet");
+        modelBuilder.Entity<InstrumentWeight>().ToTable("InstrumentWeight", t => t.HasCheckConstraint("CK_InstrumentWeight_Percent", "\"Percent\" > 0 AND \"Percent\" <= 100"));
+        modelBuilder.Entity<TargetSet>().ToTable("TargetSet", t => t.HasCheckConstraint("CK_TargetSet_Reserve", "\"CashReserve\" >= 0"));
+        modelBuilder.Entity<TargetLine>().ToTable("TargetLine", t => t.HasCheckConstraint("CK_TargetLine_Percent", "\"Percent\" >= 0 AND \"Percent\" <= 100"));
 
         // Deleting a lookup row (vendor, category, ...) must never silently delete the entries and budgets that use it, so
         // every foreign key refuses the delete instead (SQL "NO ACTION"). The lookup controllers answer 409 first; this is

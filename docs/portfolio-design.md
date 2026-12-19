@@ -175,9 +175,9 @@ Everything here is what the owner sets by hand. No fact table changes, and the b
 
 | Table | Holds |
 |---|---|
-| Category | parent, name, order; a tree of up to three levels |
-| InstrumentWeight | instrument, effective day, leaf category, weight |
-| TargetSet | effective day, cash reserve amount |
+| AssetCategory | parent, name, order; a tree of up to three levels |
+| InstrumentWeightSet, InstrumentWeight | instrument, effective day, when saved; per leaf category a weight |
+| TargetSet | effective day, when saved, whether removed, cash reserve amount |
 | TargetLine | target set, category, proportion, preferred instrument (leaves only) |
 | InstrumentPrice | instrument, day, price entered by hand |
 | Instrument (two new columns) | whether it is a cash equivalent; which instrument it is the same as |
@@ -192,8 +192,8 @@ flowchart LR
 Rules:
 
 - One instrument's weights of one day add to 100%, so a fund can count toward several leaves. Siblings in a target set add to 100%.
-- History is by effective day. A change adds a set; one dated today may be overwritten, an earlier one may not. Weights work the same way.
-- Renaming or moving a category is not kept: an old set reads with today's names. A category can be deleted only if nothing uses it. Every foreign key is `RESTRICT`.
+- Weights and targets have two times, the effective day and when they were saved. A save adds a version and never changes one; of one day the latest saved counts, and a removal is a version too. So a mistake can be corrected, and what was recorded before stays.
+- Names, cash equivalents and "same as" are not versioned: an old version reads with today's. A category that weights or targets name cannot move, so that old sets still add up, nor be deleted. Every foreign key is `RESTRICT`.
 - "Same as" covers one holding that arrived as two instruments. It is a pointer, rewrites no fact row and can be cleared. It does not chain.
 - A cash equivalent counts as cash and takes no weights. A holding meant to be kept in a proportion is not marked so, and is classified like any other.
 

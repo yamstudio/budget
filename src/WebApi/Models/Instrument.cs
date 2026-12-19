@@ -12,4 +12,10 @@ public class Instrument
     public string? Symbol { get; set; }
     [StringLength(256)]
     public string? Name { get; set; }
+    /// <summary>Counts as cash, and takes no weights.</summary>
+    public bool IsCashEquivalent { get; set; }
+    /// <summary>The instrument this one really is, when two files named one holding differently. Never chains.</summary>
+    public int? SameAsInstrumentID { get; set; }
+
+    public Instrument? SameAsInstrument { get; set; }
 }
