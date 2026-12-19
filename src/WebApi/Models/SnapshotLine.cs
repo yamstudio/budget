@@ -14,7 +14,7 @@ public class SnapshotLine
     public int InstrumentID { get; set; }
     [Precision(28, 10)]
     public decimal Quantity { get; set; }
-    [Precision(28, 10)]
+    [Precision(28, 12)]
     public decimal? Price { get; set; }
     [Precision(28, 10)]
     public decimal Value { get; set; }

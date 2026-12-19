@@ -28,14 +28,14 @@ public class LedgerEntry
     public LedgerEntrySource Source { get; set; }
     public DateOnly Date { get; set; }
     /// <summary>The institution's own word for the entry (buy, dividend, ...); the app does not interpret it.</summary>
-    [StringLength(128)]
+    [StringLength(256)]
     public string? Action { get; set; }
     /// <summary>The line as printed (activity) or its description (cash).</summary>
     [StringLength(1024)]
     public required string Text { get; set; }
     [Precision(28, 10)]
     public decimal? Quantity { get; set; }
-    [Precision(28, 10)]
+    [Precision(28, 12)]
     public decimal? Price { get; set; }
     [Precision(28, 10)]
     public decimal? Amount { get; set; }

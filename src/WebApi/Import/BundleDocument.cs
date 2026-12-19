@@ -54,7 +54,8 @@ public sealed record BundleAccountBlock
     [JsonPropertyName("activity")]
     public List<BundleActivity> Activity { get; init; } = [];
     [JsonPropertyName("holdings")]
-    public List<BundleHolding> Holdings { get; init; } = [];
+    /// <summary>Everything held on the day, when the document reports it (an empty list: nothing held). Absent: it does not say.</summary>
+    public List<BundleHolding>? Holdings { get; init; }
     [JsonPropertyName("lots")]
     public List<BundleLot> Lots { get; init; } = [];
     [JsonPropertyName("checks")]

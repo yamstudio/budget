@@ -22,6 +22,9 @@ public class Snapshot
     [Precision(28, 10)]
     public decimal? CashClosing { get; set; }
 
+    /// <summary>Whether the lines are everything held that day (none: nothing held), not just absent from the document.</summary>
+    public bool ReportsHoldings { get; set; }
+
     public ImportBatch? ImportBatch { get; set; }
     public Account? Account { get; set; }
     public List<SnapshotLine> Lines { get; set; } = [];

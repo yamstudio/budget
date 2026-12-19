@@ -16,7 +16,7 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261219011120_AddPortfolioFacts";
+    public override string LastMigrationId => "20261219182817_SnapshotReportsHoldings";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -308,8 +308,8 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(instrumentID);
 
                 b.Property<string>("Name")
-                    .HasMaxLength(128)
-                    .HasColumnType("character varying(128)");
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
 
                 b.Property<string>("Symbol")
                     .HasMaxLength(32)
@@ -340,8 +340,8 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 b.Property<string>("Action")
-                    .HasMaxLength(128)
-                    .HasColumnType("character varying(128)");
+                    .HasMaxLength(256)
+                    .HasColumnType("character varying(256)");
 
                 b.Property<decimal?>("Amount")
                     .HasPrecision(28, 10)
@@ -370,8 +370,8 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 b.Property<decimal?>("Price")
-                    .HasPrecision(28, 10)
-                    .HasColumnType("numeric(28,10)");
+                    .HasPrecision(28, 12)
+                    .HasColumnType("numeric(28,12)");
 
                 b.Property<decimal?>("Quantity")
                     .HasPrecision(28, 10)
@@ -444,6 +444,9 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("ImportBatchID")
                     .HasColumnType("integer");
 
+                b.Property<bool>("ReportsHoldings")
+                    .HasColumnType("boolean");
+
                 b.HasKey("SnapshotID");
 
                 b.HasIndex("AccountID", "AsOf");
@@ -476,8 +479,8 @@ partial class BudgetDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 b.Property<decimal?>("Price")
-                    .HasPrecision(28, 10)
-                    .HasColumnType("numeric(28,10)");
+                    .HasPrecision(28, 12)
+                    .HasColumnType("numeric(28,12)");
 
                 b.Property<decimal>("Quantity")
                     .HasPrecision(28, 10)

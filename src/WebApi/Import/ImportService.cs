@@ -5,6 +5,7 @@ using YamStudio.Belfast.WebApi.Models;
 
 namespace YamStudio.Belfast.WebApi.Import;
 
+[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter))]
 public enum ImportOutcome
 {
     /// <summary>A file not seen before.</summary>
@@ -133,7 +134,7 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
         }
 
         var lotsNotStored = document.Accounts.Sum(a => a.Lots.Count);
-        var hasFacts = document.Accounts.Any(a => a.Activity.Count > 0 || a.Holdings.Count > 0 || a.Cash is { } c && (c.Rows.Count > 0 || c.Opening is not null || c.Closing is not null));
+        var hasFacts = document.Accounts.Any(a => a.Activity.Count > 0 || a.Holdings is not null || a.Cash is { } c && (c.Rows.Count > 0 || c.Opening is not null || c.Closing is not null));
         if (!hasFacts)
         {
             return new Plan(new ImportPreview(ImportOutcome.NothingToStore, [], [], 0, 0, 0, 0, lotsNotStored, null), "", null, null, null, [], []);
@@ -191,7 +192,8 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
         problems = [];
         var entries = new List<LedgerEntry>();
         var snapshots = new List<Snapshot>();
-        var snapshotKeys = new HashSet<(int, DateOnly)>();
+        // By what the block says, not by id: accounts not created yet all have id 0.
+        var snapshotKeys = new HashSet<(string, string, DateOnly)>();
 
         for (var a = 0; a < document.Accounts.Count; a++)
         {
@@ -249,7 +251,7 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
             }
 
             var hasBalances = block.Cash is { } c && (c.Opening is not null || c.Closing is not null);
-            if (block.Holdings.Count > 0 || hasBalances)
+            if (block.Holdings is not null || hasBalances)
             {
                 var asOfText = block.AsOf ?? document.Source.Period?.End;
                 if (asOfText is null)
@@ -258,7 +260,7 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
                     continue;
                 }
                 var asOf = BundleReader.ToDay(asOfText);
-                if (!snapshotKeys.Add((accountId, asOf)))
+                if (!snapshotKeys.Add((block.Account.Institution, block.Account.Last4, asOf)))
                 {
                     problems.Add($"accounts[{a}]: two blocks name the same account and day");
                     continue;
@@ -269,10 +271,11 @@ public sealed class ImportService(BudgetDbContext db, TimeProvider clock)
                     AsOf = asOf,
                     CashOpening = Decimal(block.Cash?.Opening),
                     CashClosing = Decimal(block.Cash?.Closing),
+                    ReportsHoldings = block.Holdings is not null,
                 };
-                for (var i = 0; i < block.Holdings.Count; i++)
+                for (var i = 0; i < (block.Holdings?.Count ?? 0); i++)
                 {
-                    var h = block.Holdings[i];
+                    var h = block.Holdings![i];
                     if (h.Symbol is null && h.Name is null)
                     {
                         problems.Add($"accounts[{a}].holdings[{i}]: needs a symbol or a name");

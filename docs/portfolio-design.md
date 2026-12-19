@@ -1,6 +1,6 @@
 # Portfolio planning: design
 
-Status: **draft for owner review.** The guards for the encrypted loaders (D1) are built, and so are the loaders' readers, the bundle builders and the registry (in `loaders/`, encrypted). So are reading the source files, the validation against the bundle schema and the loaders' command line. In the app, the tables of section 4.1 and the import core (read, validate, preview, commit, revert, restate) exist; no API or UI uses them yet, and reconciliation is not built. Input: [portfolio.md](portfolio.md), which is the contract. Where a choice has a real tradeoff it is written as **Decision Dn** with options and a recommendation. A decision marked decided is settled, the rest are open.
+Status: **draft for owner review.** The guards for the encrypted loaders (D1) are built, and so are the loaders' readers, the bundle builders and the registry (in `loaders/`, encrypted). So are reading the source files, the validation against the bundle schema and the loaders' command line. In the app, the tables of section 4.1, the import core (read, validate, preview, commit, revert, restate), its API, and a Portfolio page (accounts, uploading files, what each account was last reported to hold) exist. Reconciliation, categories, targets and suggestions are not built. Input: [portfolio.md](portfolio.md), which is the contract. Where a choice has a real tradeoff it is written as **Decision Dn** with options and a recommendation. A decision marked decided is settled, the rest are open.
 
 This repo is public. Every name and number here is invented. No institution, holding, category or target of the owner's appears here or may be added. Nor does it say what the owner's files hold: this document states the design and the open questions. What the spikes found in real files goes in `loaders/docs/`, encrypted, never here.
 
@@ -98,7 +98,7 @@ Dates are ISO strings and amounts are exact decimal strings. Anything specific t
 - **Restating.** Same `sha256`, newer version: the preview shows the difference from the current batch of that file. A commit reverts that batch and writes the new one in one `SaveChanges`. An older version is refused. The same hash and version with different content means the reader is not deterministic, and is an error.
 - **Checks-only documents.** A loader may compute a document from several files, with checks and nothing else, so it has no source file and only a placeholder hash. The preview shows its checks; it is never committed as a batch.
 - **Recorded time** is the server's time at commit, never taken from the bundle.
-- **What the server refuses.** The import is the first place real financial data enters the app, so the server does not trust the loader. It rejects a document with a long run of digits in any text field (an account number), a field the schema does not list, or a body over the limit. A rejection says which field, never its value. The body is never logged and never echoed in an error, and the preview shows the data only to the signed-in session. Writes need the session and the JSON content type, like every other write.
+- **What the server refuses.** The import is the first place real financial data enters the app, so the server does not trust the loader. It rejects a document with a long run of digits in a text field (an account number; only a CUSIP with a correct check digit passes, and only in securities fields), with text shaped like a tax id, a field the schema does not list, or a body over the limit. A rejection says which field, never its value. The body is never logged and never echoed in an error, and the preview shows the data only to the signed-in session. Writes need the session and the JSON content type, like every other write.
 - **First import** is checked once, locally, against data audited outside the app. That is not a feature of the app.
 
 ### 3.2 Many documents
@@ -230,6 +230,8 @@ A closed account with no statements gets only what other accounts' transfers imp
 - Whether every account can supply dated purchases for the wash sale check (5.4).
 - How a block is mapped to an account in the preview, and whether a mapping is remembered.
 - Whether the loaders remember which files they already read, so a new month does not read every file again.
+- An export and a statement can report the same event in different words, which the overlap rule (4.2) counts twice. Telling the two apart needs something like a document kind in the bundle. To settle before reconciliation.
+- Reverting a batch also drops events that a later batch skipped as already held (4.2). To settle before reconciliation.
 
 ## 9. Slices
 
