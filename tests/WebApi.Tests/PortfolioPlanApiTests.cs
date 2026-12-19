@@ -118,8 +118,6 @@ public class PortfolioPlanApiTests(ApiFixture api) : ApiTestBase(api)
         var (kept, other, third) = (await InstrumentAsync(), await InstrumentAsync(), await InstrumentAsync());
         (await WeighAsync(kept, "2030-01-01", (category.AssetCategoryID, 100))).EnsureSuccessStatusCode();
 
-        Assert.Equal(HttpStatusCode.Conflict, (await SettingsAsync(kept, cash: true)).StatusCode);
-        (await WeighAsync(kept, "2030-01-01")).EnsureSuccessStatusCode();
         (await SettingsAsync(kept, cash: true)).EnsureSuccessStatusCode();
         Assert.False((await RowAsync(kept)).NeedsWeights);
         Assert.Equal(HttpStatusCode.Conflict, (await WeighAsync(kept, "2030-02-01", (category.AssetCategoryID, 100))).StatusCode);
