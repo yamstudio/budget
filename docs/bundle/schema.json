@@ -52,11 +52,10 @@
     "account": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["institution", "last4", "folder"],
+      "required": ["institution", "last4"],
       "properties": {
         "institution": { "type": "string", "minLength": 1 },
-        "last4": { "type": "string", "minLength": 1 },
-        "folder": { "oneOf": [{ "type": "string" }, { "type": "null" }] }
+        "last4": { "type": "string", "minLength": 1 }
       }
     },
     "accountBlock": {

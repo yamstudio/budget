@@ -12,8 +12,7 @@
     {
       "account": {
         "institution": "institution2",
-        "last4": "0042",
-        "folder": "example-folder"
+        "last4": "0042"
       },
       "as_of": "2020-03-31",
       "cash": {

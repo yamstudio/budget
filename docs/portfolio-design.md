@@ -82,7 +82,7 @@ No files from institutions and no bundles are ever committed, encrypted or not. 
 The contract is committed in [bundle/](bundle/README.md): a JSON Schema, a README and invented samples, with tests (`BundleSchemaTests`). This section summarizes it and may drift from it: the schema wins. A bundle is **one document per source file** (a statement or an export):
 
 - **Source:** the hash of the input file (`sha256`), the reader's version and the period printed. The hash and the version together identify the document.
-- **Accounts:** one or more blocks, each with the institution, the last four digits and an optional cash ledger, activity, holdings, lots and checks.
+- **Accounts:** one or more blocks, each with the institution tag, the last four digits (nothing else names the account) and an optional cash ledger, activity, holdings, lots and checks.
 - **Locations:** every record says where it was read (page or null, line or row), so a figure traces to its source.
 - **Checks:** figures the source prints, next to the figure computed from its rows (opening + transactions = closing). A loader reports what it cannot read; it never drops it.
 
@@ -227,7 +227,6 @@ A closed account with no statements gets only what other accounts' transfers imp
 - Whether downloading the same range again later changes rows already held. It decides how much the overlap rule in 4.2 has to compare.
 - How to pair a transfer when neither side names the other account.
 - Whether every account can supply dated purchases for the wash sale check (5.4).
-- The contract change that follows from 3.1: `folder` leaves the uploaded account block and `last4` stays.
 - How a block is mapped to an account in the preview, and whether a mapping is remembered.
 - Whether the loaders remember which files they already read, so a new month does not read every file again.
 

@@ -99,6 +99,14 @@ public class BundleSchemaTests
     }
 
     [Fact]
+    public void An_account_that_names_a_folder_is_refused()
+    {
+        var document = Sample("cash-statement");
+        document["accounts"]![0]!["account"]!["folder"] = "x";
+        Assert.False(IsValid(document));
+    }
+
+    [Fact]
     public void A_document_with_no_accounts_is_refused()
     {
         var document = Sample("export");
