@@ -1,4 +1,4 @@
-export const PORTFOLIO_TABS = ['holdings', 'import', 'accounts'] as const
+export const PORTFOLIO_TABS = ['holdings', 'targets', 'import', 'accounts'] as const
 export type PortfolioTab = (typeof PORTFOLIO_TABS)[number]
 
 export const parsePortfolioTab = (search: URLSearchParams): PortfolioTab => {

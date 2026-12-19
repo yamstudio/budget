@@ -52,6 +52,7 @@ public class InstrumentApiController(BudgetDbContext context, TimeProvider clock
         ];
     }
 
+    /// <summary>Weights saved earlier are kept, and ignored while the instrument is cash or marked the same as another.</summary>
     [HttpPut("{instrumentId}/settings", Name = "Update Instrument Settings")]
     public async Task<ActionResult> UpdateInstrumentSettings(int instrumentId, InstrumentSettingsInput input)
     {
@@ -75,10 +76,6 @@ public class InstrumentApiController(BudgetDbContext context, TimeProvider clock
             {
                 return Conflict("Mark the instrument it is the same as.");
             }
-        }
-        if (input.IsCashEquivalent && !instrument.IsCashEquivalent && await HasWeightsAsync(instrumentId))
-        {
-            return Conflict("A cash equivalent takes no weights. Clear its weights first.");
         }
         instrument.IsCashEquivalent = input.IsCashEquivalent;
         instrument.SameAsInstrumentID = input.SameAsInstrumentID;
@@ -115,12 +112,6 @@ public class InstrumentApiController(BudgetDbContext context, TimeProvider clock
         await context.SaveChangesAsync();
         return NoContent();
     }
-
-    /// <summary>Whether the latest version of any day gives it weights.</summary>
-    private async Task<bool> HasWeightsAsync(int instrumentId) =>
-        (await context.InstrumentWeightSets.Where(s => s.InstrumentID == instrumentId).Select(s => new { s.EffectiveFrom, s.InstrumentWeightSetID, s.Weights.Count }).ToListAsync())
-            .GroupBy(s => s.EffectiveFrom)
-            .Any(day => day.MaxBy(s => s.InstrumentWeightSetID)!.Count > 0);
 
     /// <summary>What the newest holdings report of each account lists.</summary>
     private async Task<HashSet<int>> HeldAsync()

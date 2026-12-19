@@ -1,10 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as api from '../lib/api/generated'
-import type { AccountInput } from '../lib/api/generated'
+import type {
+  AccountInput,
+  AssetCategoryInput,
+  InstrumentSettingsInput,
+  InstrumentWeightsInput,
+  TargetSetInput,
+} from '../lib/api/generated'
 
 const ACCOUNTS = ['accounts']
 const HOLDINGS = ['holdings']
 const IMPORTS = ['imports']
+const CATEGORIES = ['asset-categories']
+const INSTRUMENTS = ['instruments']
+const TARGETS = ['targets']
 
 export const useAccounts = () => useQuery({ queryKey: ACCOUNTS, queryFn: () => api.getAccounts() })
 export const useHoldings = () => useQuery({ queryKey: HOLDINGS, queryFn: () => api.getHoldings() })
@@ -13,7 +22,7 @@ export const useImports = () => useQuery({ queryKey: IMPORTS, queryFn: () => api
 /** Everything on the page follows from accounts and imports, so a write refreshes all three. */
 export const useRefreshPortfolio = () => {
   const queryClient = useQueryClient()
-  return () => Promise.all([ACCOUNTS, HOLDINGS, IMPORTS].map((queryKey) => queryClient.invalidateQueries({ queryKey })))
+  return () => Promise.all([ACCOUNTS, HOLDINGS, IMPORTS, INSTRUMENTS].map((queryKey) => queryClient.invalidateQueries({ queryKey })))
 }
 
 export const useSaveAccount = () => {
@@ -38,3 +47,51 @@ export const useRevertImport = () => {
 // Mutations, not plain calls, so that an ended session raises the sign-in banner.
 export const usePreviewImport = () => useMutation({ mutationFn: (bundle: unknown) => api.previewImport(bundle) })
 export const useCommitImport = () => useMutation({ mutationFn: (bundle: unknown) => api.commitImport(bundle) })
+
+export const useAssetCategories = () => useQuery({ queryKey: CATEGORIES, queryFn: () => api.getAssetCategories() })
+export const useInstruments = (asOf: string) => useQuery({ queryKey: [...INSTRUMENTS, asOf], queryFn: () => api.getInstruments({ asOf }) })
+export const useTargets = () => useQuery({ queryKey: TARGETS, queryFn: () => api.getTargets() })
+
+/** The tree shapes what instruments need and how targets read, so a write refreshes all three. */
+const useRefreshPlan = () => {
+  const queryClient = useQueryClient()
+  return () => Promise.all([CATEGORIES, INSTRUMENTS, TARGETS].map((queryKey) => queryClient.invalidateQueries({ queryKey })))
+}
+
+export const useSaveCategories = () => {
+  const refresh = useRefreshPlan()
+  // Several at once when siblings are reordered; what did save is shown even if a later one fails.
+  return useMutation({
+    mutationFn: async (changes: { id?: number; input: AssetCategoryInput }[]) => {
+      for (const { id, input } of changes) await (id === undefined ? api.createAssetCategory(input) : api.updateAssetCategory(id, input))
+    },
+    onSettled: refresh,
+  })
+}
+
+export const useDeleteCategory = () => {
+  const refresh = useRefreshPlan()
+  return useMutation({ mutationFn: (id: number) => api.deleteAssetCategory(id), onSuccess: refresh })
+}
+
+export const useSaveInstrument = () => {
+  const refresh = useRefreshPlan()
+  return useMutation({
+    // Settings first: they decide whether the instrument may have weights.
+    mutationFn: async ({ id, settings, weights }: { id: number; settings: InstrumentSettingsInput; weights?: InstrumentWeightsInput }) => {
+      await api.updateInstrumentSettings(id, settings)
+      if (weights) await api.saveInstrumentWeights(id, weights)
+    },
+    onSettled: refresh,
+  })
+}
+
+export const useSaveTargets = () => {
+  const refresh = useRefreshPlan()
+  return useMutation({ mutationFn: (input: TargetSetInput) => api.saveTargets(input), onSuccess: refresh })
+}
+
+export const useRemoveTargets = () => {
+  const refresh = useRefreshPlan()
+  return useMutation({ mutationFn: (effectiveFrom: string) => api.removeTargets(effectiveFrom), onSuccess: refresh })
+}
