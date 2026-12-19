@@ -152,7 +152,7 @@ const Securities = () => {
               <Typography.Text strong ellipsis style={{ display: 'block' }}>
                 {s.symbol ?? s.name}
               </Typography.Text>
-              <Typography.Text type="secondary">{securityText(s)}</Typography.Text>
+              <Typography.Text type="secondary">{[s.symbol && s.name, s.cusip, s.isin].filter(Boolean).join(' · ')}</Typography.Text>
             </div>
             <Button size="small" onClick={() => setEditing({ security: s })}>
               Edit
