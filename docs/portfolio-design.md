@@ -1,6 +1,6 @@
 # Portfolio planning: design
 
-Status: **draft for owner review.** The guards for the encrypted loaders (D1) are built, and so are the loaders' readers, the bundle builders and the registry (in `loaders/`, encrypted). So are reading the source files, the validation against the bundle schema and the loaders' command line. The app code is not. Input: [portfolio.md](portfolio.md), which is the contract. Where a choice has a real tradeoff it is written as **Decision Dn** with options and a recommendation. A decision marked decided is settled, the rest are open.
+Status: **draft for owner review.** The guards for the encrypted loaders (D1) are built, and so are the loaders' readers, the bundle builders and the registry (in `loaders/`, encrypted). So are reading the source files, the validation against the bundle schema and the loaders' command line. In the app, only the tables of section 4.1 exist so far (no API or UI uses them yet). Input: [portfolio.md](portfolio.md), which is the contract. Where a choice has a real tradeoff it is written as **Decision Dn** with options and a recommendation. A decision marked decided is settled, the rest are open.
 
 This repo is public. Every name and number here is invented. No institution, holding, category or target of the owner's appears here or may be added. Nor does it say what the owner's files hold: this document states the design and the open questions. What the spikes found in real files goes in `loaders/docs/`, encrypted, never here.
 
@@ -96,6 +96,7 @@ Dates are ISO strings and amounts are exact decimal strings. Anything specific t
 - **Accounts.** A block names an account by institution and last four digits, which are only a hint for matching. A block with no matching account is shown in the preview and cannot be committed until it is mapped to one. The loader's local folder name is not uploaded. Matching by bank or alias stays in the loaders, locally.
 - **Same file again.** Same `sha256` and same version: "already imported", nothing happens, so sending a file twice is harmless. Only new files are uploaded after the first import.
 - **Restating.** Same `sha256`, newer version: the preview shows the difference from the current batch of that file. A commit reverts that batch and writes the new one in one `SaveChanges`. An older version is refused. The same hash and version with different content means the reader is not deterministic, and is an error.
+- **Checks-only documents.** A loader may compute a document from several files, with checks and nothing else, so it has no source file and only a placeholder hash. The preview shows its checks; it is never committed as a batch.
 - **Recorded time** is the server's time at commit, never taken from the bundle.
 - **What the server refuses.** The import is the first place real financial data enters the app, so the server does not trust the loader. It rejects a document with a long run of digits in any text field (an account number), a field the schema does not list, or a body over the limit. A rejection says which field, never its value. The body is never logged and never echoed in an error, and the preview shows the data only to the signed-in session. Writes need the session and the JSON content type, like every other write.
 - **First import** is checked once, locally, against data audited outside the app. That is not a feature of the app.
@@ -115,7 +116,7 @@ Order in a session, because later steps compare with earlier ones: accounts mapp
 | Account | name, tax treatment, whether it is traded | opened and closed days |
 | Instrument | identifiers, name, kind, maturity day if any | |
 | Snapshot, SnapshotLine | what an account held, as reported | the day |
-| Transaction | buy, sell, dividend, reinvestment, money or securities in or out, split, other | trade day |
+| LedgerEntry (the ledger's transaction) | buy, sell, dividend, reinvestment, money or securities in or out, split, other | trade day |
 | Lot, LotClosure | open lots, and which lots a sale closed | acquired day, closed day |
 | ImportBatch | one committed document: its hash, reader version, recorded time, and when it was reverted | |
 
