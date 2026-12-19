@@ -5,6 +5,193 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/accounts": {
+      "get": {
+        "tags": [
+          "AccountApi"
+        ],
+        "operationId": "Get Accounts",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Account"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Account"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Account"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "AccountApi"
+        ],
+        "operationId": "Create Account",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountInput"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/accounts/{accountId}": {
+      "put": {
+        "tags": [
+          "AccountApi"
+        ],
+        "operationId": "Update Account",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountInput"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "AccountApi"
+        ],
+        "operationId": "Delete Account",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/budgets": {
       "get": {
         "tags": [
@@ -625,6 +812,206 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/holdings": {
+      "get": {
+        "tags": [
+          "HoldingApi"
+        ],
+        "operationId": "Get Holdings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccountHoldings"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccountHoldings"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AccountHoldings"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports": {
+      "get": {
+        "tags": [
+          "ImportApi"
+        ],
+        "operationId": "Get Imports",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImportSummary"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImportSummary"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImportSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "ImportApi"
+        ],
+        "operationId": "Commit Import",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportCommit"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportCommit"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportCommit"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/preview": {
+      "post": {
+        "tags": [
+          "ImportApi"
+        ],
+        "operationId": "Preview Import",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreview"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreview"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/imports/{importBatchId}/revert": {
+      "post": {
+        "tags": [
+          "ImportApi"
+        ],
+        "operationId": "Revert Import",
+        "parameters": [
+          {
+            "name": "importBatchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
           }
         }
       }
@@ -1880,6 +2267,168 @@
   },
   "components": {
     "schemas": {
+      "Account": {
+        "required": [
+          "institution",
+          "last4",
+          "displayName"
+        ],
+        "type": "object",
+        "properties": {
+          "accountID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "institution": {
+            "maxLength": 32,
+            "minLength": 0,
+            "type": "string"
+          },
+          "last4": {
+            "maxLength": 16,
+            "minLength": 0,
+            "type": "string"
+          },
+          "displayName": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          },
+          "taxTreatment": {
+            "$ref": "#/components/schemas/AccountTaxTreatment"
+          },
+          "isTraded": {
+            "type": "boolean"
+          },
+          "opened": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "closed": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "AccountHoldings": {
+        "required": [
+          "accountID",
+          "holdingsAsOf",
+          "holdings",
+          "cashAsOf",
+          "cash"
+        ],
+        "type": "object",
+        "properties": {
+          "accountID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "holdingsAsOf": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "holdings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HoldingLine"
+            }
+          },
+          "cashAsOf": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "cash": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "AccountInput": {
+        "required": [
+          "institution",
+          "last4",
+          "displayName",
+          "taxTreatment",
+          "isTraded"
+        ],
+        "type": "object",
+        "properties": {
+          "institution": {
+            "maxLength": 32,
+            "minLength": 0,
+            "type": "string"
+          },
+          "last4": {
+            "maxLength": 16,
+            "minLength": 0,
+            "type": "string"
+          },
+          "displayName": {
+            "maxLength": 64,
+            "minLength": 0,
+            "type": "string"
+          },
+          "taxTreatment": {
+            "$ref": "#/components/schemas/AccountTaxTreatment"
+          },
+          "isTraded": {
+            "type": "boolean"
+          },
+          "opened": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "closed": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "AccountKey": {
+        "required": [
+          "institution",
+          "last4"
+        ],
+        "type": "object",
+        "properties": {
+          "institution": {
+            "type": "string"
+          },
+          "last4": {
+            "type": "string"
+          }
+        }
+      },
+      "AccountTaxTreatment": {
+        "enum": [
+          "Unclassified",
+          "Taxable",
+          "TaxDeferred",
+          "TaxFree"
+        ]
+      },
       "BreakdownRow": {
         "required": [
           "key",
@@ -2195,6 +2744,191 @@
           }
         }
       },
+      "HoldingLine": {
+        "required": [
+          "symbol",
+          "name",
+          "quantity",
+          "price",
+          "value",
+          "cost"
+        ],
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "price": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "value": {
+            "type": "number",
+            "format": "double"
+          },
+          "cost": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
+      "ImportCommit": {
+        "required": [
+          "preview",
+          "importBatchID"
+        ],
+        "type": "object",
+        "properties": {
+          "preview": {
+            "$ref": "#/components/schemas/ImportPreview"
+          },
+          "importBatchID": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ImportOutcome": {
+        "enum": [
+          "New",
+          "AlreadyImported",
+          "Restate",
+          "NothingToStore",
+          "Refused"
+        ]
+      },
+      "ImportPreview": {
+        "required": [
+          "outcome",
+          "problems",
+          "unmappedAccounts",
+          "entriesToAdd",
+          "entriesAlreadyHeld",
+          "entriesRemoved",
+          "snapshotsToAdd",
+          "lotsNotStored",
+          "replacesBatchId"
+        ],
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/ImportOutcome"
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unmappedAccounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountKey"
+            }
+          },
+          "entriesToAdd": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "entriesAlreadyHeld": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "entriesRemoved": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "snapshotsToAdd": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lotsNotStored": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "replacesBatchId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "canCommit": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ImportSummary": {
+        "required": [
+          "importBatchID",
+          "periodStart",
+          "periodEnd",
+          "recordedAt",
+          "revertedAt",
+          "accountIds"
+        ],
+        "type": "object",
+        "properties": {
+          "importBatchID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "periodStart": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "periodEnd": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revertedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "accountIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
       "Income": {
         "type": "object",
         "properties": {
@@ -2335,6 +3069,7 @@
           }
         }
       },
+      "JsonElement": {},
       "NamedInput": {
         "required": [
           "displayName",
@@ -2537,6 +3272,9 @@
   },
   "tags": [
     {
+      "name": "AccountApi"
+    },
+    {
       "name": "BudgetApi"
     },
     {
@@ -2544,6 +3282,12 @@
     },
     {
       "name": "ExpenseCategoryApi"
+    },
+    {
+      "name": "HoldingApi"
+    },
+    {
+      "name": "ImportApi"
     },
     {
       "name": "IncomeApi"

@@ -10,6 +10,6 @@ public class Instrument
     public int InstrumentID { get; set; }
     [StringLength(32)]
     public string? Symbol { get; set; }
-    [StringLength(128)]
+    [StringLength(256)]
     public string? Name { get; set; }
 }

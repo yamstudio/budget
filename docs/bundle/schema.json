@@ -67,7 +67,7 @@
         "as_of": { "oneOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }] },
         "cash": { "$ref": "#/$defs/cashLedger" },
         "activity": { "type": "array", "items": { "$ref": "#/$defs/activity" } },
-        "holdings": { "type": "array", "items": { "$ref": "#/$defs/holding" } },
+        "holdings": { "description": "Everything held on as_of. An empty list says nothing was held; leave the property out when the source does not say.", "type": "array", "items": { "$ref": "#/$defs/holding" } },
         "lots": { "type": "array", "items": { "$ref": "#/$defs/lot" } },
         "checks": { "type": "array", "items": { "$ref": "#/$defs/check" } }
       }

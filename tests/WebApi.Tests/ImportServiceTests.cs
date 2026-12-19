@@ -63,7 +63,7 @@ public class ImportServiceTests(ApiFixture api) : ApiTestBase(api)
                     AsOf = end,
                     Cash = rows is null && closing is null ? null : new BundleCash { Opening = null, Closing = closing, Rows = rows ?? [] },
                     Activity = activity ?? [],
-                    Holdings = holdings ?? [],
+                    Holdings = holdings,
                     Checks = checks ?? [],
                 },
             ],
