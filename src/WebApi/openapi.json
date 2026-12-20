@@ -2659,6 +2659,36 @@
         }
       }
     },
+    "/api/reconciliation": {
+      "get": {
+        "tags": [
+          "ReconciliationApi"
+        ],
+        "operationId": "Get Reconciliation",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationReport"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationReport"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationReport"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/targets": {
       "get": {
         "tags": [
@@ -3336,6 +3366,38 @@
             "format": "double"
           },
           "actual": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "CashBreak": {
+        "required": [
+          "accountID",
+          "from",
+          "to",
+          "ledger",
+          "reported"
+        ],
+        "type": "object",
+        "properties": {
+          "accountID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "ledger": {
+            "type": "number",
+            "format": "double"
+          },
+          "reported": {
             "type": "number",
             "format": "double"
           }
@@ -4253,6 +4315,86 @@
           }
         }
       },
+      "ReconciliationReport": {
+        "required": [
+          "securitiesChecked",
+          "securities",
+          "cashPeriodsChecked",
+          "cash"
+        ],
+        "type": "object",
+        "properties": {
+          "securitiesChecked": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "securities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecurityBreak"
+            }
+          },
+          "cashPeriodsChecked": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cash": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashBreak"
+            }
+          }
+        }
+      },
+      "SecurityBreak": {
+        "required": [
+          "accountID",
+          "instrumentID",
+          "label",
+          "daysOff",
+          "first",
+          "last",
+          "ledger",
+          "reported"
+        ],
+        "type": "object",
+        "properties": {
+          "accountID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "instrumentID": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "label": {
+            "type": "string"
+          },
+          "daysOff": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "first": {
+            "type": "string",
+            "format": "date"
+          },
+          "last": {
+            "type": "string",
+            "format": "date"
+          },
+          "ledger": {
+            "type": "number",
+            "format": "double"
+          },
+          "reported": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "SeedAlias": {
         "required": [
           "kind",
@@ -4569,6 +4711,9 @@
     },
     {
       "name": "PaymentMethodApi"
+    },
+    {
+      "name": "ReconciliationApi"
     },
     {
       "name": "TargetApi"

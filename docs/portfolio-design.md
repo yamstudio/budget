@@ -133,7 +133,7 @@ Money and quantities are exact decimals, never floating point.
 
 **Overlap.** Several documents of one kind can repeat the same events (weekly year-to-date exports). An event's identity is its account, kind, trade day, content and its number among identical ones that day. A batch adds only the events not already current, and never closes one that is missing from the document.
 
-Documents of different kinds describe one event in different words and sometimes on different days, so identity cannot pair them. **Decision D10. Decided:** the bundle states each document's kind. For the days an account's statements cover, statements are the ledger; an export adds only the days after them. The rule is applied when the ledger is read, so the order of import does not matter and no row is dropped at commit.
+Documents of different kinds describe one event in different words and sometimes on different days, so identity cannot pair them. **Decision D10. Decided:** the bundle states each document's kind. For the days an account's statements cover, statements are the ledger; an export adds only the days after them. A statement covers an account's days only when it carries its ledger (lines or a cash balance), not holdings alone. The rule is applied when the ledger is read, so the order of import does not matter and no row is dropped at commit.
 
 **Only booked events are entries.** Something a source lists as not yet settled or posted is not one: it appears again once booked.
 
@@ -201,6 +201,8 @@ A reader or import rule is trusted when its result reconciles, not when its file
 
 - for every account and every reported day, the ledger's sum equals the reported holdings and cash, or the difference is one the owner accepts;
 - what was written is read table by table, not only counted.
+
+`GET api/reconciliation` computes the comparison. Cash equivalents are cash: trading one moves nothing, moving one in or out moves cash by its units. Shares are compared from the start of the ledger; cash by its change between two reported days, and only for accounts some statement gives a balance. A line's `amount` is its cash effect, so a security moved between accounts has none.
 
 ## 5. Categories, targets and suggestions
 

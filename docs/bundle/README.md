@@ -10,6 +10,7 @@ The boundary between the loaders (`loaders/`, Python, encrypted) and the app: a 
 - A run of nine or more digits is refused in any text, so a loader masks it and keeps the last four. A CUSIP with a correct check digit is the exception, in `action`, `symbol`, `name`, `raw` and a `detail` named `cusip`.
 - `holdings`, when present, is everything held on `as_of`, so an empty list means nothing was held. A document that does not report holdings leaves it out.
 - Every record says where it was read (`location`: page or null, and line or row), so a figure can be traced to its source.
+- `amount` is the line's cash effect: a security moved between accounts has `null`, whatever it was worth.
 - `checks` are figures the source prints next to the figure computed from its rows; a check passes when they differ by no more than `tolerance`.
 - Anything specific to one institution goes in a record's `detail` (flat, scalar values). This contract does not list those keys: the app validates them where it uses them.
 
