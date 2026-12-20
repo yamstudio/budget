@@ -5,6 +5,7 @@ The boundary between the loaders (`loaders/`, Python, encrypted) and the app: a 
 - One document per source file. `source.sha256` and `source.reader_version` together identify it, so importing the same file again is recognizable.
 - An account block names its account by the institution tag and the last four digits, nothing else: no folder, no full number. The app refuses any other property there.
 - A document holds one or more account blocks. A block may carry any of `cash` (a ledger with opening and closing balance), `activity` (securities events), `holdings`, `lots` and `checks`.
+- A line of the source is one record: it is in `cash.rows` or in `activity`, never both, since both become ledger entries. A brokerage statement gives its cash balances in `cash` and its lines in `activity`.
 - Dates are ISO strings, amounts are strings holding the exact decimal (never a JSON number), a missing value is `null`.
 - A run of nine or more digits is refused in any text, so a loader masks it and keeps the last four. A CUSIP with a correct check digit is the exception, in `action`, `symbol`, `name`, `raw` and a `detail` named `cusip`.
 - `holdings`, when present, is everything held on `as_of`, so an empty list means nothing was held. A document that does not report holdings leaves it out.
