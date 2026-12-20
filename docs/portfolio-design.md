@@ -1,6 +1,6 @@
 # Portfolio planning: design
 
-Status: **draft for owner review.** The guards for the encrypted loaders (D1) are built, and so are the loaders' readers, the bundle builders and the registry (in `loaders/`, encrypted). So are reading the source files, the validation against the bundle schema and the loaders' command line. In the app, the tables of section 4.1, the import core (read, validate, preview, commit, revert, restate), its API, and a Portfolio page (accounts, uploading files, what each account was last reported to hold) exist. Reconciliation, categories, targets and suggestions are not built. Input: [portfolio.md](portfolio.md), which is the contract. Where a choice has a real tradeoff it is written as **Decision Dn** with options and a recommendation. A decision marked decided is settled, the rest are open.
+Status: **draft for owner review.** The guards for the encrypted loaders (D1) are built, and so are the loaders' readers, the bundle builders and the registry (in `loaders/`, encrypted). So are reading the source files, the validation against the bundle schema and the loaders' command line. In the app, the tables of section 4.1, the import core (read, validate, preview, commit, revert, restate), its API, and a Portfolio page (accounts, uploading files, what each account was last reported to hold) exist. Categories, weights, targets and the comparison of holdings with them exist, and reconciliation is computed but no page shows it. Suggestions are not built. Input: [portfolio.md](portfolio.md), which is the contract. Where a choice has a real tradeoff it is written as **Decision Dn** with options and a recommendation. A decision marked decided is settled, the rest are open.
 
 This repo is public. Every name and number here is invented. No institution, holding, category or target of the owner's appears here or may be added. Nor does it say what the owner's files hold: this document states the design and the open questions. What the spikes found in real files goes in `loaders/docs/`, encrypted, never here.
 
@@ -251,6 +251,8 @@ A holding with no weights is shown as unclassified, and **no purchase is suggest
 **Decision D6: whole shares. Decided:** suggestions are whole shares. What is held is a decimal (reinvested distributions).
 
 A fund spread over several leaves makes step 4 a small optimization, not a subtraction. It runs on the server so it can be tested there.
+
+**The mix view** is steps 1 to 3 without new money, computed in the browser. Each category's share is of the total, beside its target and the amount between them. Holdings without weights and cash above the reserve are rows of their own with a target of zero, so the amounts add to zero.
 
 ### 5.3 Later: loss harvesting and exposure rules
 

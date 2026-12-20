@@ -29,16 +29,16 @@ const AppHeader = () => {
       label: <Link to="/activity">Activity</Link>,
     },
     {
+      key: '/portfolio',
+      label: <Link to="/portfolio">Portfolio</Link>,
+    },
+    {
       key: '/insights',
       label: <Link to="/insights">Insights</Link>,
     },
     {
       key: '/budgets',
       label: <Link to="/budgets">Budgets</Link>,
-    },
-    {
-      key: '/portfolio',
-      label: <Link to="/portfolio">Portfolio</Link>,
     },
     {
       key: '/lists',
