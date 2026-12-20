@@ -8,6 +8,8 @@ export const COLORS = {
   muted: '#5b6b86',
   page: '#f1f5fc',
   line: '#dfe6f2',
+  over: '#8a4b00',
+  marker: '#b45309',
 }
 
 export const theme: ThemeConfig = {

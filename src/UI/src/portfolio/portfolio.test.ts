@@ -101,9 +101,9 @@ describe('import queue', () => {
 })
 
 describe('portfolio tab', () => {
-  it('round-trips through the URL and defaults to holdings', () => {
+  it('round-trips through the URL and defaults to the mix', () => {
     expect(parsePortfolioTab(toPortfolioSearch('import'))).toBe('import')
-    expect(toPortfolioSearch('holdings').toString()).toBe('')
-    expect(parsePortfolioTab(new URLSearchParams('tab=nope'))).toBe('holdings')
+    expect(toPortfolioSearch('mix').toString()).toBe('')
+    expect(parsePortfolioTab(new URLSearchParams('tab=nope'))).toBe('mix')
   })
 })
