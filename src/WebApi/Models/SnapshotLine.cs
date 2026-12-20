@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +12,11 @@ public class SnapshotLine
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public long SnapshotLineID { get; set; }
     public int SnapshotID { get; set; }
-    public int InstrumentID { get; set; }
+    /// <summary>The identifier and name as printed; at least one of them (4.5).</summary>
+    [StringLength(32)]
+    public string? Symbol { get; set; }
+    [StringLength(256)]
+    public string? Name { get; set; }
     [Precision(28, 10)]
     public decimal Quantity { get; set; }
     [Precision(28, 12)]
@@ -26,5 +31,4 @@ public class SnapshotLine
     public int? Line { get; set; }
 
     public Snapshot? Snapshot { get; set; }
-    public Instrument? Instrument { get; set; }
 }

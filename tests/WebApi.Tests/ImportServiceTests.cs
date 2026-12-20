@@ -92,7 +92,9 @@ public class ImportServiceTests(ApiFixture api) : ApiTestBase(api)
         Assert.Equal(2, entries.Count);
         Assert.Equal(-21.00m, entries[0].Amount);
         Assert.Equal(LedgerEntrySource.Activity, entries[1].Source);
-        Assert.NotNull(entries[1].InstrumentID);
+        Assert.Equal(("EXF", "Example Fund"), (entries[1].Symbol, entries[1].Name));
+        // An import never adds to the security master.
+        Assert.False(await NewDb().Instruments.AnyAsync(i => i.Symbol == "EXF"));
         var batch = await NewDb().ImportBatches.SingleAsync(b => b.ImportBatchID == commit.ImportBatchID);
         Assert.Equal(clock.Now, batch.RecordedAt);
         Assert.Equal(979.00m, (await NewDb().Snapshots.SingleAsync(s => s.ImportBatchID == batch.ImportBatchID)).CashClosing);

@@ -6,7 +6,8 @@ using YamStudio.Belfast.WebApi.Import;
 
 namespace YamStudio.Belfast.WebApi.Controllers;
 
-public sealed record HoldingLine(string? Symbol, string? Name, decimal Quantity, decimal? Price, decimal Value, decimal? Cost);
+/// <summary>The security's own symbol and name where the line is matched, else what the file printed.</summary>
+public sealed record HoldingLine(int? InstrumentID, string? Symbol, string? Name, decimal Quantity, decimal? Price, decimal Value, decimal? Cost);
 
 /// <summary>
 /// What an account was last reported to hold. Holdings and the cash balance each carry their own day, since different files
@@ -31,11 +32,16 @@ public class HoldingApiController(BudgetDbContext context) : ControllerBase
         var cash = newestFirst.Where(s => s.CashClosing is not null).GroupBy(s => s.AccountID).ToDictionary(g => g.Key, g => g.First());
 
         var shown = holdings.Values.Select(s => s.SnapshotID).ToList();
+        var securities = await SecurityResolver.LoadAsync(context);
         var lines = (await context.Snapshots.AsNoTracking()
                 .Where(s => shown.Contains(s.SnapshotID))
-                .SelectMany(s => s.Lines, (s, l) => new { s.SnapshotID, Line = new HoldingLine(l.Instrument!.Symbol, l.Instrument.Name, l.Quantity, l.Price, l.Value, l.Cost) })
+                .SelectMany(s => s.Lines, (s, l) => new { s.SnapshotID, s.Account!.Institution, Line = l })
                 .ToListAsync())
-            .ToLookup(x => x.SnapshotID, x => x.Line);
+            .ToLookup(x => x.SnapshotID, x =>
+            {
+                var found = securities.Resolve(x.Institution, x.Line.Symbol, x.Line.Name).Instrument;
+                return new HoldingLine(found?.InstrumentID, found is null ? x.Line.Symbol : found.Symbol, found?.Name ?? x.Line.Name, x.Line.Quantity, x.Line.Price, x.Line.Value, x.Line.Cost);
+            });
 
         return
         [

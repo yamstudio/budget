@@ -24,7 +24,12 @@ public class LedgerEntry
     public long LedgerEntryID { get; set; }
     public int ImportBatchID { get; set; }
     public int AccountID { get; set; }
-    public int? InstrumentID { get; set; }
+    /// <summary>The identifier the file printed, if any. Which security it means is worked out when read (4.5).</summary>
+    [StringLength(32)]
+    public string? Symbol { get; set; }
+    /// <summary>What the file calls the security, if anything.</summary>
+    [StringLength(256)]
+    public string? Name { get; set; }
     public LedgerEntrySource Source { get; set; }
     public DateOnly Date { get; set; }
     /// <summary>The institution's own word for the entry (buy, dividend, ...); the app does not interpret it.</summary>
@@ -50,5 +55,4 @@ public class LedgerEntry
 
     public ImportBatch? ImportBatch { get; set; }
     public Account? Account { get; set; }
-    public Instrument? Instrument { get; set; }
 }

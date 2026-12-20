@@ -24,9 +24,10 @@ const rows = categoryRows([category(1, 'Beta', null, 2), category(2, 'Alpha', nu
 const instrument = (instrumentID: number, extra: Partial<InstrumentRow> = {}): InstrumentRow => ({
   instrumentID,
   symbol: `S${instrumentID}`,
-  name: null,
+  name: `Security ${instrumentID}`,
+  cusip: null,
+  isin: null,
   isCashEquivalent: false,
-  sameAsInstrumentID: null,
   held: true,
   needsWeights: false,
   weightsFrom: null,
@@ -78,13 +79,13 @@ describe('instruments', () => {
     const list = [instrument(1, { held: false }), instrument(2), instrument(3, { needsWeights: true })]
     expect(sortInstruments(list).map((i) => i.instrumentID)).toEqual([3, 2, 1])
     const paths = categoryPaths(rows)
-    expect(describeInstrument(instrument(4, { sameAsInstrumentID: 2 }), list, paths)).toBe('Same as S2')
+    expect(describeInstrument(instrument(4, { isCashEquivalent: true }), paths)).toBe('Cash equivalent')
     const split = instrument(5, {
       weights: [
         { assetCategoryID: 1, percent: 25 },
         { assetCategoryID: 4, percent: 75 },
       ],
     })
-    expect(describeInstrument(split, list, paths)).toBe('Beta 25%, Alpha › X 75%')
+    expect(describeInstrument(split, paths)).toBe('Beta 25%, Alpha › X 75%')
   })
 })

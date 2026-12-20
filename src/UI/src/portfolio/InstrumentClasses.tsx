@@ -9,7 +9,6 @@ import type { CategoryRow } from './targetsForm'
 
 interface FormProps {
   instrument: InstrumentRow
-  instruments: InstrumentRow[]
   rows: CategoryRow[]
   today: string
   onClose: () => void
@@ -18,15 +17,14 @@ interface FormProps {
 /** A weight being typed; its key keeps the inputs with their row when one above is removed. */
 type Line = { key: number; assetCategoryID?: number; percent: number }
 
-const InstrumentForm = ({ instrument, instruments, rows, today, onClose }: FormProps) => {
+const InstrumentForm = ({ instrument, rows, today, onClose }: FormProps) => {
   useKeepPage()
   const save = useSaveInstrument()
   const [cash, setCash] = useState(instrument.isCashEquivalent)
-  const [sameAs, setSameAs] = useState(instrument.sameAsInstrumentID)
   const [lines, setLines] = useState<Line[]>(() => instrument.weights.map((w, key) => ({ ...w, key })))
   const [from, setFrom] = useState(today)
   const paths = categoryPaths(rows)
-  const plain = !cash && sameAs === null
+  const plain = !cash
   const total = sumPercents(lines.map((l) => l.percent))
   const complete = lines.every((l) => l.assetCategoryID !== undefined && l.percent > 0) && (lines.length === 0 || total === 100)
 
@@ -38,7 +36,10 @@ const InstrumentForm = ({ instrument, instruments, rows, today, onClose }: FormP
     save.mutate(
       {
         id: instrument.instrumentID,
-        settings: { isCashEquivalent: sameAs === null && cash, sameAsInstrumentID: sameAs },
+        settings:
+          cash === instrument.isCashEquivalent
+            ? undefined
+            : { symbol: instrument.symbol, cusip: instrument.cusip, isin: instrument.isin, name: instrument.name, isCashEquivalent: cash },
         weights: changed ? { effectiveFrom: from, weights } : undefined,
       },
       { onSuccess: onClose }
@@ -50,26 +51,10 @@ const InstrumentForm = ({ instrument, instruments, rows, today, onClose }: FormP
   return (
     <Flex vertical gap={12}>
       {save.isError && <Alert type="error" showIcon title={saveErrorMessage(save.error, 'save the instrument')} />}
-      {instrument.symbol && instrument.name && <Typography.Text type="secondary">{instrument.name}</Typography.Text>}
-      <label>
-        <div>Same as</div>
-        <Select
-          allowClear
-          showSearch={{ optionFilterProp: 'label' }}
-          placeholder="Its own instrument"
-          value={sameAs ?? undefined}
-          onChange={(v: number | undefined) => setSameAs(v ?? null)}
-          options={instruments
-            .filter((i) => i.instrumentID !== instrument.instrumentID && i.sameAsInstrumentID === null)
-            .map((i) => ({ value: i.instrumentID, label: [i.symbol, i.name].filter(Boolean).join(' · ') }))}
-          style={{ width: '100%' }}
-        />
-      </label>
-      {sameAs === null && (
-        <Checkbox checked={cash} onChange={(e) => setCash(e.target.checked)}>
-          Counts as cash
-        </Checkbox>
-      )}
+      {instrument.symbol && <Typography.Text type="secondary">{instrument.name}</Typography.Text>}
+      <Checkbox checked={cash} onChange={(e) => setCash(e.target.checked)}>
+        Counts as cash
+      </Checkbox>
       {plain && (
         <>
           {lines.map((line) => (
@@ -127,7 +112,7 @@ const InstrumentClasses = ({ rows, instruments, today }: { rows: CategoryRow[]; 
 
   return (
     <Card size="small" title="Instruments" extra={waiting > 0 && <Tag color="warning">{waiting} to classify</Tag>}>
-      {shown.length === 0 && <Empty description="Nothing held yet" />}
+      {shown.length === 0 && <Empty description="Nothing held yet. Securities are added on the Securities tab." />}
       {shown.map((i) => (
         <Flex key={i.instrumentID} justify="space-between" align="center" gap={8} style={{ padding: '6px 0' }}>
           <div style={{ minWidth: 0 }}>
@@ -135,7 +120,7 @@ const InstrumentClasses = ({ rows, instruments, today }: { rows: CategoryRow[]; 
               {instrumentLabel(i)}
             </Typography.Text>
             <Typography.Text type={i.needsWeights && takesWeights(i) ? 'warning' : 'secondary'}>
-              {describeInstrument(i, instruments, paths)}
+              {describeInstrument(i, paths)}
             </Typography.Text>
           </div>
           <Button size="small" onClick={() => setOpen(i)}>
@@ -149,7 +134,7 @@ const InstrumentClasses = ({ rows, instruments, today }: { rows: CategoryRow[]; 
         </Button>
       )}
       <Modal open={open !== null} onCancel={() => setOpen(null)} footer={null} destroyOnHidden title={open && instrumentLabel(open)}>
-        {open && <InstrumentForm instrument={open} instruments={instruments} rows={rows} today={today} onClose={() => setOpen(null)} />}
+        {open && <InstrumentForm instrument={open} rows={rows} today={today} onClose={() => setOpen(null)} />}
       </Modal>
     </Card>
   )

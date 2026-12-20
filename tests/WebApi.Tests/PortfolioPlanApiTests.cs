@@ -21,7 +21,7 @@ public class PortfolioPlanApiTests(ApiFixture api) : ApiTestBase(api)
     private async Task<int> InstrumentAsync()
     {
         var db = Services.CreateScope().ServiceProvider.GetRequiredService<BudgetDbContext>();
-        var instrument = new Instrument { Symbol = Name() };
+        var instrument = new Instrument { Symbol = Name(), Name = "invented" };
         db.Instruments.Add(instrument);
         await db.SaveChangesAsync();
         return instrument.InstrumentID;
@@ -34,8 +34,8 @@ public class PortfolioPlanApiTests(ApiFixture api) : ApiTestBase(api)
         Client.PostAsJsonAsync($"/api/instruments/{instrumentId}/weights",
             new { effectiveFrom = day, weights = weights.Select(w => new { assetCategoryID = w.Category, percent = w.Percent }) });
 
-    private Task<HttpResponseMessage> SettingsAsync(int instrumentId, bool cash, int? sameAs = null) =>
-        Client.PutAsJsonAsync($"/api/instruments/{instrumentId}/settings", new { isCashEquivalent = cash, sameAsInstrumentID = sameAs });
+    private Task<HttpResponseMessage> CashAsync(int instrumentId, bool cash) =>
+        Client.PutAsJsonAsync($"/api/instruments/{instrumentId}", new { symbol = Name(), name = "invented", isCashEquivalent = cash });
 
     private Task<HttpResponseMessage> TargetAsync(string day, decimal reserve, params (int Category, decimal Percent, int? Preferred)[] lines) =>
         Client.PostAsJsonAsync("/api/targets", new
@@ -112,23 +112,16 @@ public class PortfolioPlanApiTests(ApiFixture api) : ApiTestBase(api)
     }
 
     [Fact]
-    public async Task A_cash_equivalent_or_a_marked_instrument_takes_no_weights_and_marks_do_not_chain()
+    public async Task A_cash_equivalent_takes_no_weights()
     {
         var category = await CategoryAsync();
-        var (kept, other, third) = (await InstrumentAsync(), await InstrumentAsync(), await InstrumentAsync());
+        var kept = await InstrumentAsync();
         (await WeighAsync(kept, "2030-01-01", (category.AssetCategoryID, 100))).EnsureSuccessStatusCode();
 
-        (await SettingsAsync(kept, cash: true)).EnsureSuccessStatusCode();
+        (await CashAsync(kept, cash: true)).EnsureSuccessStatusCode();
+
         Assert.False((await RowAsync(kept)).NeedsWeights);
         Assert.Equal(HttpStatusCode.Conflict, (await WeighAsync(kept, "2030-02-01", (category.AssetCategoryID, 100))).StatusCode);
-
-        (await SettingsAsync(other, cash: false, sameAs: kept)).EnsureSuccessStatusCode();
-        Assert.False((await RowAsync(other)).NeedsWeights);
-        Assert.Equal(HttpStatusCode.Conflict, (await SettingsAsync(third, cash: false, sameAs: other)).StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, (await SettingsAsync(kept, cash: false, sameAs: third)).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await SettingsAsync(third, cash: false, sameAs: third)).StatusCode);
-        (await SettingsAsync(other, cash: false)).EnsureSuccessStatusCode();
-        Assert.Null((await RowAsync(other)).SameAsInstrumentID);
     }
 
     /// <summary>Lines for two new top categories beside whatever other tests left at the top, which count as 0.</summary>

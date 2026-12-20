@@ -98,7 +98,7 @@ Dates are ISO strings and amounts are exact decimal strings. Anything specific t
 - **Restating.** Same `sha256`, newer version: the preview shows the difference from the current batch of that file. A commit reverts that batch and writes the new one in one `SaveChanges`. An older version is refused. The same hash and version with different content means the reader is not deterministic, and is an error.
 - **Checks-only documents.** A loader may compute a document from several files, with checks and nothing else, so it has no source file and only a placeholder hash. The preview shows its checks; it is never committed as a batch.
 - **Recorded time** is the server's time at commit, never taken from the bundle.
-- **What the server refuses.** The import is the first place real financial data enters the app, so the server does not trust the loader. It rejects a document with a long run of digits in a text field (an account number; only a CUSIP with a correct check digit passes, and only in securities fields), with text shaped like a tax id, a field the schema does not list, or a body over the limit. A rejection says which field, never its value. The body is never logged and never echoed in an error, and the preview shows the data only to the signed-in session. Writes need the session and the JSON content type, like every other write.
+- **What the server refuses.** The import is the first place real financial data enters the app, so the server does not trust the loader. It rejects a document with a long run of digits in a text field (an account number, with or without separators; only a CUSIP with a correct check digit passes, and only in securities fields), with text shaped like a tax id, a field the schema does not list, or a body over the limit. A rejection says which field, never its value. The body is never logged and never echoed in an error, and the preview shows the data only to the signed-in session. Writes need the session and the JSON content type, like every other write.
 - **First import** is checked once, locally, against data audited outside the app. That is not a feature of the app.
 
 ### 3.2 Many documents
@@ -114,7 +114,8 @@ Order in a session, because later steps compare with earlier ones: accounts mapp
 | Table | Holds | Valid time |
 |---|---|---|
 | Account | name, tax treatment, whether it is traded | opened and closed days |
-| Instrument | identifiers, name, kind, maturity day if any | |
+| Instrument | one security: identifiers, name, kind, maturity day if any (4.5) | |
+| InstrumentAlias | what a file may call a security, and which one it means | when saved |
 | Snapshot, SnapshotLine | what an account held, as reported | the day |
 | LedgerEntry (the ledger's transaction) | buy, sell, dividend, reinvestment, money or securities in or out, split, other | trade day |
 | Lot, LotClosure | open lots, and which lots a sale closed | acquired day, closed day |
@@ -131,6 +132,10 @@ Money and quantities are exact decimals, never floating point.
 - Rejected: per-row `recordedTo` closed by a merge over a covered date range. Documents from different sources overlap (a year-to-date export and a statement), and absence in one must not close rows from another. Also rejected: a history table per table filled by triggers, which records changes to rows, not what a file claimed, and hides the logic from the tests.
 
 **Overlap.** Several documents of one kind can repeat the same events (weekly year-to-date exports). An event's identity is its account, kind, trade day, content and its number among identical ones that day. A batch adds only the events not already current, and never closes one that is missing from the document.
+
+Documents of different kinds describe one event in different words and sometimes on different days, so identity cannot pair them. **Decision D10. Decided:** the bundle states each document's kind. For the days an account's statements cover, statements are the ledger; an export adds only the days after them. A statement covers an account's days only when it carries its ledger (lines or a cash balance), not holdings alone. The rule is applied when the ledger is read, so the order of import does not matter and no row is dropped at commit.
+
+**Only booked events are entries.** Something a source lists as not yet settled or posted is not one: it appears again once booked.
 
 **References survive a restatement only when safe.** A restatement replaces a batch's rows. A reference to an old row (a lot choice, an adjustment) moves to the new row only when the identity above matches and the date, quantity and amount are equal. Any other reference becomes **to confirm** and is listed in the preview. Nothing moves to a row whose content changed.
 
@@ -155,7 +160,7 @@ Where history can't be had, the ledger starts with an **opening** entry taken fr
 
 While a difference is open, suggestions use the institution's figure: what can be traded is what it says is there.
 
-Every cash line belongs in the ledger, everyday banking included, or cash does not reconcile.
+Every cash line belongs in the ledger, everyday banking and card activity included, or cash does not reconcile. Cash includes cash equivalents (5.1): moving one in or out moves cash, whether or not the line states an amount.
 
 Corporate actions (splits, symbol changes, mergers, spin-offs, return of capital) are transaction types, entered by a loader or by hand.
 
@@ -164,6 +169,40 @@ Corporate actions (splits, symbol changes, mergers, spin-offs, return of capital
 ### 4.4 Gaps
 
 For any day, each account is **known** (a snapshot near enough), **carried** (an older snapshot, with its age shown), **closed**, or **missing**. A total that includes carried or missing accounts says so. Missing is never zero.
+
+### 4.5 The security master
+
+**Decision D9. Decided: the owner curates the list of securities; an import matches against it and never adds to it.** A file says what it printed, not what exists: taking each new symbol or name as a security fills the list with descriptions and with one security under several names.
+
+- **One golden copy: the table in the app.** It is filled once from a list the owner has reviewed, uploaded into the empty table. After that it is edited only in the app. Anything local is an export of it, never a source.
+- **Facts keep what was printed.** A ledger line and a holding carry the file's identifiers and name as read, and no reference to a security. Which security they mean is worked out when they are read.
+- **Aliases** say what a printed value means: an identifier or a name, optionally for one institution only, pointing to a security or marked **not a security**. A change is saved as a new version, so it can be traced and undone. No fact row changes.
+- **Matching is exact**, strongest first: a CUSIP or ISIN, a contract code, a ticker, then a name one institution uses for one security only. Identifiers that point to different securities do not match.
+- **What does not match goes to a pending list**, one entry per distinct value: point it at a security, add a security, or mark it not a security. Its money and quantity count meanwhile; it has no category, and the view says so.
+- **A name too broad to mean one security** is not remembered. Such a line is assigned by hand, by itself.
+
+```mermaid
+flowchart LR
+  F["Fact row<br/>as printed"] --> M{"alias?"}
+  M -->|"security"| S[Instrument]
+  M -->|"not a security"| N["cash or other line"]
+  M -->|"none"| P["Pending list"]
+  P -->|"owner decides"| A[InstrumentAlias]
+  A --> M
+```
+
+In the bundle, `symbol` is an identifier of a security or nothing, and `name` is what the file calls it. A reader puts the public identifier or the contract code in `symbol` when the file gives it anywhere, never an institution's own reference number.
+
+**Schema change.** The reference to an instrument leaves the fact tables, the printed identifiers arrive, and aliases replace "same as". This is not additive (docs/migrations.md), and the owner has decided to make it in one release, while the portfolio tables hold no data.
+
+### 4.6 Proving an import
+
+A reader or import rule is trusted when its result reconciles, not when its files are accepted. Before anything changed reaches production it runs locally on the real files, and:
+
+- for every account and every reported day, the ledger's sum equals the reported holdings and cash, or the difference is one the owner accepts;
+- what was written is read table by table, not only counted.
+
+`GET api/reconciliation` computes the comparison. Cash equivalents are cash: trading one moves nothing, moving one in or out moves cash by its units. Shares are compared from the start of the ledger; cash by its change between two reported days, and only for accounts some statement gives a balance. A line's `amount` is its cash effect, so a security moved between accounts has none.
 
 ## 5. Categories, targets and suggestions
 
@@ -180,7 +219,7 @@ Everything here is what the owner sets by hand. No fact table changes, and the b
 | TargetSet | effective day, when saved, whether removed, cash reserve amount |
 | TargetLine | target set, category, proportion, preferred instrument (leaves only) |
 | InstrumentPrice | instrument, day, price entered by hand |
-| Instrument (two new columns) | whether it is a cash equivalent; which instrument it is the same as |
+| Instrument (a column) | whether it is a cash equivalent |
 
 ```mermaid
 flowchart LR
@@ -193,8 +232,8 @@ Rules:
 
 - One instrument's weights of one day add to 100%, so a fund can count toward several leaves. Siblings in a target set add to 100%.
 - Weights and targets have two times, the effective day and when they were saved. A save adds a version and never changes one; of one day the latest saved counts, and a removal is a version too. So a mistake can be corrected, and what was recorded before stays.
-- Names, cash equivalents and "same as" are not versioned: an old version reads with today's. A category that weights or targets name cannot move, so that old sets still add up, nor be deleted. Every foreign key is `RESTRICT`.
-- "Same as" covers one holding that arrived as two instruments. It is a pointer, rewrites no fact row and can be cleared. It does not chain.
+- Names and cash equivalents are not versioned: an old version reads with today's. A category that weights or targets name cannot move, so that old sets still add up, nor be deleted. Every foreign key is `RESTRICT`.
+- One security that files name in several ways is one instrument with several aliases (4.5).
 - A cash equivalent counts as cash and takes no weights. A holding meant to be kept in a proportion is not marked so, and is classified like any other.
 
 ### 5.2 Suggestions
@@ -259,12 +298,12 @@ A closed account with no statements gets only what other accounts' transfers imp
 - Whether every account can supply dated purchases for the wash sale check (5.3).
 - How a block is mapped to an account in the preview, and whether a mapping is remembered.
 - Whether the loaders remember which files they already read, so a new month does not read every file again.
-- An export and a statement can report the same event in different words, which the overlap rule (4.2) counts twice. Telling the two apart needs something like a document kind in the bundle. To settle before reconciliation.
+- A ticker can be reused for another security. Whether an alias needs a range of days.
 - Reverting a batch also drops events that a later batch skipped as already held (4.2). To settle before reconciliation.
 
 ## 9. Slices
 
-1. Accounts, instruments, the ledger and reconciliation, the bundle, import with preview, the current mix.
+1. Accounts, the security master and matching, the ledger and reconciliation, the bundle, import with preview, the current mix.
 2. The positions reader, then categories and targets, then buy suggestions. This replaces the spreadsheet.
 3. Lots, loss harvesting and exposure rules.
 4. History import and the views over time.
@@ -275,4 +314,4 @@ Before slice 1 reaches production: a restore drill (CLAUDE.md, known gaps).
 
 ## 10. Open decisions
 
-D1 to D8 are decided. Open: the questions in section 8; the CI check of the encrypted paths (a workflow change, the owner's call); the real key, whose creation, backup and restore check come before the first encrypted commit.
+D1 to D10 are decided. Open: the questions in section 8; the CI check of the encrypted paths (a workflow change, the owner's call); the real key, whose creation, backup and restore check come before the first encrypted commit.

@@ -100,7 +100,7 @@ public class TargetApiController(BudgetDbContext context, TimeProvider clock) : 
             return "A preferred instrument goes on a category that has nothing under it.";
         }
         var ids = preferred.Select(l => l.PreferredInstrumentID!.Value).Distinct().ToList();
-        return await context.Instruments.CountAsync(i => ids.Contains(i.InstrumentID) && !i.IsCashEquivalent && i.SameAsInstrumentID == null) == ids.Count
+        return await context.Instruments.CountAsync(i => ids.Contains(i.InstrumentID) && !i.IsCashEquivalent) == ids.Count
             ? null
             : "A preferred instrument must be one that takes weights.";
     }

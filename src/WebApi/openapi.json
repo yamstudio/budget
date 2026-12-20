@@ -2077,6 +2077,115 @@
         }
       }
     },
+    "/api/instrument-aliases": {
+      "get": {
+        "tags": [
+          "InstrumentAliasApi"
+        ],
+        "operationId": "Get Instrument Aliases",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InstrumentAlias"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InstrumentAlias"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InstrumentAlias"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "InstrumentAliasApi"
+        ],
+        "operationId": "Save Instrument Alias",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstrumentAliasInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstrumentAliasInput"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/InstrumentAliasInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/instrument-aliases/pending": {
+      "get": {
+        "tags": [
+          "InstrumentAliasApi"
+        ],
+        "operationId": "Get Pending Values",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PendingValue"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PendingValue"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PendingValue"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/instruments": {
       "get": {
         "tags": [
@@ -2124,14 +2233,62 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "InstrumentApi"
+        ],
+        "operationId": "Create Instrument",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstrumentInput"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InstrumentInput"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/InstrumentInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instrument"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instrument"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instrument"
+                }
+              }
+            }
+          }
+        }
       }
     },
-    "/api/instruments/{instrumentId}/settings": {
+    "/api/instruments/{instrumentId}": {
       "put": {
         "tags": [
           "InstrumentApi"
         ],
-        "operationId": "Update Instrument Settings",
+        "operationId": "Update Instrument",
         "parameters": [
           {
             "name": "instrumentId",
@@ -2147,17 +2304,17 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/InstrumentSettingsInput"
+                "$ref": "#/components/schemas/InstrumentInput"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/InstrumentSettingsInput"
+                "$ref": "#/components/schemas/InstrumentInput"
               }
             },
             "application/*\u002Bjson": {
               "schema": {
-                "$ref": "#/components/schemas/InstrumentSettingsInput"
+                "$ref": "#/components/schemas/InstrumentInput"
               }
             }
           },
@@ -2165,7 +2322,108 @@
         },
         "responses": {
           "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instrument"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instrument"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instrument"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "InstrumentApi"
+        ],
+        "operationId": "Delete Instrument",
+        "parameters": [
+          {
+            "name": "instrumentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
             "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/instruments/seed": {
+      "post": {
+        "tags": [
+          "InstrumentApi"
+        ],
+        "operationId": "Seed Instruments",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SeedSecurity"
+                }
+              }
+            },
+            "text/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SeedSecurity"
+                }
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SeedSecurity"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              }
+            }
           }
         }
       }
@@ -2394,6 +2652,36 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PaymentMethod"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reconciliation": {
+      "get": {
+        "tags": [
+          "ReconciliationApi"
+        ],
+        "operationId": "Get Reconciliation",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationReport"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationReport"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationReport"
                 }
               }
             }
@@ -2912,6 +3200,12 @@
           "TaxFree"
         ]
       },
+      "AliasKind": {
+        "enum": [
+          "Symbol",
+          "Name"
+        ]
+      },
       "AssetCategory": {
         "required": [
           "name"
@@ -3072,6 +3366,38 @@
             "format": "double"
           },
           "actual": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "CashBreak": {
+        "required": [
+          "accountID",
+          "from",
+          "to",
+          "ledger",
+          "reported"
+        ],
+        "type": "object",
+        "properties": {
+          "accountID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "ledger": {
+            "type": "number",
+            "format": "double"
+          },
+          "reported": {
             "type": "number",
             "format": "double"
           }
@@ -3326,6 +3652,7 @@
       },
       "HoldingLine": {
         "required": [
+          "instrumentID",
           "symbol",
           "name",
           "quantity",
@@ -3335,6 +3662,13 @@
         ],
         "type": "object",
         "properties": {
+          "instrumentID": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
           "symbol": {
             "type": [
               "null",
@@ -3655,13 +3989,182 @@
           }
         }
       },
+      "Instrument": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "instrumentID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "symbol": {
+            "maxLength": 32,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cusip": {
+            "maxLength": 9,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isin": {
+            "maxLength": 12,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "maxLength": 256,
+            "minLength": 0,
+            "type": "string"
+          },
+          "isCashEquivalent": {
+            "type": "boolean"
+          }
+        }
+      },
+      "InstrumentAlias": {
+        "required": [
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "instrumentAliasID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "institution": {
+            "maxLength": 32,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AliasKind"
+          },
+          "value": {
+            "maxLength": 256,
+            "minLength": 0,
+            "type": "string"
+          },
+          "instrumentID": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "removed": {
+            "type": "boolean"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "instrument": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Instrument"
+              }
+            ]
+          }
+        }
+      },
+      "InstrumentAliasInput": {
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "institution": {
+            "maxLength": 32,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AliasKind"
+          },
+          "value": {
+            "maxLength": 256,
+            "minLength": 0,
+            "type": "string"
+          },
+          "instrumentID": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "removed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "InstrumentInput": {
+        "required": [
+          "name",
+          "isCashEquivalent"
+        ],
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "maxLength": 32,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cusip": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isin": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "maxLength": 256,
+            "minLength": 0,
+            "type": "string"
+          },
+          "isCashEquivalent": {
+            "type": "boolean"
+          }
+        }
+      },
       "InstrumentRow": {
         "required": [
           "instrumentID",
           "symbol",
+          "cusip",
+          "isin",
           "name",
           "isCashEquivalent",
-          "sameAsInstrumentID",
           "held",
           "needsWeights",
           "weightsFrom",
@@ -3679,21 +4182,23 @@
               "string"
             ]
           },
-          "name": {
+          "cusip": {
             "type": [
               "null",
               "string"
             ]
           },
-          "isCashEquivalent": {
-            "type": "boolean"
-          },
-          "sameAsInstrumentID": {
+          "isin": {
             "type": [
               "null",
-              "integer"
-            ],
-            "format": "int32"
+              "string"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "isCashEquivalent": {
+            "type": "boolean"
           },
           "held": {
             "type": "boolean"
@@ -3713,24 +4218,6 @@
             "items": {
               "$ref": "#/components/schemas/CategoryWeight"
             }
-          }
-        }
-      },
-      "InstrumentSettingsInput": {
-        "required": [
-          "isCashEquivalent"
-        ],
-        "type": "object",
-        "properties": {
-          "isCashEquivalent": {
-            "type": "boolean"
-          },
-          "sameAsInstrumentID": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
           }
         }
       },
@@ -3794,6 +4281,155 @@
             "maxLength": 256,
             "minLength": 0,
             "type": "string"
+          }
+        }
+      },
+      "PendingValue": {
+        "required": [
+          "institution",
+          "kind",
+          "value",
+          "sampleName",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "institution": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AliasKind"
+          },
+          "value": {
+            "type": "string"
+          },
+          "sampleName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lines": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ReconciliationReport": {
+        "required": [
+          "securitiesChecked",
+          "securities",
+          "cashPeriodsChecked",
+          "cash"
+        ],
+        "type": "object",
+        "properties": {
+          "securitiesChecked": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "securities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SecurityBreak"
+            }
+          },
+          "cashPeriodsChecked": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cash": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashBreak"
+            }
+          }
+        }
+      },
+      "SecurityBreak": {
+        "required": [
+          "accountID",
+          "instrumentID",
+          "label",
+          "daysOff",
+          "first",
+          "last",
+          "ledger",
+          "reported"
+        ],
+        "type": "object",
+        "properties": {
+          "accountID": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "instrumentID": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "label": {
+            "type": "string"
+          },
+          "daysOff": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "first": {
+            "type": "string",
+            "format": "date"
+          },
+          "last": {
+            "type": "string",
+            "format": "date"
+          },
+          "ledger": {
+            "type": "number",
+            "format": "double"
+          },
+          "reported": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "SeedAlias": {
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AliasKind"
+          },
+          "value": {
+            "type": "string"
+          },
+          "institution": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "SeedSecurity": {
+        "required": [
+          "instrument"
+        ],
+        "type": "object",
+        "properties": {
+          "instrument": {
+            "$ref": "#/components/schemas/InstrumentInput"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeedAlias"
+            }
           }
         }
       },
@@ -4068,10 +4704,16 @@
       "name": "InsightsApi"
     },
     {
+      "name": "InstrumentAliasApi"
+    },
+    {
       "name": "InstrumentApi"
     },
     {
       "name": "PaymentMethodApi"
+    },
+    {
+      "name": "ReconciliationApi"
     },
     {
       "name": "TargetApi"
