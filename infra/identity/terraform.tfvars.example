@@ -4,6 +4,7 @@ tenant_id               = "00000000-0000-0000-0000-000000000000"
 state_resource_group    = "<resource group holding the state account>"
 tfstate_storage_account = "<state storage account>"
 app_owner_object_id     = "00000000-0000-0000-0000-000000000000"
+admin_object_id         = "00000000-0000-0000-0000-000000000000"
 github_repo             = "<owner>@<owner id>/<repo>@<repo id>" # the immutable OIDC subject form
 
 union_label                  = "budget" # the same as the image's UNION_LABEL

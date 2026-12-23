@@ -49,10 +49,10 @@ resource "azurerm_storage_container" "tfstate_identity" {
   }
 }
 
-# Subscription Owner does not grant access to blob data. The owner needs this role to run Terraform against
+# Subscription Owner does not grant access to blob data. The admin account needs this role to run Terraform against
 # the state in this account.
 resource "azurerm_role_assignment" "owner_state" {
   scope                = azurerm_storage_account.tfstate.id
   role_definition_name = "Storage Blob Data Contributor"
-  principal_id         = var.app_owner_object_id
+  principal_id         = var.admin_object_id
 }
