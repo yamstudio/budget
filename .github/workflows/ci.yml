@@ -101,11 +101,11 @@ jobs:
       - name: Build
         run: npm run build
 
-  # The image union will run (docs/hosting.md): built for the host's architecture (arm64, hence the Arm runner), saved the way a
+  # The image union will run (docs/hosting.md): built for the host's architecture (amd64), saved the way a
   # deployment uploads it, then checked with the platform's own contract tool: descriptor, the exact container flags, a
   # throwaway Postgres, the migration twice, the health path over the socket.
   image:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
@@ -124,7 +124,7 @@ jobs:
             echo "APP_ENTRA_OWNER_OBJECT_ID=$(uuidgen)"
           } > "$RUNNER_TEMP/contract.env"
       - name: Check the platform contract
-        uses: yamstudio/union/.github/actions/contract@e54d1eab0516d0dde0d30e6947ca598f340b5d0c  # union master
+        uses: yamstudio/union/.github/actions/contract@a7367e5c0e9218dea80cd15d06c99b9a3e864c00  # union master
         with:
           archive: ${{ runner.temp }}/budget.tar.gz
           env-file: ${{ runner.temp }}/contract.env

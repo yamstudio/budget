@@ -6,11 +6,11 @@ Budget runs on **union** (public repo `yamstudio/union`), a shared single-VM hos
 
 ## The image
 
-`Containerfile` builds one arm64 image: the API, the built UI in `static/` next to it, and the migrate executable in `/migrate`. The UI and .NET build stages run on the build machine's architecture, so no emulation is needed. `.dockerignore` is a whitelist, so nothing outside the listed sources can reach a layer. There is no `USER` line on purpose: union runs the container with `--userns=keep-id`.
+`Containerfile` builds one amd64 image: the API, the built UI in `static/` next to it, and the migrate executable in `/migrate`. The UI and .NET build stages run on the build machine's architecture, so no emulation is needed. `.dockerignore` is a whitelist, so nothing outside the listed sources can reach a layer. There is no `USER` line on purpose: union runs the container with `--userns=keep-id`.
 
 The `union.*` labels describe it. `union.label` is `budget`: the host name label, the unix user and the database name. The first deploy claims it for the deploy identity.
 
-CI's `image` job builds it on an Arm runner and checks it with union's contract tool, pinned to a union commit.
+CI's `image` job builds it on an x64 runner and checks it with union's contract tool, pinned to a union commit.
 
 ## At run time
 

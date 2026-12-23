@@ -45,7 +45,7 @@ jobs:
           deploy-url: ${{ secrets.UNION_DEPLOY_URL }}
 
       - name: Ask union
-        uses: yamstudio/union/.github/actions/deploy@e54d1eab0516d0dde0d30e6947ca598f340b5d0c  # union master
+        uses: yamstudio/union/.github/actions/deploy@a7367e5c0e9218dea80cd15d06c99b9a3e864c00  # union master
         with:
           show-log: never  # public logs: the app and migration output is not copied here
           command: ${{ inputs.command }}
