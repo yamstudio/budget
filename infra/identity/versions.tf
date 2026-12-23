@@ -12,11 +12,8 @@ terraform {
     }
   }
 
-  # State is in a private, Entra-only blob container that no workflow identity has any right on: this is applied by the owner
-  # from a laptop, never by CI. Names come from -backend-config=backend.hcl.
-  backend "azurerm" {
-    use_azuread_auth = true
-  }
+  # Applied by the owner from a laptop, never by CI. State is a local file outside the working tree; the gitignored backend.hcl gives its path.
+  backend "local" {}
 }
 
 provider "azuread" {
