@@ -30,7 +30,7 @@ variable "github_repo" {
 
 variable "app_owner_object_id" {
   type        = string
-  description = "Object id of the one user allowed to sign in to the app (and owner of the app registrations)."
+  description = "Object id of the one user allowed to sign in to the app."
 }
 
 # --- Budget on union (union.tf). Values come from the gitignored terraform.tfvars; see terraform.tfvars.example. ---

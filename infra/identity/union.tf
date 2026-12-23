@@ -23,7 +23,6 @@ resource "azuread_application" "union_deploy" {
   display_name     = "belfast-union-deploy"
   description      = "GitHub Actions: deploy Budget to union (label ${var.union_label}). Managed by infra/identity; see docs/identities.md."
   sign_in_audience = "AzureADMyOrg"
-  owners           = [var.app_owner_object_id]
 
   # Declares the permission it is granted below (the grant itself is the app role assignment).
   required_resource_access {
@@ -43,7 +42,6 @@ resource "azuread_application" "union_deploy" {
 resource "azuread_service_principal" "union_deploy" {
   client_id   = azuread_application.union_deploy.client_id
   description = "Deploy Budget to union"
-  owners      = [var.app_owner_object_id]
 
   lifecycle {
     prevent_destroy = true
@@ -85,7 +83,6 @@ resource "azuread_application" "union_signin" {
   display_name     = "belfast-signin"
   description      = "Sign-in for Budget on union (label ${var.union_label}). Managed by infra/identity; see docs/identities.md."
   sign_in_audience = "AzureADMyOrg"
-  owners           = [var.app_owner_object_id]
 
   # A public client: no secret, and the flows that need one are refused.
   fallback_public_client_enabled = false
@@ -103,7 +100,6 @@ resource "azuread_application" "union_signin" {
 resource "azuread_service_principal" "union_signin" {
   client_id                    = azuread_application.union_signin.client_id
   app_role_assignment_required = true
-  owners                       = [var.app_owner_object_id]
 }
 
 resource "azuread_app_role_assignment" "union_signin_owner" {
