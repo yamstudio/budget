@@ -1,5 +1,5 @@
 # The Budget image for union (docs/hosting.md). Build for the host's architecture:
-#   podman build --platform linux/arm64 -t localhost/budget:TAG .
+#   podman build --platform linux/amd64 -t localhost/budget:TAG .
 #   podman save --format docker-archive localhost/budget:TAG | gzip > budget.tar.gz
 # The UI and the managed code do not depend on the CPU much, so they are built on the build machine's own architecture and
 # cross-building needs no emulation; only the final runtime layer is the target's.
