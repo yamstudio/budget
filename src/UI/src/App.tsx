@@ -6,6 +6,7 @@ import { Navigate, Link, Route, Routes, useLocation, Outlet } from 'react-router
 import Activity from './activity/Activity'
 import Budgets from './budgets/Budgets'
 import Insights from './insights/Insights'
+import Portfolio from './portfolio/Portfolio'
 import ReferenceData from './reference/ReferenceData'
 import SessionBanner from './SessionBanner'
 import { createQueryClient } from './session'
@@ -28,6 +29,10 @@ const AppHeader = () => {
       label: <Link to="/activity">Activity</Link>,
     },
     {
+      key: '/portfolio',
+      label: <Link to="/portfolio">Portfolio</Link>,
+    },
+    {
       key: '/insights',
       label: <Link to="/insights">Insights</Link>,
     },
@@ -42,7 +47,13 @@ const AppHeader = () => {
   ]
   const { pathname } = useLocation()
   const selectedKeys = useMemo(() => {
-    if (pathname === '/activity' || pathname === '/insights' || pathname === '/budgets' || pathname === '/lists') {
+    if (
+      pathname === '/activity' ||
+      pathname === '/insights' ||
+      pathname === '/budgets' ||
+      pathname === '/portfolio' ||
+      pathname === '/lists'
+    ) {
       return [pathname]
     }
     return []
@@ -68,6 +79,7 @@ const App = () => {
               <Route path="incomes" element={<Navigate to="/activity?type=income" replace />} />
               <Route path="insights" element={<Insights queryClient={queryClient} />} />
               <Route path="budgets" element={<Budgets />} />
+              <Route path="portfolio" element={<Portfolio />} />
               <Route path="lists" element={<ReferenceData />} />
               <Route path="dashboards/*" element={<Navigate to="/insights" replace />} />
               <Route path="/" element={<Navigate to="activity" />} />

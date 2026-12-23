@@ -3,7 +3,7 @@ name: Deploy Budget to union
 # Merging to master does NOT deploy. Production deploys when a GitHub Release is published (tag v*), or when this workflow is
 # run by hand from a v* tag (a re-deploy). Status and rollback are in union-ops.yml. See docs/releasing.md.
 #
-# CI (ci.yml, reused below) builds the arm64 image, checks it against union's app contract and keeps the archive. One approval
+# CI (ci.yml, reused below) builds the amd64 image, checks it against union's app contract and keeps the archive. One approval
 # of the `production` environment then covers the schema change and the deploy: union takes the archive this job puts in its
 # storage, dumps the database, runs the image's migrate executable with no network, switches, and probes /health.
 on:
@@ -129,7 +129,7 @@ jobs:
 
       - name: Deploy to union
         id: union
-        uses: yamstudio/union/.github/actions/deploy@e54d1eab0516d0dde0d30e6947ca598f340b5d0c  # union master
+        uses: yamstudio/union/.github/actions/deploy@a7367e5c0e9218dea80cd15d06c99b9a3e864c00  # union master
         with:
           show-log: never  # public logs: the app and migration output is not copied here
           archive: ${{ runner.temp }}/image/budget.tar.gz

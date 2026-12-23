@@ -12,25 +12,13 @@
     {
       "account": {
         "institution": "institution2",
-        "last4": "0042",
-        "folder": "example-folder"
+        "last4": "0042"
       },
       "as_of": "2020-03-31",
       "cash": {
         "opening": "1000.00",
         "closing": "979.00",
-        "rows": [
-          {
-            "date": "2020-03-04",
-            "amount": "-21.00",
-            "balance_after": null,
-            "description": "BOUGHT 2 EXAMPLE FUND",
-            "location": {
-              "page": 2,
-              "line": 9
-            }
-          }
-        ]
+        "rows": []
       },
       "activity": [
         {

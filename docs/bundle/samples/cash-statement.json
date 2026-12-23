@@ -12,8 +12,7 @@
     {
       "account": {
         "institution": "institution1",
-        "last4": "1234",
-        "folder": null
+        "last4": "1234"
       },
       "cash": {
         "opening": "100.00",
