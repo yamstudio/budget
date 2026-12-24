@@ -8,16 +8,6 @@ variable "tenant_id" {
   description = "Entra tenant id."
 }
 
-variable "state_resource_group" {
-  type        = string
-  description = "Resource group (created by hand) holding the Terraform state account."
-}
-
-variable "tfstate_storage_account" {
-  type        = string
-  description = "Name of the storage account holding this layer's Terraform state (in state_resource_group). Kept out of the repo: the repo is public."
-}
-
 variable "github_repo" {
   type        = string
   description = "The repository whose workflows may use the deploy identity, in the immutable-id form of the OIDC subject: <owner>@<owner id>/<repo>@<repo id>. The ids go only in the gitignored terraform.tfvars."
