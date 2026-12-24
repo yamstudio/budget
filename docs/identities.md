@@ -21,7 +21,7 @@ Nothing holds a password, key or client secret for this app. A workflow job prov
 
 ## Terraform (`infra/identity/`)
 
-All the Terraform this app has: the two identities above and a storage account with a copy of this layer's earlier state. The host, the database and its backups belong to union.
+All the Terraform this app has: the two identities above. The host, the database and its backups belong to union.
 
 - Values come from gitignored `terraform.tfvars` (`terraform.tfvars.example` says what each is) and `backend.hcl` (copy `backend.hcl.example`).
 - `terraform init -backend-config=backend.hcl`, then `terraform plan` (read it; do not paste it anywhere public), then `terraform apply`.
@@ -31,12 +31,12 @@ All the Terraform this app has: the two identities above and a storage account w
 
 ### From nothing
 
-Write `backend.hcl`, create the resource group by hand, then `init -backend-config=backend.hcl` and `apply`. State is local and the only current copy: back it up encrypted after every apply.
+Write `backend.hcl`, create the resource group by hand, then `init -backend-config=backend.hcl` and `apply`. State is local and the only copy: back it up encrypted after every apply.
 
 ### Rules for Claude
 - Allowed without asking: `terraform fmt`, `terraform init -backend=false`, `terraform validate`.
 - `plan`, `output`, or anything using the owner's login only when the owner asks. Never `apply`, `destroy`, `import` or `state`.
-- Never destroy the state account or its container.
+- Never delete or overwrite the local state file.
 
 ## What GitHub holds
 
